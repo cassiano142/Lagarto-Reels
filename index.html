@@ -524,6 +524,31 @@ header.top{position:sticky}
 .cdb.nt .cdn span{background:#0007;color:#ffe}
 .cdb.nt .cdn i{color:#fff}
 .cdb.nt small{color:#ffd}
+.cdb.an{background:linear-gradient(135deg,#0b1437,#3b1a6b);border-color:#d4a017;color:#fff}
+.cdb.an .cdn span{background:#0007;color:#ffe9a8}
+.cdb.an .cdn i{color:#ffd60a}
+.cdb.an small{color:#ffe9a8}
+#eos{position:fixed;inset:0;z-index:120;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}
+#eos .eosb{background:var(--bg);color:var(--fg);width:100%;max-width:380px;border-radius:20px;padding:22px 20px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;border:1px solid var(--bd);box-shadow:0 12px 40px #0008;animation:eosin .25s ease-out}
+#eos .eose{font-size:44px;line-height:1}
+#eos h3{margin:10px 0 8px;font-size:21px}
+#eos p{margin:0 0 10px;font-size:15px;line-height:1.4}
+#eos .btn{margin-top:6px;padding:12px 16px;border-radius:99px}
+#eos .eosb{max-height:92dvh;overflow-y:auto}
+#eos .eosw{margin:4px 0 12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--bd);text-align:left;font-size:14px;line-height:1.4}
+#eos .eosw div{padding:3px 0}
+#eos .eosf{font-size:13px;color:var(--mut)}
+.zfw{animation:zfw 1.8s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes zfw{0%{transform:scale(.2);opacity:0}30%{opacity:1}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1.45);opacity:0}}
+.zbu{animation:zbu 2.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes zbu{0%{transform:translateY(2px) scale(.6);opacity:0}35%{opacity:.95}100%{transform:translateY(-7px) scale(1.2);opacity:0}}
+.anog{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 12px}
+.anoi{width:96px;text-align:center;font-size:12px}.anoi b{display:block;margin-top:2px;font-size:13px}.anoi small{color:var(--mut)}
+.anoi.lk .anov{filter:grayscale(1);opacity:.55}
+.anov{display:block;width:60px;height:60px;margin:0 auto;position:relative}
+.anos{position:absolute;left:0;top:0;width:120px;height:120px;transform:scale(.5);transform-origin:0 0}
+.anoa{position:absolute;left:18px;top:18px;width:84px;height:84px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:46px}
+@keyframes eosin{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 .rktabs{display:flex;gap:6px;margin:0 0 10px;border-bottom:1px solid var(--bd)}
 .rktabs button{flex:1;padding:8px 4px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font:inherit;font-weight:700;cursor:pointer}
 .rktabs button.on{color:var(--ac);border-bottom-color:var(--ac)}
@@ -614,7 +639,7 @@ nav.bar .dsk{display:none}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><span class="logo"><img class="lg" src="logo.png" alt=""><span class="lt">Lagarto Reels</span></span><span style="display:flex;align-items:center"><span class="mut" id="who"></span><button class="ic" id="dmb" data-a="dm" aria-label="Mensagens"></button><button class="ic" id="mnb" aria-label="Menu" aria-expanded="false"></button></span><div id="mnp" hidden><div class="mit" data-a="notif"><button class="ic" id="ntb" tabindex="-1" aria-label="Notificações"></button><span>Notificações</span></div><div class="mit" data-a="lvopen"><button class="ic" id="lvb" tabindex="-1" aria-label="Lives"></button><span>Lives</span></div><div class="mit" data-a="rklv"><button class="ic" id="rkb" tabindex="-1" aria-label="Lagarto Levels">🏆</button><span>Lagarto Levels</span></div><div class="mit" data-a="natal"><button class="ic" tabindex="-1" aria-label="Evento de Natal">🎄</button><span>Evento de Natal</span></div><div class="mit" data-a="settings"><button class="ic" id="stb" tabindex="-1" aria-label="Configurações"></button><span>Configurações</span></div></div></header>
+<header class="top"><span class="logo"><img class="lg" src="logo.png" alt=""><span class="lt">Lagarto Reels</span></span><span style="display:flex;align-items:center"><span class="mut" id="who"></span><button class="ic" id="dmb" data-a="dm" aria-label="Mensagens"></button><button class="ic" id="mnb" aria-label="Menu" aria-expanded="false"></button></span><div id="mnp" hidden><div class="mit" data-a="notif"><button class="ic" id="ntb" tabindex="-1" aria-label="Notificações"></button><span>Notificações</span></div><div class="mit" data-a="lvopen"><button class="ic" id="lvb" tabindex="-1" aria-label="Lives"></button><span>Lives</span></div><div class="mit" data-a="rklv"><button class="ic" id="rkb" tabindex="-1" aria-label="Lagarto Levels">🏆</button><span>Lagarto Levels</span></div><div class="mit" data-a="natal"><button class="ic" tabindex="-1" aria-label="Evento de Natal">🎄</button><span>Evento de Natal</span></div><div class="mit" data-a="anonovo"><button class="ic" tabindex="-1" aria-label="Evento de Ano Novo">🎆</button><span>Evento de Ano Novo</span></div><div class="mit" data-a="settings"><button class="ic" id="stb" tabindex="-1" aria-label="Configurações"></button><span>Configurações</span></div></div></header>
 <main id="app"><div class="splash"><img src="logo.png" alt=""><b>Lagarto Reels</b><div class="lbar"><i></i></div></div></main>
 </div>
 <nav class="bar"></nav>
@@ -808,7 +833,7 @@ function postEdit(id){const p=POSTS.find(x=>x.id===id);if(!p||p.uid!==me)return;
     const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>{if(CAM===c&&isFinite(a.duration)&&a.duration>=2){c.md=a.duration;if(c.me>c.md)c.me=c.md;camMusUI()}};a.src=p.mu}
   let o=$('#cmr');if(o)o.remove();o=document.createElement('div');o.id='cmr';document.body.appendChild(o);
   o.innerHTML=`<div class="cmh"><button class="ic" data-r="back" aria-label="Voltar">${I('back',24)}</button><b>${V?'Editar reel':'Editar publicação'}${p.urls&&p.urls.length>1?' · '+p.urls.length+' fotos':''}</b></div>
-<div class="cmpv" id="cmpv">${V?`<video src="${esc(p.url)}#t=0.1" muted playsinline preload="metadata"></video>`:`<img loading="lazy" src="${esc(p.url)}" alt="">`}<button data-r="prev" style="top:10px">Ver prévia</button></div>
+<div class="cmpv" id="cmpv">${V?`<video src="${esc(p.url)}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${esc(p.url)}" alt="">`}<button data-r="prev" style="top:10px">Ver prévia</button></div>
 <textarea id="pc" rows="3" maxlength="2200" placeholder="Escreva uma legenda…">${esc(p.cap||'')}</textarea>
 <button class="cmrw" data-r="tag">${I('user',22)}<span style="flex:1">Marcar pessoas</span>›</button>
 ${V?`<div class="cmrw" style="cursor:default">${I('mic',22)}<span>Renomear áudio</span></div><input class="cmau" id="cmau" maxlength="40" placeholder="Áudio original" value="${esc(p.au||'')}" autocomplete="off">`:''}
@@ -845,7 +870,7 @@ function msgCopy(){const t=selMsgs().map(m=>m.text).join('\n');SELM.clear();selU
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado')).catch(()=>toast('Não foi possível copiar.'))}
 function avView(u){const g=isG(u),a=g?((gOf(u)||{}).av||'👥'):((P[u]&&P[u].av)||'🦎'),img=/^(https?:|\/_blob|data:)/.test(a);
   const old=$('#avv');if(old)old.remove();const o=document.createElement('div');o.id='avv';o.dataset.a='avclose';
-  o.innerHTML=`<button class="vx" data-a="avclose" aria-label="Fechar">✕</button>${img?`<img loading="lazy" src="${esc(a)}" alt="">`:`<span class="big">${esc(a)}</span>`}<b>${esc(nm(u))}</b>`;
+  o.innerHTML=`<button class="vx" data-a="avclose" aria-label="Fechar">✕</button>${img?`<img src="${esc(a)}" alt="">`:`<span class="big">${esc(a)}</span>`}<b>${esc(nm(u))}</b>`;
   document.body.append(o)}
 const avClose=()=>{const o=$('#avv');if(o)o.remove()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')avClose()});
@@ -1146,25 +1171,18 @@ function toast(t){let e=document.createElement('div');e.className='toast';e.text
 const w=p=>Promise.resolve(p).catch(e=>{console.error(e);toast('Não foi possível salvar. Verifique sua conexão.')});
 function need(){if(!db||!me){toast('Entre na sua conta para participar.');return false}if(!P[me]){editProf(true);return false}return true}
 
-async function up(f,max){
-  if(typeof CLOUDINARY_CLOUD_NAME==='undefined'||!CLOUDINARY_CLOUD_NAME||CLOUDINARY_CLOUD_NAME==='COLE_SEU_CLOUD_NAME_AQUI')throw new Error('Defina CLOUDINARY_CLOUD_NAME no config.js');
-  if(f&&f.type&&f.type.startsWith('image/')&&!/gif|svg/.test(f.type))f=await shrink(f,max||1280);
-  const fd=new FormData();fd.append('file',f);fd.append('upload_preset',CLOUDINARY_PRESET);
-  const r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUDINARY_CLOUD_NAME+'/auto/upload',{method:'POST',body:fd});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok||!j.secure_url)throw new Error((j.error&&j.error.message)||'Falha no upload (Cloudinary)');
-  return j.resource_type==='image'?j.secure_url.replace('/upload/','/upload/f_auto,q_auto/'):j.secure_url}
+async function up(f){const ext=(f.name.split('.').pop()||'bin').toLowerCase(),path=me+'/'+Date.now()+'.'+ext;const{error}=await sb.storage.from('midia').upload(path,f,{contentType:f.type});if(error)throw error;return sb.storage.from('midia').getPublicUrl(path).data.publicUrl}
 function small(f,max=640){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.7);u.length>190000?no(new Error('Imagem grande demais.')):ok(u)};i.onerror=()=>no(new Error('Imagem inválida.'));i.src=URL.createObjectURL(f)})}
 
 function card(p){
-  const m=p.type==='video'?`<video src="${esc(p.url)}" data-pid="${p.id}"${xo(p)} controls loop playsinline preload="metadata"></video>`:(p.urls&&p.urls.length>1?`<div class="cs"><div class="cstr">${p.urls.map(u=>`<img loading="lazy" src="${esc(u)}" alt="" loading="lazy">`).join('')}</div><span class="cc">1/${p.urls.length}</span><div class="cdt">${p.urls.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`:`<img loading="lazy" src="${esc(p.url)}" alt="">`);
+  const m=p.type==='video'?`<video src="${esc(p.url)}" data-pid="${p.id}"${xo(p)} controls loop playsinline preload="metadata"></video>`:(p.urls&&p.urls.length>1?`<div class="cs"><div class="cstr">${p.urls.map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div><span class="cc">1/${p.urls.length}</span><div class="cdt">${p.urls.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`:`<img src="${esc(p.url)}" alt="">`);
   const n=ncm(p.id),sv=SV.some(s=>s.pid===p.id&&s.uid===me);
   return `<article class="post"><div class="ph"><a data-a="prof" data-id="${esc(p.uid)}">${av(p.uid,'s')}<b>${esc(nm(p.uid))}${vb(p.uid)}</b></a><span class="mut">· ${ago(p.ts)}</span>${p.uid===me?`<button class="ic" data-a="pmenu" data-id="${p.id}" aria-label="Opções">${I('more',20)}</button>`:''}</div>
   <div class="md" data-a="dbl" data-id="${p.id}"${p.mu?` data-mx="${p.id}"`:''}>${m}${mxTag(p)}</div>
   <div class="ac"><button class="ic ${liked(p.id)?'lk':''}" data-a="like" data-id="${p.id}">${I('heart',26)}</button><button class="ic" data-a="open" data-id="${p.id}">${I('comment',26)}</button><button class="ic" data-a="share" data-id="${p.id}">${I('share',26)}</button><button class="ic r ${sv?'sv':''}" data-a="save" data-id="${p.id}">${I('bookmark',26)}</button></div>
   <div class="pb"><b>${likes(p.id)} curtidas</b>${p.cap?`<div><b>${esc(nm(p.uid))}${vb(p.uid)}</b> ${mnText(p.cap)}${p.ed?' <span class="mut" style="font-size:12px">(editado)</span>':''}</div>${mnLine(p.cap)}`:''}<a class="mut" data-a="open" data-id="${p.id}">${n?`Ver ${n} comentário${n>1?'s':''}`:'Comentar'}</a></div></article>`;
 }
-const gi=p=>`<a class="gi" data-a="open" data-id="${p.id}">${p.type==='video'?`<video src="${esc(p.url)}#t=0.1" preload="metadata" muted playsinline></video><i>▶</i>`:`<img loading="lazy" src="${esc(p.url)}" alt="">${p.urls&&p.urls.length>1?'<i>❐</i>':''}`}</a>`;
+const gi=p=>`<a class="gi" data-a="open" data-id="${p.id}">${p.type==='video'?`<video src="${esc(p.url)}#t=0.1" preload="metadata" muted playsinline></video><i>▶</i>`:`<img src="${esc(p.url)}" alt="">${p.urls&&p.urls.length>1?'<i>❐</i>':''}`}</a>`;
 
 function render(){
   if(!ready)return;
@@ -1182,7 +1200,7 @@ function render(){
     h=`<input class="sr" id="sq" placeholder="Buscar no Lagarto Reels…" value="${esc(q)}"><div id="exr"></div>`;
   }else if(tab==='notif'){
     const ns=notifs();
-    h=`<div class="chh"><button class="ic" data-a="nav" data-id="home" aria-label="Voltar">${I('back')}</button><b>Notificações</b></div>`+reqBlock()+(ns.length?ns.map(n=>{const p=POSTS.find(x=>x.id===n.p),t=n.k==='c'?`comentou: “${esc(n.t)}”`:n.k==='m'?(n.cm?`mencionou você em um comentário: “${esc(n.t)}”`:'mencionou você em uma publicação'):n.k==='l'?'curtiu sua publicação':p&&p.type==='video'?'postou um novo reel':'postou uma nova foto';return `<a class="nt ${n.ts>nview?'nw':''}" data-a="open" data-id="${n.p}"><span class="nti">${av(n.u)}<em class="nk">${I(n.k==='c'||n.k==='m'?'comment':n.k==='l'?'heart':'image',12)}</em></span><div class="ntx"><b>${esc(nm(n.u))}</b> ${t} <span class="mut">${ago(n.ts)}</span></div>${p?`<span class="nth">${p.type==='video'?`<video src="${esc(p.url)}#t=0.1" preload="metadata" muted playsinline></video>`:`<img loading="lazy" src="${esc(p.url)}" alt="">`}</span>`:''}</a>`}).join(''):`<div class="empty">Nenhuma notificação ainda.<br>Quando alguém comentar, curtir ou postar, aparece aqui. 🦎</div>`);
+    h=`<div class="chh"><button class="ic" data-a="nav" data-id="home" aria-label="Voltar">${I('back')}</button><b>Notificações</b></div>`+reqBlock()+(ns.length?ns.map(n=>{const p=POSTS.find(x=>x.id===n.p),t=n.k==='c'?`comentou: “${esc(n.t)}”`:n.k==='m'?(n.cm?`mencionou você em um comentário: “${esc(n.t)}”`:'mencionou você em uma publicação'):n.k==='l'?'curtiu sua publicação':p&&p.type==='video'?'postou um novo reel':'postou uma nova foto';return `<a class="nt ${n.ts>nview?'nw':''}" data-a="open" data-id="${n.p}"><span class="nti">${av(n.u)}<em class="nk">${I(n.k==='c'||n.k==='m'?'comment':n.k==='l'?'heart':'image',12)}</em></span><div class="ntx"><b>${esc(nm(n.u))}</b> ${t} <span class="mut">${ago(n.ts)}</span></div>${p?`<span class="nth">${p.type==='video'?`<video src="${esc(p.url)}#t=0.1" preload="metadata" muted playsinline></video>`:`<img src="${esc(p.url)}" alt="">`}</span>`:''}</a>`}).join(''):`<div class="empty">Nenhuma notificação ainda.<br>Quando alguém comentar, curtir ou postar, aparece aqui. 🦎</div>`);
   }else if(tab==='dm'){
     h=`<div class="chh"><button class="ic" data-a="nav" data-id="home" aria-label="Voltar">‹</button><b style="font-size:20px">Mensagens</b><button class="ic" style="margin-left:auto" data-a="gnew" aria-label="Novo grupo">${I('plus',24)}</button></div><input class="sr" id="dq" placeholder="Pesquisar" value="${esc(dq)}" autocomplete="off"><div class="dmn" id="dmn"></div><div class="dmt" id="dmt"></div><div id="dml"></div>`;
   }else if(tab==='chat'){
@@ -1330,7 +1348,7 @@ ${V?`<div class="cmrw" style="cursor:default">${I('mic',22)}<span>Renomear áudi
     else if(a==='prev')camPrev(V)
     else if(a==='cover')camCover()
     else if(a==='pub')camPub(V)}}
-function camPrev(V){const d=document.createElement('div');d.id='cmo';d.innerHTML=(V?`<video src="${CAM.u}" controls autoplay loop playsinline preload="metadata"></video>`:`<img src="${CAM.u}" alt="">`)+'<button class="btn" style="max-width:200px">Fechar</button>';d.onclick=e=>{if(e.target.tagName!=='VIDEO')d.remove()};document.body.appendChild(d);const pv=d.querySelector('video');if(pv&&CAM.mu)pv._p=camP(CAM)}
+function camPrev(V){const d=document.createElement('div');d.id='cmo';d.innerHTML=(V?`<video src="${CAM.u}" controls autoplay loop playsinline></video>`:`<img src="${CAM.u}" alt="">`)+'<button class="btn" style="max-width:200px">Fechar</button>';d.onclick=e=>{if(e.target.tagName!=='VIDEO')d.remove()};document.body.appendChild(d);const pv=d.querySelector('video');if(pv&&CAM.mu)pv._p=camP(CAM)}
 function camCover(){const d=document.createElement('div');d.id='cmo';d.innerHTML=`<video src="${CAM.u}#t=0.1" muted playsinline preload="auto"></video><input type="range" min="0" max="100" value="0"><p class="mut">Arraste para escolher a capa</p><button class="btn" style="max-width:200px">Usar esta capa</button>`;document.body.appendChild(d);
   const v=d.querySelector('video'),r=d.querySelector('input');r.oninput=()=>{if(v.duration)v.currentTime=v.duration*r.value/100};
   d.querySelector('button').onclick=()=>{if(v.videoWidth){const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext('2d').drawImage(v,0,0);cv.toBlob(b=>{if(!b){d.remove();return}CAM.cover=new File([b],'capa.jpg',{type:'image/jpeg'});const u=URL.createObjectURL(b),pv=$('#cmpv video');if(pv){pv.poster=u;pv.removeAttribute('src');pv.src=CAM.u;}d.remove();toast('Capa escolhida')},'image/jpeg',.85)}else d.remove()}}
@@ -1381,14 +1399,14 @@ function settings(cat){
 }
 function editProf(first){
   const p=P[me]||{};pav=p.av||'🦎';pfr=p.frame||'';
-  modal(`<h3>${first?'Crie seu perfil 🦎':'Editar perfil'}</h3><div class="emo">${EM.map(e=>`<button class="ic ${e===pav?'on':''}" data-a="emo" data-id="${e}">${e}</button>`).join('')}</div><label class="drop s">${I('image',22)}<span>Ou envie uma foto</span><input type="file" id="af" accept="image/*"></label>${'<div class="mut" style="margin:8px 0 2px;font-size:12px">Moldura do perfil</div><div class="fpk"><button type="button" class="ft '+(pfr?'':'on')+'" data-a="frm" data-id="0"><span style="display:block;height:60px;line-height:60px;font-size:24px">🚫</span>Nenhuma</button>'+FRM.list.filter(f=>!f.rk||f.rk<=RKN()).map(f=>'<button type="button" class="ft '+(f.id===pfr?'on':'')+'" data-a="frm" data-id="'+f.id+'"><span style="display:block;width:60px;height:60px;margin:0 auto;position:relative"><span style="position:absolute;left:0;top:0;width:120px;height:120px;transform:scale(.5);transform-origin:0 0"><span class="frl" style="left:0;top:0">'+f.h()+'</span><span style="position:absolute;left:18px;top:18px;width:84px;height:84px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:46px">🦎</span></span></span>'+f.n+'</button>').join('')+'</div>'}${first?'':ttPicker()}<input type="text" id="pn" maxlength="24" placeholder="Nome de usuário" value="${esc(p.name||'')}"><textarea id="pbio" rows="2" maxlength="150" placeholder="Bio">${esc(p.bio||'')}</textarea><button class="btn" id="sp" data-a="saveprof">Salvar</button>${first?'':'<button class="btn g" style="margin-top:8px" data-a="logout">Sair da conta</button>'}<div id="ps" class="mut"></div>`);
+  modal(`<h3>${first?'Crie seu perfil 🦎':'Editar perfil'}</h3><div class="emo">${EM.map(e=>`<button class="ic ${e===pav?'on':''}" data-a="emo" data-id="${e}">${e}</button>`).join('')}</div><label class="drop s">${I('image',22)}<span>Ou envie uma foto</span><input type="file" id="af" accept="image/*"></label>${'<div class="mut" style="margin:8px 0 2px;font-size:12px">Moldura do perfil</div><div class="fpk"><button type="button" class="ft '+(pfr?'':'on')+'" data-a="frm" data-id="0"><span style="display:block;height:60px;line-height:60px;font-size:24px">🚫</span>Nenhuma</button>'+FRM.list.filter(f=>(!f.rk||f.rk<=RKN())&&(!f.at||Date.now()>=f.at)).map(f=>'<button type="button" class="ft '+(f.id===pfr?'on':'')+'" data-a="frm" data-id="'+f.id+'"><span style="display:block;width:60px;height:60px;margin:0 auto;position:relative"><span style="position:absolute;left:0;top:0;width:120px;height:120px;transform:scale(.5);transform-origin:0 0"><span class="frl" style="left:0;top:0">'+f.h()+'</span><span style="position:absolute;left:18px;top:18px;width:84px;height:84px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:46px">🦎</span></span></span>'+f.n+'</button>').join('')+'</div>'}${first?'':ttPicker()}<input type="text" id="pn" maxlength="24" placeholder="Nome de usuário" value="${esc(p.name||'')}"><textarea id="pbio" rows="2" maxlength="150" placeholder="Bio">${esc(p.bio||'')}</textarea><button class="btn" id="sp" data-a="saveprof">Salvar</button>${first?'':'<button class="btn g" style="margin-top:8px" data-a="logout">Sair da conta</button>'}<div id="ps" class="mut"></div>`);
 }
 async function saveProf(){
   const n=$('#pn').value.trim().replace(/\s+/g,'_'),st=$('#ps');
   if(n.length<2){st.textContent='Escolha um nome com pelo menos 2 letras.';return}
   if(Object.keys(P).some(u=>u!==me&&P[u].name.toLowerCase()===n.toLowerCase())){st.textContent='Esse nome já está em uso.';return}
   $('#sp').disabled=true;st.textContent='Salvando…';
-  try{const f=$('#af').files[0];let a=pav||'🦎';if(f)a=await up(f,512);
+  try{const f=$('#af').files[0];let a=pav||'🦎';if(f)a=await up(f);
     await db.doc('profiles/'+me).set(Object.assign({name:n,bio:$('#pbio').value.trim(),av:a,frame:pfr,rk:RKN(),xp:Math.max(rkCalc().xp,+(P[me]&&P[me].xp)||0),rkh:(P[me]&&P[me].rkh)?1:0,ts:(P[me]&&P[me].ts)||Date.now()},P[me]&&P[me].tt?{tt:P[me].tt}:{},P[me]&&P[me].oculto?{oculto:true}:{},P[me]&&P[me].priv?{priv:true}:{}));closeM();toast('Perfil salvo!')}
   catch(e){console.error(e);st.textContent=(e&&e.message)||'Falha ao salvar.';$('#sp').disabled=false}
 }
@@ -1475,7 +1493,7 @@ document.addEventListener('click',e=>{
   else if(a==='themeauto'){lset('theme',t.checked?'auto':themeCur());applyTheme();settings('look')}
   else if(a==='lvstart')lvStart();
   else if(a==='lvstart2'){closeM();lvStart()}
-  else if(a==='lvopen')lvOpen();else if(a==='rklv')rkOpen();else if(a==='natal')natalOpen();else if(a==='rkhide')rkHide();else if(a==='rkpg')rkPg(+id);else if(a==='rkttset')rkTtSet(id);
+  else if(a==='lvopen')lvOpen();else if(a==='rklv')rkOpen();else if(a==='natal')natalOpen();else if(a==='anonovo')anoOpen();else if(a==='rkhide')rkHide();else if(a==='rkpg')rkPg(+id);else if(a==='rkttset')rkTtSet(id);
   else if(a==='lvchat')lvChatTog();
   else if(a==='lvgift')lvGift();
   else if(a==='lvemote')lvEmoteSend(id);
@@ -1541,14 +1559,7 @@ const RL={};
 const chk=r=>{if(r.error)throw r.error;return r};
 db={
   collection:c=>({
-    onSnapshot(f){
-      let inflight=null,again=false,tm=null,dirty=false;
-      const run=async()=>{const{data}=await sb.from('docs').select('id,data').eq('col',c);f({docs:(data||[]).map(r=>({id:r.id,data:()=>r.data}))})};
-      const load=()=>{if(inflight){again=true;return inflight}inflight=run().catch(e=>console.warn('sync',c,e)).finally(()=>{inflight=null;if(again){again=false;load()}});return inflight};
-      const sched=()=>{if(document.hidden){dirty=true;return}clearTimeout(tm);tm=setTimeout(load,1500)};
-      document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dirty){dirty=false;sched()}});
-      RL[c]=load;load();
-      sb.channel('c-'+c).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'col=eq.'+c},sched).subscribe()},
+    onSnapshot(f){const load=async()=>{const{data}=await sb.from('docs').select('id,data').eq('col',c);f({docs:(data||[]).map(r=>({id:r.id,data:()=>r.data}))})};RL[c]=load;load();sb.channel('c-'+c).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'col=eq.'+c},load).subscribe()},
     add:d=>sb.from('docs').insert({col:c,id:crypto.randomUUID(),data:d}).then(chk)
   }),
   doc:p=>{const[c,id]=p.split('/');return{set:d=>sb.from('docs').upsert({col:c,id,data:d}).then(chk),delete:()=>sb.from('docs').delete().eq('col',c).eq('id',id).then(chk)}}
@@ -1723,7 +1734,7 @@ function obFile(f){if(!f)return;OB.f=f;OB.p=true;if(OB.u)URL.revokeObjectURL(OB.
 function obPrev(){$('#obp').innerHTML=OB.f?`<img src="${OB.u}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(OB.a);document.querySelectorAll('.obe').forEach(b=>b.classList.toggle('on',!OB.f&&OB.p&&b.dataset.e===OB.a));$('#obs').textContent=OB.p?'Concluir':'Pular'}
 async function obDone(){
   const m=$('#am'),b=$('#obs');b.disabled=true;m.textContent='Salvando…';
-  try{let av=OB.a;if(OB.f)av=await up(OB.f,512);
+  try{let av=OB.a;if(OB.f)av=await up(OB.f);
     await db.doc('profiles/'+me).set({name:OB.n,bio:'',av,ts:Date.now()});
     $('#auth').style.display='none';$('#auth').innerHTML='';toast('Bem-vindo ao Lagarto Reels! 🦎')}
   catch(e){console.error(e);m.textContent=(e&&e.message)||'Falha ao salvar.';b.disabled=false}
@@ -1771,6 +1782,7 @@ async function acctDel(){
   const m=$('#dm');if($('#dc').value.trim().toUpperCase()!=='EXCLUIR'){m.textContent='Digite EXCLUIR para confirmar.';return}
   m.textContent='Excluindo…';
   try{
+    try{const l=await sb.storage.from('midia').list(me);if(l.data&&l.data.length)await sb.storage.from('midia').remove(l.data.map(f=>me+'/'+f.name))}catch(e){}
     const r=await sb.rpc('excluir_minha_conta');if(r.error)throw r.error;
     setAccts(accts().filter(x=>x.id!==me));try{await sb.auth.signOut({scope:'local'})}catch(e){}
     location.reload();
@@ -1779,7 +1791,7 @@ async function acctDel(){
 PA.mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';PA.up='<path d="M12 19V5M6 11l6-6 6 6"/>';PA.play='<path d="M7 4.500v15l13-7.500z" fill="currentColor"/>';PA.pause='<path d="M8 5v14M16 5v14" stroke-width="3.200"/>';
 const fmtD=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function chTog(){const i=$('#cmi');if(!i)return;const t=i.value.trim();$('#cact').style.display=t?'none':'flex';$('#csend').style.display=t?'flex':'none'}
-async function shrink(f,max=1280){try{const bm=await createImageBitmap(f),k=Math.min(1,max/Math.max(bm.width,bm.height));if(k===1&&f.size<8e5)return f;const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));return new File([b],'foto.jpg',{type:'image/jpeg'})}catch(e){return f}}
+async function shrink(f){try{const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height));if(k===1&&f.size<8e5)return f;const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return new File([b],'foto.jpg',{type:'image/jpeg'})}catch(e){return f}}
 async function sendImg(f){if(!f||!need())return;const to=cu;toast('Enviando foto…');try{const u=await up(await shrink(f));await db.collection('messages').add({from:me,to,text:'',k:'i',url:u,ts:Date.now()})}catch(e){console.error(e);toast('Não foi possível enviar a foto.')}}
 let REC=null,AP=null;
 async function recStart(){
@@ -1820,7 +1832,7 @@ function aPlay(t){
   a.onended=()=>{aUI(id,0,false);if(AP&&AP.id===id)AP=null};a.onerror=()=>toast('Não foi possível tocar o áudio.');
   a.play().catch(()=>toast('Não foi possível tocar o áudio.'));
 }
-function lbx(u){const o=document.createElement('div');o.className='lbx';o.innerHTML=`<img loading="lazy" src="${esc(u)}" alt="">`;o.onclick=()=>o.remove();document.body.append(o)}
+function lbx(u){const o=document.createElement('div');o.className='lbx';o.innerHTML=`<img src="${esc(u)}" alt="">`;o.onclick=()=>o.remove();document.body.append(o)}
 document.addEventListener('change',e=>{if(e.target.id==='cfc'||e.target.id==='cfg'){sendImg(e.target.files[0]);e.target.value=''}});
 PA.phone='<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>';PA.micx='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/>';
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
@@ -2038,7 +2050,7 @@ function gChips(){const c=$('#gch');if(c)c.innerHTML=[...GS.sel].map(u=>`<b data
 function gAdd(id){GS={add:id,sel:new Set()};const e=gShow();
   e.innerHTML=`<div class="gtop"><button class="gback" data-a="ginfo" data-id="${esc(id)}" aria-label="Voltar">${I('back',24)}</button><b style="font-size:18px">Adicionar pessoas</b><button class="lnk" style="margin-left:auto;font-weight:700;color:var(--ac)" data-a="gaddok">Concluir</button></div><div class="gto"><span class="mut">Para:</span><span class="gch" id="gch"></span><input id="gq" placeholder="Pesquisar" oninput="gList()" autocomplete="off"></div><p class="mut" id="gm" style="text-align:center;min-height:18px;margin:6px 0 0"></p><div class="gbd"><div id="gl"></div></div>`;gList()}
 function gEdit(id){const g=gOf(id);if(!g)return;GS={ed:id,name:g.name||'',file:null,prev:''};const e=gShow(),img=/^(https?:|\/_blob|data:)/.test(g.av||'');
-  e.innerHTML=`<div class="gtop"><button class="gback" data-a="ginfo" data-id="${esc(id)}" aria-label="Voltar">${I('back',24)}</button><b style="font-size:18px">Alterar nome e foto</b><button class="lnk" style="margin-left:auto;font-weight:700;color:var(--ac)" data-a="gedok" data-id="${esc(id)}">Salvar</button></div><div class="gbd" style="padding:0 18px"><label class="gph" for="gpf" id="gpv" style="width:140px;height:140px;margin-top:20px">${img?`<img loading="lazy" src="${esc(g.av)}" alt="">`:'<span class="gsil" style="font-size:60px">👥</span>'}</label><input type="file" id="gpf" accept="image/*" hidden onchange="gEdPhoto(this)"><div style="text-align:center;margin:12px 0 22px"><label class="glk" for="gpf">Trocar foto</label></div><div class="gfld"><label for="gnm">Nome do grupo</label><input id="gnm" maxlength="40" value="${esc(GS.name)}" autocomplete="off" oninput="GS.name=this.value"></div></div>`}
+  e.innerHTML=`<div class="gtop"><button class="gback" data-a="ginfo" data-id="${esc(id)}" aria-label="Voltar">${I('back',24)}</button><b style="font-size:18px">Alterar nome e foto</b><button class="lnk" style="margin-left:auto;font-weight:700;color:var(--ac)" data-a="gedok" data-id="${esc(id)}">Salvar</button></div><div class="gbd" style="padding:0 18px"><label class="gph" for="gpf" id="gpv" style="width:140px;height:140px;margin-top:20px">${img?`<img src="${esc(g.av)}" alt="">`:'<span class="gsil" style="font-size:60px">👥</span>'}</label><input type="file" id="gpf" accept="image/*" hidden onchange="gEdPhoto(this)"><div style="text-align:center;margin:12px 0 22px"><label class="glk" for="gpf">Trocar foto</label></div><div class="gfld"><label for="gnm">Nome do grupo</label><input id="gnm" maxlength="40" value="${esc(GS.name)}" autocomplete="off" oninput="GS.name=this.value"></div></div>`}
 function gEdPhoto(i){const f=i.files&&i.files[0];if(!f)return;GS.file=f;if(GS.prev)try{URL.revokeObjectURL(GS.prev)}catch(e){}GS.prev=URL.createObjectURL(f);const v=$('#gpv');if(v)v.innerHTML=`<img src="${GS.prev}" alt="">`}
 async function gEdSave(id){const g=gOf(id);if(!g||!GS||GS.ed!==id)return;const n=(GS.name||'').trim();if(n.length<2){toast('O nome precisa ter pelo menos 2 letras.');return}
   let a=g.av;if(GS.file){toast('Enviando foto…');try{a=await up(await shrink(GS.file))}catch(e){console.error(e);toast('Não consegui enviar a foto.');return}}
@@ -2140,7 +2152,6 @@ function rkPushNow(){if(!me||typeof db==='undefined'||!db)return;
     if(r.id&&rkSig(doc)===rkSig(r))return;
     Promise.resolve(db.doc('levels/'+me).set(doc)).catch(function(e){console.error('levels',e)})}catch(e){}}
 var RKX=[0,120,300,560,730,900,1300,1800];
-function rkFromXp(x){var n=0;RKX.forEach(function(t,i){if(x>=t)n=i+1});return n}
 var RKM=[
 ['pf',1,'Escrever a bio do perfil',10,'Perfil'],
 ['fo',5,'Postar 5 fotos',10,'Fotos',1],['fo',20,'Postar 20 fotos',30,'Fotos',1],['fo',50,'Postar 50 fotos',60,'Fotos',1],
@@ -2172,15 +2183,15 @@ function rkCalc(){var s=rkStats(),set={},ch=0;try{JSON.parse(ls('rkdn_'+me,'[]')
   var first=false;try{first=localStorage.getItem('rkdn_'+me)===null}catch(e){}
   RKM.forEach(function(m){var k=m[0]+':'+m[1];if(!set[k]&&s[m[0]]>=m[1]){set[k]=1;ch=1;if(!first)RKFRESH.push(m)}});
   if(ch){try{localStorage.setItem('rkdn_'+me,JSON.stringify(Object.keys(set)))}catch(e){}rkPush()}
-  var xp=+ls('rkbn_'+me,0)||0,n=0;RKM.forEach(function(m){if(set[m[0]+':'+m[1]])xp+=m[3]});xp=Math.max(xp,P[me]?(+P[me].xp||0):0);RKX.forEach(function(t,i){if(xp>=t)n=i+1});
+  var xp=+ls('rkbn_'+me,0)||0,n=0;RKM.forEach(function(m){if(set[m[0]+':'+m[1]])xp+=m[3]});RKX.forEach(function(t,i){if(xp>=t)n=i+1});
   rkMig();var mx=+ls('rkmax_'+me,0);if(n>mx){mx=n;try{localStorage.setItem('rkmax_'+me,String(n))}catch(e){}}return{n:mx,s:s,xp:xp,dn:set}}
 function RKN(){return me?rkCalc().n:0}
-function rkOf(u){return u===me?RKN():Math.max((P[u]&&+P[u].rk)||0,rkFromXp(P[u]?(+P[u].xp||0):0))}
+function rkOf(u){return u===me?RKN():((P[u]&&+P[u].rk)||0)}
 function rkHid(u){return !!(P[u]&&P[u].rkh)}
 function rkIc(u){var n=rkOf(u);return n&&!rkHid(u)?'<span class="rki">'+rkIcon(RK[n-1],'p'+n)+'</span>':''}
 var TOPD=null,TOPR=0,rkCl=0;
-function ttAll(){return RK.map(function(r,i){return{id:r.id,t:r.t,c:r.c,rk:i+1,n:r.n}}).concat([{id:'top1',t:'Top 1° Global',c:'#ffd700',top:1}])}
-function ttHas(u,x){return x.top?!!(TOPD&&TOPD.u===u):x.rk<=rkOf(u)}
+function ttAll(){return RK.map(function(r,i){return{id:r.id,t:r.t,c:r.c,rk:i+1,n:r.n}}).concat([{id:'top1',t:'Top 1° Global',c:'#ffd700',top:1},{id:'ano27',t:'Ano Novo 2027',c:'#c98a00',ev:1}])}
+function ttHas(u,x){return x.ev?Date.now()>=ANO_T:x.top?!!(TOPD&&TOPD.u===u):x.rk<=rkOf(u)}
 function ttOf(u){var a=ttAll(),n=rkOf(u),id=P[u]&&P[u].tt,x=null;if(id){x=a.filter(function(z){return z.id===id})[0]||null;if(x&&!ttHas(u,x))x=null}if(!x&&n)x=a[n-1];return x}
 function ttChip(x){return '<span class="rkt" style="--c:'+x.c+(x.top?';color:#2b1f00':'')+'">'+x.t+'</span>'}
 function rkTt(u){var n=rkOf(u),x=n&&!rkHid(u)?ttOf(u):null;return x?ttChip(x):''}
@@ -2204,34 +2215,14 @@ var rkLast=-1;
 function rkSave(o){var p=P[me];return Promise.resolve(db.doc('profiles/'+me).set(Object.assign({name:p.name,bio:p.bio||'',av:p.av||'🦎',frame:p.frame||'',rk:RKN(),xp:Math.max(rkCalc().xp,+p.xp||0),rkh:p.rkh?1:0,ts:p.ts||Date.now()},p.tt?{tt:p.tt}:{},p.oculto?{oculto:true}:{},p.priv?{priv:true}:{},o||{})))}
 function rkSync(){if(!me||!P[me]||!P[me].name||typeof db==='undefined'||!db)return;var r=rkCalc(),n=r.n,xp=Math.max(r.xp,+P[me].xp||0),sg=n+':'+xp;rkClaim();if(sg===rkLast||((+P[me].rk||0)===n&&(+P[me].xp||0)===xp)){rkLast=sg;return}rkLast=sg;try{rkSave().catch(function(){rkLast=-1})}catch(e){rkLast=-1}}
 function rkHide(){if(!me||!P[me])return;var v=P[me].rkh?0:1;P[me].rkh=v;try{rkSave({rkh:v}).catch(function(){toast('Não foi possível salvar.')})}catch(e){}}
-/* ===== Hora do servidor (evita abrir antes mudando a data do celular) ===== */
-var SOFF=0;try{fetch(location.href,{method:'HEAD',cache:'no-store'}).then(function(r){var d=r.headers.get('date'),t=d?new Date(d).getTime():0;if(t>0)SOFF=t-Date.now()}).catch(function(){})}catch(e){}
-function nowS(){return Date.now()+SOFF}
-/* ===== Evento de Natal: calendário do advento (01/12 a 25/12) ===== */
-var ADV=[['Poste uma foto da árvore ou da decoração','fo',1],['Curta 5 posts','lg',5],['Comente em 3 posts','cm',3],['Poste um Reels','rl',1],['Mande 2 mensagens','ms',2],['Salve 3 posts','sv',3],['Poste uma foto de um enfeite','fo',1],['Curta 8 posts','lg',8],['Comente em 5 posts','cm',5],['Poste uma foto da ceia ou do lanche de Natal','fo',1],['Mande 3 mensagens','ms',3],['Poste um Reels da sua rua','rl',1],['Curta 10 posts','lg',10],['Salve 5 posts','sv',5],['Comente em 3 posts','cm',3],['Poste uma foto do seu pet','fo',1],['Mande 4 mensagens','ms',4],['Poste um Reels com um desejo','rl',1],['Curta 12 posts','lg',12],['Comente em 6 posts','cm',6],['Poste uma foto','fo',1],['Salve 6 posts','sv',6],['Mande 5 mensagens','ms',5],['Poste a foto da sua casa','fo',1],['Poste um Reels de Feliz Natal','rl',1]];
-function advSt(){try{return JSON.parse(ls('adv_'+me,'{}'))||{}}catch(e){return{}}}
-function advSv(o){try{localStorage.setItem('adv_'+me,JSON.stringify(o))}catch(e){}}
-function advDay(){var d=new Date(nowS());return d.getFullYear()>2026?99:d.getFullYear()<2026||d.getMonth()<11?0:d.getDate()}
-function advChk(){if(!me||!P[me]||Date.now()-loadTs<10000||!POSTS.length)return;var D=advDay();if(D<1||D>25)return;var o=advSt(),st=rkStats();o.done=o.done||{};
-  if(!o.base||o.base.d!==D)o.base={d:D,v:{fo:st.fo,lg:st.lg,cm:st.cm,ms:st.ms,rl:st.rl,sv:st.sv}};
-  var m=ADV[D-1];if(!o.done[D]&&st[m[1]]-o.base.v[m[1]]>=m[2]){o.done[D]=1;toast('Missão de Natal concluída! ⭐')}advSv(o)}
-setInterval(function(){try{advChk()}catch(e){}},15000);
 /* ===== Contagens regressivas: atualização/rankeado (05/12) e Evento de Natal (01/12) ===== */
-function cdParts(iso){var p=iso.split('-'),t=new Date(+p[0],(+p[1])-1,+p[2]).getTime()-nowS();if(t<=0)return null;var q=Math.floor(t/1000);return{d:Math.floor(q/86400),h:Math.floor(q%86400/3600),m:Math.floor(q%3600/60),s:q%60}}
+function cdParts(iso){var p=iso.split('-'),t=new Date(+p[0],(+p[1])-1,+p[2]).getTime()-Date.now();if(t<=0)return null;var q=Math.floor(t/1000);return{d:Math.floor(q/86400),h:Math.floor(q%86400/3600),m:Math.floor(q%3600/60),s:q%60}}
 function cdPd(n){return n<10?'0'+n:''+n}
 function cdInner(c,done){return c?'<span><i>'+c.d+'</i>'+(c.d===1?'dia':'dias')+'</span><span><i>'+cdPd(c.h)+'</i>h</span><span><i>'+cdPd(c.m)+'</i>min</span><span><i>'+cdPd(c.s)+'</i>s</span>':'<em class="cdd">'+done+'</em>'}
-function cdBanner(k){var n=k==='nt',iso=n?'2026-12-01':'2026-12-10',dn=n?'O evento de Natal começou! 🎅':'A nova atualização chegou! 🎉';return '<div class="cdb'+(n?' nt':'')+'"><b>'+(n?'🎄 Evento de Natal começa em':'🚀 Nova atualização + Rankeado em')+'</b><div class="cdn" data-cd="'+iso+'" data-done="'+dn+'">'+cdInner(cdParts(iso),dn)+'</div><small>'+(n?'Dia 01/12':'Dia 10/12')+'</small></div>'}
+function cdBanner(k){var n=k==='nt',a=k==='an',iso=n?'2026-12-01':a?'2026-12-26':'2026-12-05',dn=n?'O evento de Natal começou! 🎅':a?'O evento de Ano Novo começou! 🎆':'A nova atualização chegou! 🎉';return '<div class="cdb'+(n?' nt':a?' an':'')+'"><b>'+(n?'🎄 Evento de Natal começa em':a?'🎆 Evento de Ano Novo começa em':'🚀 Nova atualização + Rankeado em')+'</b><div class="cdn" data-cd="'+iso+'" data-done="'+dn+'">'+cdInner(cdParts(iso),dn)+'</div><small>'+(n?'Dia 01/12':a?'Dia 26/12':'Dia 05/12')+'</small></div>'}
 function cdTick(){document.querySelectorAll('[data-cd]').forEach(function(e){e.innerHTML=cdInner(cdParts(e.dataset.cd),e.dataset.done)})}
 setInterval(cdTick,1000);
-function natalOpen(){var D=advDay();
-  if(D<1){modal('<h3>🎄 Evento de Natal</h3>'+cdBanner('nt')+'<p class="mut" style="font-size:13px;margin:0">O Evento de Natal do Lagarto Reels começa no dia 01/12. Fique de olho!</p>');return}
-  try{advChk()}catch(e){}var o=advSt(),dn=o.done||{},n=Object.keys(dn).length,st=rkStats(),ST='border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:12px;margin:8px 0',h='<h3>🎄 Evento de Natal</h3><div style="'+ST+'"><b>⭐ '+n+' de 25 estrelas</b></div>';
-  if(D<=25){var m=ADV[D-1],pg=o.base&&o.base.d===D?Math.max(0,Math.min(m[2],st[m[1]]-o.base.v[m[1]])):0;
-    h+='<div style="'+ST+';border-color:#f4c542"><div class="mut" style="font-size:12px">Missão do dia '+D+'</div><b>'+m[0]+'</b><div style="margin-top:6px">'+(dn[D]?'✅ Concluída! +1 estrela':'Progresso: '+pg+' de '+m[2])+'</div></div>'}
-  else h+='<div style="'+ST+'">O Evento de Natal terminou. Feliz Natal! 🎅</div>';
-  h+='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">';
-  for(var i=1;i<=25;i++){var c=dn[i]?'background:#2bb673;color:#fff':i===D?'background:#f4c542;color:#241800':i<D?'opacity:.45':'opacity:.7';h+='<div style="aspect-ratio:1;display:grid;place-items:center;border-radius:10px;border:1px solid rgba(128,128,128,.35);font-weight:700;'+c+'">'+(dn[i]?'★':i>D?'🔒':i)+'</div>'}
-  modal(h+'</div><div class="mut" style="font-size:12px;margin-top:8px">Cada dia tem uma missão nova. Ela conta sozinha quando você faz.</div>')}
+function natalOpen(){modal('<h3>🎄 Evento de Natal</h3>'+cdBanner('nt')+'<p class="mut" style="font-size:13px;margin:0">'+(cdParts('2026-12-01')?'O Evento de Natal do Lagarto Reels começa no dia 01/12. Fique de olho!':'O Evento de Natal do Lagarto Reels já começou!')+'</p>')}
 function rkOpen(){var r=rkCalc(),n=r.n,s=r.s,xp=r.xp,cur=n?RK[n-1]:null,nx=RK[n],h='';lset('rknew_'+me,'');if(window.mnDot)mnDot();
   var lo=n?RKX[n-1]:0,hi=nx?RKX[n]:xp,pr=nx?Math.max(0,Math.min(1,(xp-lo)/(hi-lo))):1,dv=pr<.34?'III':pr<.67?'II':'I';
   h=cdBanner('rk')+'<div class="rkh"><div class="rkbig '+(n==RK.length?'rkhue':'')+'">'+(cur?rkIcon(cur,'b'):'<span style="font-size:44px">🥚</span>')+'</div><div><div class="rkn">'+(cur?cur.n+(nx?' '+dv:''):'Sem rank')+'</div>'+(cur?ttChip(ttOf(me)):'<small class="mut">Ganhe pontos nas missões</small>')+'</div></div>';
@@ -2260,6 +2251,26 @@ function rkNotify(){if(!me||typeof POSTS==='undefined')return;
 setInterval(rkNotify,4000);
 FRM.list.push.apply(FRM.list,RK.map(function(r,i){return{id:r.id,n:'Rank '+r.n,an:1,rk:i+1,h:function(){return rkFr(r,i)}}}));
 setInterval(function(){rkDay();rkSync();rkPush()},20000);setTimeout(function(){rkDay();rkSync();rkPush()},3000);
+var ANO_T=new Date(2026,11,26).getTime();
+function anoPts(r,n,f){var o='';for(var i=0;i<n;i++){var d=i*360/n,a=d*Math.PI/180;o+=f(60+r*Math.sin(a),60-r*Math.cos(a),i,d)}return o}
+var ANO_G='<defs><linearGradient id="anog" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#e0a800"/><stop offset="1" stop-color="#8a5a00"/></linearGradient></defs>';
+FRM.list.push(
+{id:'ano_fogos',n:'Fogos de Ano Novo',an:1,at:ANO_T,h:function(){var C=['#ffd60a','#ff4fa3','#19e6ff','#ffffff'];return '<svg viewBox="0 0 120 120">'+ANO_G+'<circle cx="60" cy="60" r="46" fill="none" stroke="#1b1147" stroke-width="7"/><circle cx="60" cy="60" r="46" fill="none" stroke="url(#anog)" stroke-width="2.5"/>'+anoPts(46,6,function(x,y,i){var c=C[i%4],g='';for(var k=0;k<8;k++){var a=k*45*Math.PI/180;g+='<line x1="'+(Math.sin(a)*3).toFixed(1)+'" y1="'+(-Math.cos(a)*3).toFixed(1)+'" x2="'+(Math.sin(a)*9).toFixed(1)+'" y2="'+(-Math.cos(a)*9).toFixed(1)+'" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/>'}return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><g class="zfw" style="animation-delay:'+(i*.3).toFixed(1)+'s">'+g+'<circle r="2" fill="'+c+'"/></g></g>'})+'</svg>'}},
+{id:'ano_2027',n:'Ouro 2027',an:0,at:ANO_T,h:function(){var C=['#ff4fa3','#19e6ff','#ffd60a','#7be08f'];return '<svg viewBox="0 0 120 120">'+ANO_G+'<circle cx="60" cy="60" r="46" fill="none" stroke="url(#anog)" stroke-width="6"/><circle cx="60" cy="60" r="40.5" fill="none" stroke="url(#anog)" stroke-width="1.2"/>'+anoPts(46,18,function(x,y,i){return i===0?'':'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.9" fill="'+C[i%4]+'"/>'})+'<rect x="39" y="3" width="42" height="16" rx="8" fill="#1b1147" stroke="url(#anog)" stroke-width="1.5"/><text x="60" y="15" font-size="11.5" font-weight="900" text-anchor="middle" fill="#ffd60a">2027</text></svg>'}},
+{id:'ano_champ',n:'Brinde',an:1,at:ANO_T,h:function(){return '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#f6e7b4" stroke-width="6"/><circle cx="60" cy="60" r="46" fill="none" stroke="#e0a800" stroke-width="6" stroke-dasharray="3 9"/>'+anoPts(44,12,function(x,y,i){return '<circle class="zbu" style="animation-delay:'+((i%6)*.35).toFixed(2)+'s" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(i%2?2.2:3)+'" fill="#fff8d6" stroke="#e0a800" stroke-width=".8"/>'})+'<text x="96" y="28" font-size="22" text-anchor="middle" transform="rotate(20 96 28)">🥂</text></svg>'}}
+);
+function anoOpen(){var on=Date.now()>=ANO_T,it=FRM.list.filter(function(f){return f.at}).map(function(f){return '<div class="anoi'+(on?'':' lk')+'"><span class="anov"><span class="anos"><span class="frl" style="left:0;top:0">'+f.h()+'</span><span class="anoa">🦎</span></span></span><b>'+f.n+'</b><small>'+(on?'Moldura':'🔒 Moldura')+'</small></div>'}).join('')+'<div class="anoi'+(on?'':' lk')+'"><span class="anov" style="display:flex;align-items:center;justify-content:center">'+ttChip({t:'Ano Novo 2027',c:'#c98a00'})+'</span><b>Título</b><small>'+(on?'Título do perfil':'🔒 Título')+'</small></div>';
+  modal('<h3>🎆 Evento de Ano Novo</h3>'+cdBanner('an')+'<b style="display:block;margin:4px 0 8px">Itens do evento</b><div class="anog">'+it+'</div><p class="mut" style="font-size:13px;margin:0 0 10px">'+(on?'O Evento de Ano Novo do Lagarto Reels já começou! 🎉 Equipe seus itens exclusivos no perfil.':'O Evento de Ano Novo do Lagarto Reels começa no dia 26/12 e libera molduras e um título exclusivos. Fique de olho!')+'</p>'+(on?'<button class="btn" data-a="editprof">Equipar moldura e título</button>':''))}
+/* ===== Aviso de fim de suporte (aparece ao abrir o app) ===== */
+function eosShow(){if(eosShow.d||document.getElementById('eos'))return;eosShow.d=1;
+  var ja=Date.now()>=new Date(2027,0,10).getTime(),o=document.createElement('div');o.id='eos';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.innerHTML='<div class="eosb"><div class="eose">⚠️</div><h3>Aviso de fim de suporte</h3>'
+   +'<p>O <b>Lagarto Reels</b> '+(ja?'não recebe mais atualizações desde o dia <b>10/01</b>.':'não receberá mais atualizações a partir do dia <b>10/01</b>.')+'</p>'
+   +'<p><b>Por quê?</b> O app não está tendo muito uso ativo, então '+(ja?'não vale mais a pena continuar':'não vale a pena continuar')+' dando atualizações para ele.</p>'
+   +'<div class="eosw"><div>✅ O app <b>continua funcionando normalmente</b></div><div>🚫 Sem novas atualizações depois do dia <b>10/01</b></div>'+(ja?'':'<div>🎆 '+(Date.now()<ANO_T?'O Evento de Ano Novo (dia <b>26/12</b>) acontece normalmente':'O Evento de Ano Novo está acontecendo agora')+'</div>')+'</div>'
+   +'<p class="eosf">Obrigado por fazer parte do Lagarto Reels! 🦎</p><button class="btn" id="eosok">Entendi</button></div>';
+  document.body.appendChild(o);document.getElementById('eosok').onclick=function(){o.remove()}}
+(function eosWait(n){var au=document.getElementById('auth'),on=(typeof ready!=='undefined'&&ready)||(au&&au.style.display==='flex');if(on)setTimeout(eosShow,500);else if(n<60)setTimeout(function(){eosWait(n+1)},500)})(0);
 </script>
 </body>
 </html>
