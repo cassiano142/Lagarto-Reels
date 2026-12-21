@@ -549,6 +549,31 @@ header.top{position:sticky}
 .cdb.nt .cdn span{background:#0007;color:#ffe}
 .cdb.nt .cdn i{color:#fff}
 .cdb.nt small{color:#ffd}
+.cdb.an{background:linear-gradient(135deg,#0b1437,#3b1a6b);border-color:#d4a017;color:#fff}
+.cdb.an .cdn span{background:#0007;color:#ffe9a8}
+.cdb.an .cdn i{color:#ffd60a}
+.cdb.an small{color:#ffe9a8}
+#eos{position:fixed;inset:0;z-index:120;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}
+#eos .eosb{background:var(--bg);color:var(--fg);width:100%;max-width:380px;border-radius:20px;padding:22px 20px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;border:1px solid var(--bd);box-shadow:0 12px 40px #0008;animation:eosin .25s ease-out}
+#eos .eose{font-size:44px;line-height:1}
+#eos h3{margin:10px 0 8px;font-size:21px}
+#eos p{margin:0 0 10px;font-size:15px;line-height:1.4}
+#eos .btn{margin-top:6px;padding:12px 16px;border-radius:99px}
+#eos .eosb{max-height:92dvh;overflow-y:auto}
+#eos .eosw{margin:4px 0 12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--bd);text-align:left;font-size:14px;line-height:1.4}
+#eos .eosw div{padding:3px 0}
+#eos .eosf{font-size:13px;color:var(--mut)}
+.zfw{animation:zfw 1.8s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes zfw{0%{transform:scale(.2);opacity:0}30%{opacity:1}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1.45);opacity:0}}
+.zbu{animation:zbu 2.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes zbu{0%{transform:translateY(2px) scale(.6);opacity:0}35%{opacity:.95}100%{transform:translateY(-7px) scale(1.2);opacity:0}}
+.anog{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 12px}
+.anoi{width:96px;text-align:center;font-size:12px}.anoi b{display:block;margin-top:2px;font-size:13px}.anoi small{color:var(--mut)}
+.anoi.lk .anov{filter:grayscale(1);opacity:.55}
+.anov{display:block;width:60px;height:60px;margin:0 auto;position:relative}
+.anos{position:absolute;left:0;top:0;width:120px;height:120px;transform:scale(.5);transform-origin:0 0}
+.anoa{position:absolute;left:18px;top:18px;width:84px;height:84px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:46px}
+@keyframes eosin{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 .rktabs{display:flex;gap:6px;margin:0 0 10px;border-bottom:1px solid var(--bd)}
 .rktabs button{flex:1;padding:8px 4px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font:inherit;font-weight:700;cursor:pointer}
 .rktabs button.on{color:var(--ac);border-bottom-color:var(--ac)}
@@ -639,7 +664,7 @@ nav.bar .dsk{display:none}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><span class="logo"><img class="lg" src="logo.png" alt=""><span class="lt">Lagarto Reels</span></span><span style="display:flex;align-items:center"><span class="mut" id="who"></span><button class="ic" id="dmb" data-a="dm" aria-label="Mensagens"></button><button class="ic" id="mnb" aria-label="Menu" aria-expanded="false"></button></span><div id="mnp" hidden><div class="mit" data-a="notif"><button class="ic" id="ntb" tabindex="-1" aria-label="Notificações"></button><span>Notificações</span></div><div class="mit" data-a="lvopen"><button class="ic" id="lvb" tabindex="-1" aria-label="Lives"></button><span>Lives</span></div><div class="mit" data-a="rklv"><button class="ic" id="rkb" tabindex="-1" aria-label="Lagarto Levels">🏆</button><span>Lagarto Levels</span></div><div class="mit" data-a="natal"><button class="ic" tabindex="-1" aria-label="Evento de Natal">🎄</button><span>Evento de Natal</span></div><div class="mit" data-a="settings"><button class="ic" id="stb" tabindex="-1" aria-label="Configurações"></button><span>Configurações</span></div></div></header>
+<header class="top"><span class="logo"><img class="lg" src="logo.png" alt=""><span class="lt">Lagarto Reels</span></span><span style="display:flex;align-items:center"><span class="mut" id="who"></span><button class="ic" id="dmb" data-a="dm" aria-label="Mensagens"></button><button class="ic" id="mnb" aria-label="Menu" aria-expanded="false"></button></span><div id="mnp" hidden><div class="mit" data-a="notif"><button class="ic" id="ntb" tabindex="-1" aria-label="Notificações"></button><span>Notificações</span></div><div class="mit" data-a="lvopen"><button class="ic" id="lvb" tabindex="-1" aria-label="Lives"></button><span>Lives</span></div><div class="mit" data-a="rklv"><button class="ic" id="rkb" tabindex="-1" aria-label="Lagarto Levels">🏆</button><span>Lagarto Levels</span></div><div class="mit" data-a="natal"><button class="ic" tabindex="-1" aria-label="Evento de Natal">🎄</button><span>Evento de Natal</span></div><div class="mit" data-a="anonovo"><button class="ic" tabindex="-1" aria-label="Evento de Ano Novo">🎆</button><span>Evento de Ano Novo</span></div><div class="mit" data-a="settings"><button class="ic" id="stb" tabindex="-1" aria-label="Configurações"></button><span>Configurações</span></div></div></header>
 <main id="app"><div class="splash"><img src="logo.png" alt=""><b>Lagarto Reels</b><div class="lbar"><i></i></div></div></main>
 </div>
 <nav class="bar"></nav>
@@ -1171,7 +1196,7 @@ function toast(t){let e=document.createElement('div');e.className='toast';e.text
 const w=p=>Promise.resolve(p).catch(e=>{console.error(e);toast('Não foi possível salvar. Verifique sua conexão.')});
 function need(){if(!db||!me){toast('Entre na sua conta para participar.');return false}if(!P[me]){editProf(true);return false}return true}
 
-async function up(f){const ext=(f.name.split('.').pop()||'bin').toLowerCase(),path=me+'/'+Date.now()+'.'+ext;const{error}=await sb.storage.from('midia').upload(path,f,{contentType:f.type});if(error)throw error;return sb.storage.from('midia').getPublicUrl(path).data.publicUrl}
+async function up(f){if(typeof CLOUDINARY_CLOUD==='undefined'||typeof CLOUDINARY_PRESET==='undefined'||!CLOUDINARY_CLOUD||!CLOUDINARY_PRESET)throw new Error('Falta colocar CLOUDINARY_CLOUD e CLOUDINARY_PRESET no config.js');const fd=new FormData();fd.append('file',f);fd.append('upload_preset',CLOUDINARY_PRESET);fd.append('folder','lagarto/'+me);const r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUDINARY_CLOUD+'/auto/upload',{method:'POST',body:fd}),j=await r.json().catch(()=>({}));if(!r.ok||!j.secure_url)throw new Error((j.error&&j.error.message)||'Falha ao enviar para o Cloudinary.');return j.secure_url}
 function small(f,max=640){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.7);u.length>190000?no(new Error('Imagem grande demais.')):ok(u)};i.onerror=()=>no(new Error('Imagem inválida.'));i.src=URL.createObjectURL(f)})}
 
 function card(p){
@@ -1400,7 +1425,7 @@ function settings(cat){
 }
 function editProf(first){
   const p=P[me]||{};pav=p.av||'🦎';pfr=p.frame||'';
-  modal(`<h3>${first?'Crie seu perfil 🦎':'Editar perfil'}</h3><div class="emo">${EM.map(e=>`<button class="ic ${e===pav?'on':''}" data-a="emo" data-id="${e}">${e}</button>`).join('')}</div><label class="drop s">${I('image',22)}<span>Ou envie uma foto</span><input type="file" id="af" accept="image/*"></label>${'<div class="mut" style="margin:8px 0 2px;font-size:12px">Moldura do perfil</div><div class="fpk"><button type="button" class="ft '+(pfr?'':'on')+'" data-a="frm" data-id="0"><span style="display:block;height:60px;line-height:60px;font-size:24px">🚫</span>Nenhuma</button>'+FRM.list.filter(f=>!f.rk||f.rk<=RKN()).map(f=>'<button type="button" class="ft '+(f.id===pfr?'on':'')+'" data-a="frm" data-id="'+f.id+'"><span style="display:block;width:60px;height:60px;margin:0 auto;position:relative"><span style="position:absolute;left:0;top:0;width:120px;height:120px;transform:scale(.5);transform-origin:0 0"><span class="frl" style="left:0;top:0">'+f.h()+'</span><span style="position:absolute;left:18px;top:18px;width:84px;height:84px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:46px">🦎</span></span></span>'+f.n+'</button>').join('')+'</div>'}${first?'':ttPicker()}<input type="text" id="pn" maxlength="24" placeholder="Nome de usuário" value="${esc(p.name||'')}"><textarea id="pbio" rows="2" maxlength="150" placeholder="Bio">${esc(p.bio||'')}</textarea><button class="btn" id="sp" data-a="saveprof">Salvar</button>${first?'':'<button class="btn g" style="margin-top:8px" data-a="logout">Sair da conta</button>'}<div id="ps" class="mut"></div>`);
+  modal(`<h3>${first?'Crie seu perfil 🦎':'Editar perfil'}</h3><div class="emo">${EM.map(e=>`<button class="ic ${e===pav?'on':''}" data-a="emo" data-id="${e}">${e}</button>`).join('')}</div><label class="drop s">${I('image',22)}<span>Ou envie uma foto</span><input type="file" id="af" accept="image/*"></label>${'<div class="mut" style="margin:8px 0 2px;font-size:12px">Moldura do perfil</div><div class="fpk"><button type="button" class="ft '+(pfr?'':'on')+'" data-a="frm" data-id="0"><span style="display:block;height:60px;line-height:60px;font-size:24px">🚫</span>Nenhuma</button>'+FRM.list.filter(f=>(!f.rk||f.rk<=RKN())&&(!f.at||Date.now()>=f.at)).map(f=>'<button type="button" class="ft '+(f.id===pfr?'on':'')+'" data-a="frm" data-id="'+f.id+'"><span style="display:block;width:60px;height:60px;margin:0 auto;position:relative"><span style="position:absolute;left:0;top:0;width:120px;height:120px;transform:scale(.5);transform-origin:0 0"><span class="frl" style="left:0;top:0">'+f.h()+'</span><span style="position:absolute;left:18px;top:18px;width:84px;height:84px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:46px">🦎</span></span></span>'+f.n+'</button>').join('')+'</div>'}${first?'':ttPicker()}<input type="text" id="pn" maxlength="24" placeholder="Nome de usuário" value="${esc(p.name||'')}"><textarea id="pbio" rows="2" maxlength="150" placeholder="Bio">${esc(p.bio||'')}</textarea><button class="btn" id="sp" data-a="saveprof">Salvar</button>${first?'':'<button class="btn g" style="margin-top:8px" data-a="logout">Sair da conta</button>'}<div id="ps" class="mut"></div>`);
 }
 async function saveProf(){
   const n=$('#pn').value.trim().replace(/\s+/g,'_'),st=$('#ps');
@@ -1496,7 +1521,7 @@ document.addEventListener('click',e=>{
   else if(a==='themeauto'){lset('theme',t.checked?'auto':themeCur());applyTheme();settings('look')}
   else if(a==='lvstart')lvStart();
   else if(a==='lvstart2'){closeM();lvStart()}
-  else if(a==='lvopen')lvOpen();else if(a==='rklv')rkOpen();else if(a==='natal')natalOpen();else if(a==='rkhide')rkHide();else if(a==='rkpg')rkPg(+id);else if(a==='rkttset')rkTtSet(id);
+  else if(a==='lvopen')lvOpen();else if(a==='rklv')rkOpen();else if(a==='natal')natalOpen();else if(a==='anonovo')anoOpen();else if(a==='rkhide')rkHide();else if(a==='rkpg')rkPg(+id);else if(a==='rkttset')rkTtSet(id);
   else if(a==='lvchat')lvChatTog();
   else if(a==='lvgift')lvGift();
   else if(a==='lvemote')lvEmoteSend(id);
@@ -2277,8 +2302,8 @@ function rkOf(u){return u===me?RKN():((P[u]&&+P[u].rk)||0)}
 function rkHid(u){return !!(P[u]&&P[u].rkh)}
 function rkIc(u){var n=rkOf(u);return n&&!rkHid(u)?'<span class="rki">'+rkIcon(RK[n-1],'p'+n)+'</span>':''}
 var TOPD=null,TOPR=0,rkCl=0;
-function ttAll(){return RK.map(function(r,i){return{id:r.id,t:r.t,c:r.c,rk:i+1,n:r.n}}).concat([{id:'top1',t:'Top 1° Global',c:'#ffd700',top:1}])}
-function ttHas(u,x){return x.top?!!(TOPD&&TOPD.u===u):x.rk<=rkOf(u)}
+function ttAll(){return RK.map(function(r,i){return{id:r.id,t:r.t,c:r.c,rk:i+1,n:r.n}}).concat([{id:'top1',t:'Top 1° Global',c:'#ffd700',top:1},{id:'ano27',t:'Ano Novo 2027',c:'#c98a00',ev:1}])}
+function ttHas(u,x){return x.ev?Date.now()>=ANO_T:x.top?!!(TOPD&&TOPD.u===u):x.rk<=rkOf(u)}
 function ttOf(u){var a=ttAll(),n=rkOf(u),id=P[u]&&P[u].tt,x=null;if(id){x=a.filter(function(z){return z.id===id})[0]||null;if(x&&!ttHas(u,x))x=null}if(!x&&n)x=a[n-1];return x}
 function ttChip(x){return '<span class="rkt" style="--c:'+x.c+(x.top?';color:#2b1f00':'')+'">'+x.t+'</span>'}
 function rkTt(u){var n=rkOf(u),x=n&&!rkHid(u)?ttOf(u):null;return x?ttChip(x):''}
@@ -2306,7 +2331,7 @@ function rkHide(){if(!me||!P[me])return;var v=P[me].rkh?0:1;P[me].rkh=v;try{rkSa
 function cdParts(iso){var p=iso.split('-'),t=new Date(+p[0],(+p[1])-1,+p[2]).getTime()-Date.now();if(t<=0)return null;var q=Math.floor(t/1000);return{d:Math.floor(q/86400),h:Math.floor(q%86400/3600),m:Math.floor(q%3600/60),s:q%60}}
 function cdPd(n){return n<10?'0'+n:''+n}
 function cdInner(c,done){return c?'<span><i>'+c.d+'</i>'+(c.d===1?'dia':'dias')+'</span><span><i>'+cdPd(c.h)+'</i>h</span><span><i>'+cdPd(c.m)+'</i>min</span><span><i>'+cdPd(c.s)+'</i>s</span>':'<em class="cdd">'+done+'</em>'}
-function cdBanner(k){var n=k==='nt',iso=n?'2026-12-01':'2026-12-05',dn=n?'O evento de Natal começou! 🎅':'A nova atualização chegou! 🎉';return '<div class="cdb'+(n?' nt':'')+'"><b>'+(n?'🎄 Evento de Natal começa em':'🚀 Nova atualização + Rankeado em')+'</b><div class="cdn" data-cd="'+iso+'" data-done="'+dn+'">'+cdInner(cdParts(iso),dn)+'</div><small>'+(n?'Dia 01/12':'Dia 05/12')+'</small></div>'}
+function cdBanner(k){var n=k==='nt',a=k==='an',iso=n?'2026-12-01':a?'2026-12-26':'2026-12-05',dn=n?'O evento de Natal começou! 🎅':a?'O evento de Ano Novo começou! 🎆':'A nova atualização chegou! 🎉';return '<div class="cdb'+(n?' nt':a?' an':'')+'"><b>'+(n?'🎄 Evento de Natal começa em':a?'🎆 Evento de Ano Novo começa em':'🚀 Nova atualização + Rankeado em')+'</b><div class="cdn" data-cd="'+iso+'" data-done="'+dn+'">'+cdInner(cdParts(iso),dn)+'</div><small>'+(n?'Dia 01/12':a?'Dia 26/12':'Dia 05/12')+'</small></div>'}
 function cdTick(){document.querySelectorAll('[data-cd]').forEach(function(e){e.innerHTML=cdInner(cdParts(e.dataset.cd),e.dataset.done)})}
 setInterval(cdTick,1000);
 function natalOpen(){modal('<h3>🎄 Evento de Natal</h3>'+cdBanner('nt')+'<p class="mut" style="font-size:13px;margin:0">'+(cdParts('2026-12-01')?'O Evento de Natal do Lagarto Reels começa no dia 01/12. Fique de olho!':'O Evento de Natal do Lagarto Reels já começou!')+'</p>')}
@@ -2338,6 +2363,26 @@ function rkNotify(){if(!me||typeof POSTS==='undefined')return;
 setInterval(rkNotify,4000);
 FRM.list.push.apply(FRM.list,RK.map(function(r,i){return{id:r.id,n:'Rank '+r.n,an:1,rk:i+1,h:function(){return rkFr(r,i)}}}));
 setInterval(function(){rkDay();rkSync();rkPush()},20000);setTimeout(function(){rkDay();rkSync();rkPush()},3000);
+var ANO_T=new Date(2026,11,26).getTime();
+function anoPts(r,n,f){var o='';for(var i=0;i<n;i++){var d=i*360/n,a=d*Math.PI/180;o+=f(60+r*Math.sin(a),60-r*Math.cos(a),i,d)}return o}
+var ANO_G='<defs><linearGradient id="anog" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#e0a800"/><stop offset="1" stop-color="#8a5a00"/></linearGradient></defs>';
+FRM.list.push(
+{id:'ano_fogos',n:'Fogos de Ano Novo',an:1,at:ANO_T,h:function(){var C=['#ffd60a','#ff4fa3','#19e6ff','#ffffff'];return '<svg viewBox="0 0 120 120">'+ANO_G+'<circle cx="60" cy="60" r="46" fill="none" stroke="#1b1147" stroke-width="7"/><circle cx="60" cy="60" r="46" fill="none" stroke="url(#anog)" stroke-width="2.5"/>'+anoPts(46,6,function(x,y,i){var c=C[i%4],g='';for(var k=0;k<8;k++){var a=k*45*Math.PI/180;g+='<line x1="'+(Math.sin(a)*3).toFixed(1)+'" y1="'+(-Math.cos(a)*3).toFixed(1)+'" x2="'+(Math.sin(a)*9).toFixed(1)+'" y2="'+(-Math.cos(a)*9).toFixed(1)+'" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/>'}return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><g class="zfw" style="animation-delay:'+(i*.3).toFixed(1)+'s">'+g+'<circle r="2" fill="'+c+'"/></g></g>'})+'</svg>'}},
+{id:'ano_2027',n:'Ouro 2027',an:0,at:ANO_T,h:function(){var C=['#ff4fa3','#19e6ff','#ffd60a','#7be08f'];return '<svg viewBox="0 0 120 120">'+ANO_G+'<circle cx="60" cy="60" r="46" fill="none" stroke="url(#anog)" stroke-width="6"/><circle cx="60" cy="60" r="40.5" fill="none" stroke="url(#anog)" stroke-width="1.2"/>'+anoPts(46,18,function(x,y,i){return i===0?'':'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.9" fill="'+C[i%4]+'"/>'})+'<rect x="39" y="3" width="42" height="16" rx="8" fill="#1b1147" stroke="url(#anog)" stroke-width="1.5"/><text x="60" y="15" font-size="11.5" font-weight="900" text-anchor="middle" fill="#ffd60a">2027</text></svg>'}},
+{id:'ano_champ',n:'Brinde',an:1,at:ANO_T,h:function(){return '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#f6e7b4" stroke-width="6"/><circle cx="60" cy="60" r="46" fill="none" stroke="#e0a800" stroke-width="6" stroke-dasharray="3 9"/>'+anoPts(44,12,function(x,y,i){return '<circle class="zbu" style="animation-delay:'+((i%6)*.35).toFixed(2)+'s" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(i%2?2.2:3)+'" fill="#fff8d6" stroke="#e0a800" stroke-width=".8"/>'})+'<text x="96" y="28" font-size="22" text-anchor="middle" transform="rotate(20 96 28)">🥂</text></svg>'}}
+);
+function anoOpen(){var on=Date.now()>=ANO_T,it=FRM.list.filter(function(f){return f.at}).map(function(f){return '<div class="anoi'+(on?'':' lk')+'"><span class="anov"><span class="anos"><span class="frl" style="left:0;top:0">'+f.h()+'</span><span class="anoa">🦎</span></span></span><b>'+f.n+'</b><small>'+(on?'Moldura':'🔒 Moldura')+'</small></div>'}).join('')+'<div class="anoi'+(on?'':' lk')+'"><span class="anov" style="display:flex;align-items:center;justify-content:center">'+ttChip({t:'Ano Novo 2027',c:'#c98a00'})+'</span><b>Título</b><small>'+(on?'Título do perfil':'🔒 Título')+'</small></div>';
+  modal('<h3>🎆 Evento de Ano Novo</h3>'+cdBanner('an')+'<b style="display:block;margin:4px 0 8px">Itens do evento</b><div class="anog">'+it+'</div><p class="mut" style="font-size:13px;margin:0 0 10px">'+(on?'O Evento de Ano Novo do Lagarto Reels já começou! 🎉 Equipe seus itens exclusivos no perfil.':'O Evento de Ano Novo do Lagarto Reels começa no dia 26/12 e libera molduras e um título exclusivos. Fique de olho!')+'</p>'+(on?'<button class="btn" data-a="editprof">Equipar moldura e título</button>':''))}
+/* ===== Aviso de fim de suporte (aparece ao abrir o app) ===== */
+function eosShow(){if(eosShow.d||document.getElementById('eos'))return;eosShow.d=1;
+  var ja=Date.now()>=new Date(2027,0,10).getTime(),o=document.createElement('div');o.id='eos';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.innerHTML='<div class="eosb"><div class="eose">⚠️</div><h3>Aviso de fim de suporte</h3>'
+   +'<p>O <b>Lagarto Reels</b> '+(ja?'não recebe mais atualizações desde o dia <b>10/01</b>.':'não receberá mais atualizações a partir do dia <b>10/01</b>.')+'</p>'
+   +'<p><b>Por quê?</b> O app não está tendo muito uso ativo, então '+(ja?'não vale mais a pena continuar':'não vale a pena continuar')+' dando atualizações para ele.</p>'
+   +'<div class="eosw"><div>✅ O app <b>continua funcionando normalmente</b></div><div>🚫 Sem novas atualizações depois do dia <b>10/01</b></div>'+(ja?'':'<div>🎆 '+(Date.now()<ANO_T?'O Evento de Ano Novo (dia <b>26/12</b>) acontece normalmente':'O Evento de Ano Novo está acontecendo agora')+'</div>')+'</div>'
+   +'<p class="eosf">Obrigado por fazer parte do Lagarto Reels! 🦎</p><button class="btn" id="eosok">Entendi</button></div>';
+  document.body.appendChild(o);document.getElementById('eosok').onclick=function(){o.remove()}}
+(function eosWait(n){var au=document.getElementById('auth'),on=(typeof ready!=='undefined'&&ready)||(au&&au.style.display==='flex');if(on)setTimeout(eosShow,500);else if(n<60)setTimeout(function(){eosWait(n+1)},500)})(0);
 </script>
 </body>
 </html>
