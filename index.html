@@ -450,8 +450,14 @@ body.ct .chh,body.ct .cin2{background:var(--cbg)}
 #mlib .mlc button{flex:none;border-radius:99px;padding:6px 13px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:13px;font-weight:600;white-space:nowrap}
 #mlib .mlc button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 #mlib .mll{flex:1;overflow-y:auto;padding:0 14px}
+#mlib .mlpk{display:flex;flex-wrap:wrap;gap:6px}
+#mlib .mlpk button{border-radius:99px;padding:6px 12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:13px;font-weight:600}
+#mlib .mlpk button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#mlad .mlsh{max-height:85vh;overflow-y:auto}
 #mlib .mlr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}
-#mlib .mlp{flex:none;width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--bd);color:var(--fg);font-size:13px}
+#mlib .mlcv{position:relative;flex:none;width:54px;height:54px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px}
+#mlib .mlcv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#mlib .mlp{position:absolute;inset:0;width:100%;border:0;padding:0;background:#0005;color:#fff;font-size:17px;text-shadow:0 0 6px #000}
 #mlib .mli{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 #mlib .mli b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px}
 #mlib .mli small{color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -675,8 +681,8 @@ nav.bar .dsk{display:none}
 
 /* ===== Personalizar perfil ===== */
 .pr.pcz{color:var(--fg);border-radius:0 0 22px 22px;margin-bottom:8px}
-.pr.pcz.dk{--fg:#fff;--mut:#ffffffbd;--bd:#ffffff3d;--card:#ffffff2e}
-.pr.pcz.lt{--fg:#121212;--mut:#454545;--bd:#00000026;--card:#ffffffa6}
+.pfw.dk,.pr.pcz.dk{--fg:#fff;--mut:#ffffffbd;--bd:#ffffff3d;--card:#ffffff2e}
+.pfw.lt,.pr.pcz.lt{--fg:#121212;--mut:#454545;--bd:#00000026;--card:#ffffffa6}
 .pr.pl-c .row{flex-direction:column;align-items:center;gap:12px}
 .pr.pl-c .stat{justify-content:center;gap:28px}
 .pr.pl-c>p{text-align:center}
@@ -692,6 +698,9 @@ nav.bar .dsk{display:none}
 .pmu .eq i:nth-child(2){animation-delay:.2s}.pmu .eq i:nth-child(3){animation-delay:.4s}
 @keyframes pmeq{0%,100%{height:3px}50%{height:12px}}
 .czh{margin:16px 0 6px}
+.pfw{color:var(--fg)}
+.pfbg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.pfw .grid{padding:0 0 2px}
 .czpv{margin:8px 0 4px;border:1px solid var(--bd);border-radius:16px;overflow:hidden}
 .czpv.pcz{border-radius:16px}
 .czsw{display:flex;flex-wrap:wrap;gap:10px;padding:4px 2px 8px}
@@ -711,7 +720,7 @@ nav.bar .dsk{display:none}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><span class="logo"><img class="lg" src="logo.png" alt=""><span class="lt">Lagarto Reels</span></span><span style="display:flex;align-items:center"><span class="mut" id="who"></span><button class="ic" id="dmb" data-a="dm" aria-label="Mensagens"></button><button class="ic" id="mnb" aria-label="Menu" aria-expanded="false"></button></span><div id="mnp" hidden><div class="mit" data-a="notif"><button class="ic" id="ntb" tabindex="-1" aria-label="Notificações"></button><span>Notificações</span></div><div class="mit" data-a="lvopen"><button class="ic" id="lvb" tabindex="-1" aria-label="Lives"></button><span>Lives</span></div><div class="mit" data-a="rklv"><button class="ic" id="rkb" tabindex="-1" aria-label="Lagarto Levels">🏆</button><span>Lagarto Levels</span></div><div class="mit" data-a="natal"><button class="ic" tabindex="-1" aria-label="Evento de Natal">🎄</button><span>Evento de Natal</span></div><div class="mit" data-a="anonovo"><button class="ic" tabindex="-1" aria-label="Evento de Ano Novo">🎆</button><span>Evento de Ano Novo</span></div><div class="mit" data-a="settings"><button class="ic" id="stb" tabindex="-1" aria-label="Configurações"></button><span>Configurações</span></div></div></header>
+<header class="top"><span class="logo"><img class="lg" src="logo.png" alt=""><span class="lt">Lagarto Reels</span></span><span style="display:flex;align-items:center"><span class="mut" id="who"></span><button class="ic" id="dmb" data-a="dm" aria-label="Mensagens"></button><button class="ic" id="mnb" aria-label="Menu" aria-expanded="false"></button></span><div id="mnp" hidden><div class="mit" data-a="notif"><button class="ic" id="ntb" tabindex="-1" aria-label="Notificações"></button><span>Notificações</span></div><div class="mit" id="mnmus"><button class="ic" tabindex="-1" aria-label="Músicas da turma">🎵</button><span>Músicas da turma</span></div><div class="mit" data-a="lvopen"><button class="ic" id="lvb" tabindex="-1" aria-label="Lives"></button><span>Lives</span></div><div class="mit" data-a="rklv"><button class="ic" id="rkb" tabindex="-1" aria-label="Lagarto Levels">🏆</button><span>Lagarto Levels</span></div><div class="mit" data-a="natal"><button class="ic" tabindex="-1" aria-label="Evento de Natal">🎄</button><span>Evento de Natal</span></div><div class="mit" data-a="anonovo"><button class="ic" tabindex="-1" aria-label="Evento de Ano Novo">🎆</button><span>Evento de Ano Novo</span></div><div class="mit" data-a="settings"><button class="ic" id="stb" tabindex="-1" aria-label="Configurações"></button><span>Configurações</span></div></div></header>
 <main id="app"><div class="splash"><img src="logo.png" alt=""><b>Lagarto Reels</b><div class="lbar"><i></i></div></div></main>
 </div>
 <nav class="bar"></nav>
@@ -1303,12 +1312,12 @@ function render(){
       const mine=u===me,ps=POSTS.filter(p=>p.uid===u),sv=POSTS.filter(p=>SV.some(s=>s.pid===p.id&&s.uid===me));
       const list=pt==='saved'&&mine?sv:pt==='reels'?ps.filter(p=>p.type==='video'):ps.filter(p=>p.type!=='video');
       const zc=czHead(u);
-      h=`<div class="pr ${zc.c}"${zc.s?` style="${esc(zc.s)}"`:''}><div class="row"><button class="avb" data-a="avview" data-id="${esc(u)}" aria-label="Ver foto de perfil">${avF(u)}</button><div class="stat"><div><b>${ps.length}</b>posts</div><div><b>${folls('to',u)}</b>seguidores</div><div><b>${folls('from',u)}</b>seguindo</div></div></div>
+      h=`${zc.s?`<div class="pfw ${zc.c.split(' ')[1]}"><div class="pfbg" style="${esc(zc.s)}"></div>`:'<div>'}<div class="pr ${zc.c.split(' ').pop()}"><div class="row"><button class="avb" data-a="avview" data-id="${esc(u)}" aria-label="Ver foto de perfil">${avF(u)}</button><div class="stat"><div><b>${ps.length}</b>posts</div><div><b>${folls('to',u)}</b>seguidores</div><div><b>${folls('from',u)}</b>seguindo</div></div></div>
       <p><b class="${LVS[u]?'lvred':''}">${esc(P[u].name)}${vb(u)}${isPriv(u)?' '+I('lock',14):''}</b>${typeof rkLine==='function'?rkLine(u):'<br>'}${esc(P[u].bio||'')}</p>${czChip(u)}
       ${mine?`<div style="display:flex;gap:8px"><button class="btn g" data-a="editprof">Editar perfil</button><button class="btn g" data-a="settings">${I('gear',18)} Configurações</button></div><button class="btn g" data-a="czopen" style="margin-top:8px">🎨 Personalizar perfil</button>`:`<div style="display:flex;gap:8px"><button class="btn ${fst(u)!=='none'?'g':''}" data-a="follow" data-id="${esc(u)}">${{ok:'Seguindo',pending:'Solicitado',none:'Seguir'}[fst(u)]}</button>${fst(u)==='ok'?`<button class="btn" data-a="chat" data-id="${esc(u)}">Mensagem</button>`:''}</div>`}
       ${LVS[u]&&!mine?lvBanner(u):''}
       <div class="tabs2"><button class="${pt==='posts'?'on':''}" data-a="pt" data-id="posts">${I('grid',17)} Posts</button><button class="${pt==='reels'?'on':''}" data-a="pt" data-id="reels">${I('reels',17)} Reels</button>${mine?`<button class="${pt==='saved'?'on':''}" data-a="pt" data-id="saved">${I('bookmark',17)} Salvos</button>`:''}</div></div>
-      ${!mine&&!canSee(u)?`<div class="empty">${I('lock',34)}<br><b>Esta conta é privada</b><br>Siga para ver as publicações.</div>`:list.length?`<div class="grid">${list.map(gi).join('')}</div>`:'<div class="empty">Nada por aqui ainda.</div>'}`;
+      ${!mine&&!canSee(u)?`<div class="empty">${I('lock',34)}<br><b>Esta conta é privada</b><br>Siga para ver as publicações.</div>`:list.length?`<div class="grid">${list.map(gi).join('')}</div>`:'<div class="empty">Nada por aqui ainda.</div>'}</div>`;
     }
   }
   a.innerHTML=h;
@@ -1904,29 +1913,68 @@ var SONGS=[],MLS=0,ML={q:'',cat:'',a:null,pid:null,f:null,fd:0};
 function mlSub(){if(MLS||!db)return;MLS=1;db.collection('songs').onSnapshot(s=>{SONGS=s.docs.map(d=>Object.assign({id:d.id},dd(d)));mlRender()})}
 const mlN=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const mlCat=s=>((s&&s.cat)||'Outras').trim()||'Outras';
+const MLCATS=['Sertanejo','Phonk','Funk','Mundo Torajo','Trap','Pop','Rock','Outras'];
+function mlCats(){const l=MLCATS.slice(0,-1);SONGS.forEach(x=>{const k=mlCat(x);if(k!=='Outras'&&!l.includes(k))l.push(k)});return l.concat('Outras')}
+function mlPick(sel){const l=mlCats();if(sel&&!l.includes(sel))l.push(sel);
+  return `<div class="mut" style="font-size:12px">Categoria</div><div class="mlpk">${l.map(k=>`<button type="button" class="${k===sel?'on':''}" data-l="pick" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+<input id="mlac" maxlength="24" placeholder="Ou escreva uma categoria nova" autocomplete="off">`}
+/* categoria nova digitada tem prioridade sobre o botão marcado */
+function mlPicked(){const t=($('#mlac').value||'').trim().slice(0,24),b=$('#mlad .mlpk .on'),c=t||(b&&b.dataset.k)||'Outras',n=c.charAt(0).toUpperCase()+c.slice(1);
+  return mlCats().find(k=>mlN(k)===mlN(n))||n}
+function mlEdit(id){const s=SONGS.find(x=>x.id===id),o=$('#mlib');if(!s||!o||s.by!==me)return;const old=$('#mlad');if(old)old.remove();
+  const d=document.createElement('div');d.id='mlad';
+  d.innerHTML=`<div class="mlsh"><b>Editar música</b>${mlPick(mlCat(s))}
+<button type="button" class="btn g" data-l="cover" data-id="${esc(id)}">🖼️ Trocar capa</button>
+<div class="row"><button type="button" class="btn g" data-l="acancel">Cancelar</button><button type="button" class="btn" data-l="esave" data-id="${esc(id)}">Salvar</button></div></div>`;
+  o.appendChild(d)}
+async function mlEditSave(id){const s=SONGS.find(x=>x.id===id);if(!s||s.by!==me)return;const cat=mlPicked();
+  try{const d=Object.assign({},s,{cat});delete d.id;await db.doc('songs/'+id).set(d);s.cat=cat;const a=$('#mlad');if(a)a.remove();mlRender();toast('Categoria salva')}
+  catch(e){console.error(e);toast('Não foi possível salvar.')}}
 function mlStop(){const a=ML.a;ML.a=null;ML.pid=null;if(a){a.onended=a.onerror=null;try{a.pause();a.removeAttribute('src');a.load()}catch(e){}}document.querySelectorAll('#mlib .mlp').forEach(b=>b.textContent='▶')}
 function mlClose(){mlStop();const o=$('#mlib');if(o)o.remove()}
-function mlOpen(){if(!CAM)return;MX.stop();mlClose();ML.q='';ML.cat='';
+/* capa: imagem enviada ou, se não tiver, cor + primeira letra */
+function mlCover(s){let h=0;for(const ch of String(s.name||''))h=(h*31+ch.charCodeAt(0))%360;
+  return `<div class="mlcv" style="background:linear-gradient(135deg,hsl(${h} 65% 48%),hsl(${(h+60)%360} 65% 30%))">${esc([...String(s.name||'♪').trim()][0]||'♪').toUpperCase()}${s.cv?`<img src="${esc(s.cv)}" alt="" loading="lazy" onerror="this.remove()">`:''}<button type="button" class="mlp" data-l="play" data-id="${esc(s.id)}" aria-label="Ouvir">${ML.pid===s.id?'❚❚':'▶'}</button></div>`}
+/* reduz a imagem para um quadrado de 400px */
+function mlSquare(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();
+  i.onload=()=>{const m=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=400;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,400,400);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(new File([b],'capa.jpg',{type:'image/jpeg'})):no(new Error('Imagem inválida.')),'image/jpeg',.85)};
+  i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Não consegui ler essa imagem.'))};i.src=u})}
+async function mlSetCover(id,f){const s=SONGS.find(x=>x.id===id);if(!s||s.by!==me||!f)return;toast('Enviando capa…');
+  try{const cv=await up(await mlSquare(f)),d=Object.assign({},s,{cv});delete d.id;await db.doc('songs/'+id).set(d);s.cv=cv;mlRender();toast('Capa atualizada')}
+  catch(e){console.error(e);toast('Não foi possível salvar a capa.')}}
+/* capa que já vem dentro do MP3 (ID3 APIC), se existir */
+async function mlId3(f){try{const h=new Uint8Array(await f.slice(0,10).arrayBuffer());if(h[0]!==73||h[1]!==68||h[2]!==51||h[3]<3)return null;
+  const sz=(a,o,safe)=>safe?(a[o]<<21)|(a[o+1]<<14)|(a[o+2]<<7)|a[o+3]:a[o]*16777216+(a[o+1]<<16)+(a[o+2]<<8)+a[o+3];
+  const b=new Uint8Array(await f.slice(10,10+Math.min(sz(h,6,1),8388608)).arrayBuffer());
+  for(let p=0;p+10<b.length&&b[p];){const n=sz(b,p+4,h[3]===4);if(n<=0||p+10+n>b.length)break;
+    if(String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3])==='APIC'){const d=b.subarray(p+10,p+10+n),enc=d[0];let i=1;while(i<d.length&&d[i])i++;const mime=String.fromCharCode(...d.subarray(1,i));i+=2;
+      if(enc===1||enc===2){while(i+1<d.length&&(d[i]||d[i+1]))i+=2;i+=2}else{while(i<d.length&&d[i])i++;i++}
+      return new File([d.slice(i)],'capa',{type:mime||'image/jpeg'})}
+    p+=10+n}}catch(e){}return null}
+function mlOpen(br){br=br===true;if(!br&&!CAM)return;ML.br=br;MX.stop();mlClose();ML.q='';ML.cat='';
   const o=document.createElement('div');o.id='mlib';document.body.appendChild(o);
+  o.className=br?'br':'';
   o.innerHTML=`<div class="mlh"><button class="ic" data-l="back" aria-label="Voltar">${I('back',24)}</button><b>Músicas da turma</b><button class="mladd" data-l="add">${I('plus',16)} Adicionar</button></div>
 <input class="mlq" id="mlq" type="search" placeholder="Buscar música…" autocomplete="off">
 <div class="mlc" id="mlc"></div><div class="mll" id="mll"></div>
 <label class="mlph">${I('upload',18)} Usar música do celular<input type="file" id="mlf" accept="audio/*" hidden></label>
-<input type="file" id="mlaf" accept="audio/*" hidden>`;
+<input type="file" id="mlaf" accept="audio/*" hidden><input type="file" id="mlcf" accept="image/*" hidden>`;
+  if(br)o.querySelector('.mlph').style.display='none';
   o.onclick=mlClick;
   o.oninput=e=>{if(e.target.id==='mlq'){ML.q=e.target.value;mlList()}};
   o.onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+    if(e.target.id==='mlcf'){mlSetCover(ML.cid,f);return}
+    if(e.target.id==='mlacv'){ML.cv=f;$('#mlacvt').textContent='✅ Capa escolhida';return}
     if(e.target.id==='mlf'){mlClose();camMusFile(f)}else if(e.target.id==='mlaf')mlAddFile(f)};
   mlRender()}
 function mlRender(){if(!$('#mlib'))return;mlChips();mlList()}
 function mlChips(){const el=$('#mlc');if(!el)return;const n={};SONGS.forEach(s=>{const k=mlCat(s);n[k]=(n[k]||0)+1});
-  const ks=Object.keys(n).sort((a,b)=>n[b]-n[a]||a.localeCompare(b,'pt'));
-  if(ML.cat&&!n[ML.cat])ML.cat='';
-  el.innerHTML=[['','Todas ('+SONGS.length+')']].concat(ks.map(k=>[k,k+' ('+n[k]+')'])).map(([k,t])=>`<button type="button" class="${ML.cat===k?'on':''}" data-l="cat" data-k="${esc(k)}">${esc(t)}</button>`).join('')}
+  const ks=mlCats();
+  el.innerHTML=[['','Todas ('+SONGS.length+')']].concat(ks.map(k=>[k,k+' ('+(n[k]||0)+')'])).map(([k,t])=>`<button type="button" class="${ML.cat===k?'on':''}" data-l="cat" data-k="${esc(k)}">${esc(t)}</button>`).join('')}
 function mlList(){const el=$('#mll');if(!el)return;const q=mlN(ML.q);
   const L=SONGS.filter(s=>(!ML.cat||mlCat(s)===ML.cat)&&(!q||mlN(s.name).includes(q)||mlN(mlCat(s)).includes(q))).sort((a,b)=>(b.ts||0)-(a.ts||0));
   if(!L.length){el.innerHTML=`<div class="mle">${SONGS.length?'Nenhuma música encontrada.':'A biblioteca ainda está vazia.<br>Toque em <b>Adicionar</b> para subir a primeira música da turma.'}</div>`;return}
-  el.innerHTML=L.map(s=>`<div class="mlr"><button type="button" class="mlp" data-l="play" data-id="${esc(s.id)}" aria-label="Ouvir">${ML.pid===s.id?'❚❚':'▶'}</button><div class="mli"><b>${esc(s.name)}</b><small>${esc(mlCat(s))}${s.dur?' · '+mxT(s.dur):''} · ${esc(nm(s.by))}</small></div><button type="button" class="mlu" data-l="use" data-id="${esc(s.id)}">Usar</button>${s.by===me?`<button type="button" class="mlx" data-l="del" data-id="${esc(s.id)}" aria-label="Excluir">${I('trash',18)}</button>`:''}</div>`).join('')}
+  el.innerHTML=L.map(s=>`<div class="mlr">${mlCover(s)}<div class="mli"><b>${esc(s.name)}</b><small>${esc(mlCat(s))}${s.dur?' · '+mxT(s.dur):''} · ${esc(nm(s.by))}</small></div><button type="button" class="mlu" data-l="use" data-id="${esc(s.id)}">Usar</button>${s.by===me?`<button type="button" class="mlx" data-l="edit" data-id="${esc(s.id)}" aria-label="Editar categoria e capa">✏️</button><button type="button" class="mlx" data-l="del" data-id="${esc(s.id)}" aria-label="Excluir">${I('trash',18)}</button>`:''}</div>`).join('')}
 function mlClick(e){const t=e.target.closest('[data-l]');if(!t)return;const a=t.dataset.l,id=t.dataset.id;
   if(a==='back'){mlClose();return}
   if(a==='cat'){ML.cat=t.dataset.k||'';mlChips();mlList();return}
@@ -1934,6 +1982,10 @@ function mlClick(e){const t=e.target.closest('[data-l]');if(!t)return;const a=t.
   if(a==='play'){mlPlay(id);return}
   if(a==='use'){mlUse(id);return}
   if(a==='del'){mlDel(id);return}
+  if(a==='edit'){mlEdit(id);return}
+  if(a==='pick'){$('#mlad').querySelectorAll('.mlpk button').forEach(b=>b.classList.toggle('on',b===t));$('#mlac').value='';return}
+  if(a==='esave'){mlEditSave(id);return}
+  if(a==='cover'){ML.cid=id;$('#mlcf').click();return}
   if(a==='asave'){mlAddSave();return}
   if(a==='acancel'){const s=$('#mlad');if(s)s.remove();ML.f=null}}
 function mlPlay(id){const s=SONGS.find(x=>x.id===id);if(!s)return;
@@ -1942,7 +1994,12 @@ function mlPlay(id){const s=SONGS.find(x=>x.id===id);if(!s)return;
   const bad=()=>{if(ML.a===a){mlStop();toast('Não consegui tocar essa música.')}};
   a.onended=()=>{if(ML.a===a)mlStop()};a.onerror=bad;a.play().catch(bad);
   document.querySelectorAll('#mlib .mlp').forEach(b=>b.textContent=b.dataset.id===id?'❚❚':'▶')}
-function mlUse(id){const s=SONGS.find(x=>x.id===id),c=CAM;if(!s||!c)return;
+function mlUse(id){const s=SONGS.find(x=>x.id===id),c=CAM;if(!s)return;
+  if(ML.br){if(!need())return;mlClose();
+    modal(`<h3 style="margin:0 0 6px">Usar esta música</h3><p class="mut" style="margin:0 0 12px">🎵 ${esc(s.name)}</p><div style="display:grid;gap:8px"><button class="btn" id="mlur">Gravar um reel</button><button class="btn g" id="mlup">Publicar uma foto</button></div>`);
+    const go=rl=>{closeM();MX.stop();camOpen(rl);if(CAM)CAM.pend={mu:s.url,mn:s.name,ms:0,me:Math.min(+s.dur||30,30)}};
+    $('#mlur').onclick=()=>go(true);$('#mlup').onclick=()=>go(false);return}
+  if(!c)return;
   mlStop();MX.stop();if(c.mu&&c.mu.startsWith('blob:'))URL.revokeObjectURL(c.mu);
   const pv=$('#cmpv video'),vd=pv&&isFinite(pv.duration)&&pv.duration>0?pv.duration:30,d=+s.dur>=2?+s.dur:180;
   c.mf={ex:1,lib:1};c.mu=s.url;c.mn=(s.name||'Música').slice(0,40);c.md=d;c.ms=0;c.me=Math.min(d,Math.max(5,Math.ceil(vd)));
@@ -1959,21 +2016,22 @@ function mlAddFile(f){if(!need())return;
   const u=URL.createObjectURL(f),a=new Audio();a.preload='metadata';
   a.onloadedmetadata=()=>{const d=a.duration;URL.revokeObjectURL(u);if(!isFinite(d)||d<2){toast('Não consegui ler esse áudio.');return}ML.f=f;ML.fd=d;mlAddSheet(f)};
   a.onerror=()=>{URL.revokeObjectURL(u);toast('Não consegui ler esse áudio.')};a.src=u}
-function mlAddSheet(f){const o=$('#mlib');if(!o)return;let s=$('#mlad');if(s)s.remove();
-  const cats=['Sertanejo','Phonk','Funk','Mundo Torajo','Trap','Pop','Rock'];
-  SONGS.forEach(x=>{const k=mlCat(x);if(!cats.includes(k)&&k!=='Outras')cats.push(k)});
-  s=document.createElement('div');s.id='mlad';
+function mlAddSheet(f){const o=$('#mlib');if(!o)return;ML.cv=null;let s=$('#mlad');if(s)s.remove();
+    s=document.createElement('div');s.id='mlad';
   s.innerHTML=`<div class="mlsh"><b>Adicionar à biblioteca</b>
 <input id="mlan" maxlength="60" placeholder="Nome da música" value="${esc(f.name.replace(/\.[^.]+$/,'').slice(0,60))}" autocomplete="off">
-<input id="mlac" maxlength="24" list="mlal" placeholder="Categoria (ex.: Sertanejo)" value="${esc(ML.cat||'')}" autocomplete="off"><datalist id="mlal">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+${mlPick(ML.cat||'Outras')}
+<label class="btn g" style="cursor:pointer"><span id="mlacvt">🖼️ Escolher capa (opcional)</span><input type="file" id="mlacv" accept="image/*" hidden></label>
 <div class="mut" id="mlas" style="font-size:12px;min-height:16px">Todo mundo do app vai poder usar essa música.</div>
 <div class="row"><button type="button" class="btn g" data-l="acancel">Cancelar</button><button type="button" class="btn" id="mlasv" data-l="asave">Salvar</button></div></div>`;
   o.appendChild(s)}
 async function mlAddSave(){const f=ML.f;if(!f)return;
-  const n=($('#mlan').value||'').trim().slice(0,60),c0=($('#mlac').value||'').trim().slice(0,24)||'Outras',c=c0.charAt(0).toUpperCase()+c0.slice(1),st=$('#mlas'),b=$('#mlasv');
+  const n=($('#mlan').value||'').trim().slice(0,60),c=mlPicked(),st=$('#mlas'),b=$('#mlasv');
   if(!n){st.textContent='Escreva o nome da música.';return}
   b.disabled=true;st.textContent='Enviando…';
-  try{const url=await up(f);await db.collection('songs').add({name:n,cat:c,url,by:me,ts:Date.now(),dur:Math.round(ML.fd*10)/10});
+  try{const url=await up(f);let cv='';const img=ML.cv||await mlId3(f);
+    if(img)try{cv=await up(await mlSquare(img))}catch(e){console.error(e)}
+    await db.collection('songs').add({name:n,cat:c,url,cv,by:me,ts:Date.now(),dur:Math.round(ML.fd*10)/10});
     if(RL.songs)RL.songs();ML.f=null;const s=$('#mlad');if(s)s.remove();toast('Música adicionada à biblioteca')}
   catch(e){console.error(e);st.textContent=(e&&e.message)||'Falha ao enviar.';b.disabled=false}}
 /* ===== "Usar este áudio" (reaproveitar a música de outro post/reel) ===== */
@@ -2381,6 +2439,7 @@ function start(){
 })();
 
 /* ===== MENU 3 RISCOS ===== */
+document.getElementById('mnmus')?.addEventListener('click',()=>{mlSub();mlOpen(true)});
 (function(){const b=document.getElementById('mnb'),m=document.getElementById('mnp');if(!b||!m)return;
   b.innerHTML='<span class="bar3"><i></i><i></i><i></i></span>';
   const close=()=>{m.hidden=true;b.setAttribute('aria-expanded','false')};
