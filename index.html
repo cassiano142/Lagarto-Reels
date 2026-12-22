@@ -2679,7 +2679,7 @@ return function(k){return fr(k,1).replace(/^<svg[^>]*>/,'<svg viewBox="0 0 120 1
 const LV2D=new Date(2026,11,5);
 function LV2on(){return nowS()>=LV2D.getTime()}
 function rkIcon(r,id){if(LV2on()){try{var i=RK.indexOf(r);if(i>=0&&LV2.R[i])return LV2.svg(LV2.R[i],'a'+id).replace('<svg viewBox="-34 -22 168 142"','<svg viewBox="-34 -22 168 142" style="width:100%;height:100%"')}catch(e){}}return rkIcon1(r,id)}
-function rkFr1(r,i){if(LV2on()&&i>=4&&i<=7){try{return LV2F(['esm','dia','mas','leg'][i-4])}catch(e){}}return rkFr1(r,i)}
+function rkFr(r,i){if(LV2on()&&i>=4&&i<=7){try{return LV2F(['esm','dia','mas','leg'][i-4])}catch(e){}}return rkFr1(r,i)}
 function rkIcon1(r,id){
   var s=r.sym,g='rki'+id,b='',c1=r.ic[0],c2=r.ic[1];
   var ch=function(y){return '<path d="M15 '+y+'L24 '+(y-7)+'L33 '+y+'" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'};
@@ -2693,9 +2693,9 @@ function rkIcon1(r,id){
   var w=(s==6||s==7)?'<path d="M5 18Q-3 14 -1 6Q6 8 9 15Z M43 18Q51 14 49 6Q42 8 39 15Z" fill="'+(s==7?'#ffd23f':c1)+'" stroke="'+c2+'"/>':'';
   return '<svg viewBox="-4 0 56 50" style="width:100%;height:100%"><defs>'+f+'</defs>'+w+'<path d="M24 3L43 10V25C43 36 34 44 24 47C14 44 5 36 5 25V10Z" fill="url(#'+g+')" stroke="'+c2+'" stroke-width="2"/><path d="M24 7L39 12.5V25C39 33 32 40 24 43C16 40 9 33 9 25V12.5Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>'+b+'</svg>';
 }
-function rkFr(r,i){
+function rkFr1(r,i){
   var st=r.g.map(function(c,k){return '<stop offset="'+(k/(r.g.length-1)).toFixed(2)+'" stop-color="'+c+'"/>'}).join('')+'<stop offset="1" stop-color="'+r.g[0]+'"/>';
-  var sh=function(x,y,w){var h=w*.893;return rkIcon(r,'f'+i).replace('<svg viewBox="-4 0 56 50" style="width:100%;height:100%">','<svg x="'+(x-w/2).toFixed(1)+'" y="'+(y-h/2).toFixed(1)+'" width="'+w+'" height="'+h.toFixed(1)+'" viewBox="-4 0 56 50" overflow="visible">')};
+  var sh=function(x,y,w){var h=w*.893;return rkIcon1(r,'f'+i).replace('<svg viewBox="-4 0 56 50" style="width:100%;height:100%">','<svg x="'+(x-w/2).toFixed(1)+'" y="'+(y-h/2).toFixed(1)+'" width="'+w+'" height="'+h.toFixed(1)+'" viewBox="-4 0 56 50" overflow="visible">')};
   var gl='';for(var k=0;k<8;k++){var a=k*Math.PI/4,x=60+53*Math.sin(a),y=60-53*Math.cos(a);
     gl+=k%2?'<text class="rkc" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="12" fill="'+r.g[0]+'" text-anchor="middle" dominant-baseline="central">✦</text>':'<g class="rkc">'+sh(x,y,14)+'</g>'}
   return '<svg viewBox="0 0 120 120" style="--gc:'+r.c+';--os:'+r.os+';--rs:'+r.rs+'"><defs><linearGradient id="rkg'+i+'" x1="0" y1="0" x2="1" y2="1">'+st+'</linearGradient></defs><g class="qpu"><g class="rkr"><circle cx="60" cy="60" r="47" fill="none" stroke="url(#rkg'+i+')" stroke-width="5"/></g></g><circle cx="60" cy="60" r="43.5" fill="none" stroke="'+r.g[0]+'" stroke-opacity=".55" stroke-width="1.2"/><g class="rko">'+gl+'</g>'+(r.crown?'<text class="rkb" x="60" y="8" font-size="22" text-anchor="middle">👑</text>':'')+'<g class="qpu">'+sh(60,106,40)+'</g></svg>';
@@ -2993,6 +2993,16 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ev]');if(!b)return;var k=b.dataset.ev,x=SHOP.filter(function(z){return z[0]===k})[0];if(!x||evHas(k))return;if(gXp()<x[2]){toast('XP de Natal insuficiente');return}gXpSet(gXp()-x[2]);evGive(k);toast('Item liberado! 🎉');natalOpen()});
 
 setInterval(function(){rkDay();rkSync();rkPush()},20000);setTimeout(function(){rkDay();rkSync();rkPush()},3000);
+/* ===== Presente de reposição do Natal (uma vez por conta, até 31/12) ===== */
+function repNatal(){try{
+  if(!me||!P[me]||EVL!==me||nowS()>=new Date(2027,0,1).getTime()||ls('rep_natal_'+me,'')==='1')return;
+  ['t_emb','t_sortudo','th_gift','pm','t_pm'].forEach(evGive);
+  var o=advSt();o.done=o.done||{};var D=Math.min(advDay(),26);for(var i=1;i<D;i++)o.done[i]=1;advSv(o);
+  if(gXp()<500)gXpSet(500);evDirty();
+  localStorage.setItem('rep_natal_'+me,'1');
+  modal('<div style="text-align:center"><div style="font-size:64px">🎁</div><h3>Presente de Natal para você!</h3><p>O progresso do evento foi perdido em uma atualização, então aqui vai a reposição:</p><p>🖼️ Moldura <b>Presente misterioso</b><br>🏷️ Títulos <b>Embrulhado</b>, <b>Sortudo do Natal</b> e <b>Presente misterioso</b><br>🎨 Tema <b>Caixa de presente</b><br>⭐ Estrelas dos dias anteriores<br>✨ XP de Natal (mínimo de 500)</p><div class="mut" style="font-size:12px">Equipe em Editar perfil e em Configurações > Aparência.</div></div>')
+}catch(e){console.warn('reposicao',e)}}
+setInterval(repNatal,5000);
 var ANO_T=new Date(2026,11,26).getTime();
 function anoPts(r,n,f){var o='';for(var i=0;i<n;i++){var d=i*360/n,a=d*Math.PI/180;o+=f(60+r*Math.sin(a),60-r*Math.cos(a),i,d)}return o}
 var ANO_G='<defs><linearGradient id="anog" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#e0a800"/><stop offset="1" stop-color="#8a5a00"/></linearGradient></defs>';
