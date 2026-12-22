@@ -702,12 +702,13 @@ nav.bar .dsk{display:none}
 .pmu .eq i:nth-child(2){animation-delay:.2s}.pmu .eq i:nth-child(3){animation-delay:.4s}
 @keyframes pmeq{0%,100%{height:3px}50%{height:12px}}
 .czh{margin:16px 0 6px}
+.czll{max-height:240px;overflow-y:auto;margin:6px 0}.czll button{display:flex;gap:10px;align-items:center;width:100%;padding:5px 0;text-align:left}.czll .mlcv{width:40px;height:40px;border-radius:8px}
 .pfw{color:var(--fg)}
 .fig{width:130px;height:130px;object-fit:contain}
 #figp{position:fixed;inset:0;z-index:2000;background:#0007;display:flex;align-items:flex-end;justify-content:center}
 .figs{width:100%;max-width:470px;height:60vh;display:flex;flex-direction:column;gap:8px;background:var(--bg);color:var(--fg);border-radius:18px 18px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
 .figt{display:flex;gap:6px}.figt button{flex:1;padding:8px;font-weight:700;color:var(--mut)}.figt .on{color:var(--fg);border-bottom:2px solid var(--fg)}.figt [data-f="x"]{flex:none}
-#figx{display:flex;flex-direction:column;gap:8px}.figk{display:flex;gap:8px}.figk input{flex:1;min-width:0}
+#figx{display:flex;flex-direction:column;gap:8px}.figc{display:flex;gap:6px;overflow-x:auto;flex:none}.figc button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid var(--bd);font-weight:600}.figk{display:flex;gap:8px}.figk input{flex:1;min-width:0}
 #figg{overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-content:start}#figg img{width:100%;aspect-ratio:1;object-fit:contain}#figg p{grid-column:1/-1;text-align:center}
 .pfbg{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .pfw .grid{padding:0 0 2px}
@@ -1254,7 +1255,7 @@ function figOpen(k){if(!need())return;figClose();FIG={k,to:k==='chat'?cu:openP,t
   const o=document.createElement('div');o.id='figp';
   o.innerHTML=`<div class="figs"><div class="figt"><button data-f="anim">Animadas</button><button data-f="busca">Buscar</button><button data-f="mine">Minhas</button><button data-f="x" aria-label="Fechar">✕</button></div><div id="figx"></div><div id="figg"></div></div>`;
   o.onclick=e=>{if(e.target===o){figClose();return}const t=e.target.closest('[data-f]');if(!t)return;const a=t.dataset.f;
-    if(a==='x')figClose();else if(a==='send')figSend(t.dataset.u);else if(a==='link'){const i=$('#figl'),u=i.value.trim();if(figOk(u)){figAdd(u);figTab('mine')}else toast('Cole um link que comece com https://')}else figTab(a)};
+    if(a==='x')figClose();else if(a==='send')figSend(t.dataset.u);else if(a==='chip'){FIG.q=t.dataset.u;$('#figq').value=FIG.q;figFind()}else if(a==='link'){const i=$('#figl'),u=i.value.trim();if(figOk(u)){figAdd(u);figTab('mine')}else toast('Cole um link que comece com https://')}else figTab(a)};
   o.onchange=e=>{if(e.target.id==='figf'){figUp(e.target.files[0]);e.target.value=''}};
   document.body.appendChild(o);figTab('anim')}
 function figGrid(l,vazio){const g=$('#figg');if(!g)return;g.innerHTML=l.filter(figOk).map(u=>`<button data-f="send" data-u="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`).join('')||`<p class="mut">${vazio}</p>`}
@@ -1264,7 +1265,7 @@ function figTab(t){FIG.tab=t;FIG.n++;const x=$('#figx');if(!x)return;
   if(t==='anim')figGrid(FIGN,'');
   else if(t==='mine'){x.innerHTML='<label class="btn g">🖼️ Criar com uma foto<input type="file" id="figf" accept="image/*" hidden></label><div class="figk"><input id="figl" placeholder="Ou cole o link de uma imagem"><button class="btn" data-f="link">Guardar</button></div>';figGrid(figMine(),'Nenhuma figurinha guardada ainda.')}
   else if(!KLIPY_KEY)figGrid([],'A busca ainda não foi ativada: falta a chave da KLIPY no código.');
-  else{x.innerHTML='<input id="figq" placeholder="Buscar na KLIPY" autocomplete="off">';let tm;$('#figq').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{FIG.q=e.target.value.trim();figFind()},500)};$('#figq').value=FIG.q;figFind()}}
+  else{x.innerHTML='<input id="figq" placeholder="Buscar na KLIPY" autocomplete="off"><div class="figc">'+['meme','meme brasil','engraçado','gato meme','cachorro meme','futebol meme','reação','kkkk'].map(k=>`<button data-f="chip" data-u="${k}">${k}</button>`).join('')+'</div>';let tm;$('#figq').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{FIG.q=e.target.value.trim();figFind()},500)};$('#figq').value=FIG.q;figFind()}}
 async function figFind(){const n=++FIG.n,q=FIG.q;figGrid([],'Carregando…');
   try{const r=await fetch('https://api.klipy.com/api/v1/'+KLIPY_KEY+'/stickers/'+(q?'search':'trending')+'?per_page=30&locale=br&content_filter=high&customer_id='+encodeURIComponent(me)+(q?'&q='+encodeURIComponent(q):'')),j=await r.json();
     if(n!==FIG.n)return;
@@ -1614,7 +1615,7 @@ function czOpen(){
    +'<div class="czrow"><label class="mut" style="display:flex;align-items:center;gap:8px">Cor própria <input type="color" id="czcol" value="'+(CZ.bg&&CZ.bg.k==='c'&&/^#[0-9a-f]{6}$/i.test(CZ.bg.v)?CZ.bg.v:'#2e9e4f')+'"></label><label class="chip">🖼️ Enviar imagem<input type="file" id="czbgf" accept="image/*" hidden></label></div>'
    +'<div id="czdimw" hidden><span class="mut">Escurecer</span><input type="range" id="czdim" min="15" max="75" value="40"></div>'
    +'<h4 class="czh">Posição da foto de perfil</h4>'+ap
-   +'<h4 class="czh">Música do perfil</h4><label class="drop s">🎵<span id="czmut"></span><input type="file" id="czmuf" accept="audio/*"></label>'
+   +'<h4 class="czh">Música do perfil</h4><label class="drop s">🎵<span id="czmut"></span><input type="file" id="czmuf" accept="audio/*"></label><button type="button" class="btn g" data-a="czlib">🎵 Escolher da biblioteca da turma</button><div id="czlib"></div>'
    +'<div id="czmw" hidden><input type="text" id="cznm" maxlength="60" placeholder="Nome da música" value="'+esc(CZ.mu&&CZ.mu.name||'')+'"><label class="srow"><input type="checkbox" id="czauto" '+(CZ.mu&&CZ.mu.auto===false?'':'checked')+'> Tocar sozinha ao abrir o perfil</label><button type="button" class="btn g" data-a="czmurm">Remover música</button></div>'
    +'<button class="btn" id="czsv" data-a="czsave" style="margin-top:16px">Salvar</button><button class="btn g" style="margin-top:8px" data-a="czreset">Limpar tudo</button><div id="czs" class="mut" style="margin-top:6px"></div>');
   czRef();
@@ -1701,6 +1702,9 @@ document.addEventListener('click',e=>{
   if(a==='cznone'){CZ.bg=null;CZ.bgF=null;czRef();return}
   if(a==='czap'){CZ.ap=id;czRef();return}
   if(a==='czmuplay'){czMuPlay();return}
+  if(a==='czlib'){mlSub();const l=$('#czlib');if(l.innerHTML){l.innerHTML='';return}
+    l.innerHTML=SONGS.length?'<div class="czll">'+SONGS.map(x=>'<button type="button" data-a="czpick" data-id="'+esc(x.id)+'">'+muArt(x)+'<span>'+esc(x.name)+'</span></button>').join('')+'</div>':'<p class="mut">Nenhuma música carregada ainda. Toque de novo em alguns segundos.</p>';return}
+  if(a==='czpick'){const x=SONGS.find(y=>y.id===id);if(!x||!CZ)return;if(CZPA){CZPA.pause();CZPA=null}CZ.muF=null;CZ.mu={url:x.url,name:String(x.name).slice(0,60),auto:CZ.mu?CZ.mu.auto!==false:true};$('#czlib').innerHTML='';czRef();const n=$('#czmw input:not([type=checkbox])');if(n)n.value=CZ.mu.name;return}
   if(a==='czmurm'){if(CZPA){CZPA.pause();CZPA=null}CZ.mu=null;CZ.muF=null;czRef();return}
   if(a==='czreset'){if(CZPA){CZPA.pause();CZPA=null}CZ.bg=null;CZ.bgF=null;CZ.mu=null;CZ.muF=null;CZ.ap='l';czRef();return}
   if(a==='czsave'){czSave();return}
@@ -2009,9 +2013,22 @@ function muPage(){const s=SONGS.find(x=>x.id===MUID),head=`<div class="chh"><but
   return head+`<div class="muh">${muArt(s)}<div style="min-width:0"><b>${esc(s.name)}</b><div class="mut">${esc(mlCat(s))} · ${l.length} ${l.length===1?'publicação':'publicações'}</div></div></div>
 <div style="display:flex;gap:8px;padding:0 14px 14px"><button class="btn g" id="mupl" data-a="mupl">${MUA&&!MUA.paused?'❚❚ Pausar':'▶ Ouvir'}</button><button class="btn" data-a="muuse">Usar música</button></div>
 ${l.length?`<div class="grid">${l.map(gi).join('')}</div>`:'<div class="empty">Ninguém publicou com essa música ainda.</div>'}`}
+/* capa automática (iTunes) para música sem capa; a escolhida pela pessoa vale mais */
+let ACV={},ACQ=[],ACR=0;try{ACV=JSON.parse(localStorage.getItem('acv'))||{}}catch(e){}
+function acAsk(s){if(s.cv||s.id in ACV||ACQ.some(x=>x.id===s.id))return;ACQ.push(s);if(!ACR)acRun()}
+async function acRun(){ACR=1;
+  while(ACQ.length){const s=ACQ[0],q=String(s.name||'').replace(/\.(mp3|m4a|wav|ogg)$/i,'').replace(/[\(\[].*?[\)\]]/g,' ').replace(/[_-]+/g,' ').trim();
+    try{const j=await (await fetch('https://itunes.apple.com/search?media=music&entity=song&country=BR&limit=5&term='+encodeURIComponent(q))).json();
+      const w=mlN(q).split(/\s+/).filter(x=>x.length>2),hit=(j.results||[]).find(t=>w.some(x=>mlN(t.trackName||'').includes(x)));
+      ACV[s.id]=hit&&hit.artworkUrl100?hit.artworkUrl100.replace('100x100','400x400'):'';
+      try{localStorage.setItem('acv',JSON.stringify(ACV))}catch(e){}
+      if(ACV[s.id]){mlRender();if(tab==='music')render();else muPatch()}
+    }catch(e){console.error(e)}
+    ACQ.shift();await new Promise(ok=>setTimeout(ok,3000))}
+  ACR=0}
 /* capa: imagem enviada ou, se não tiver, cor + primeira letra */
-function mlCover(s){let h=0;for(const ch of String(s.name||''))h=(h*31+ch.charCodeAt(0))%360;
-  return `<div class="mlcv" style="background:linear-gradient(135deg,hsl(${h} 65% 48%),hsl(${(h+60)%360} 65% 30%))">${esc([...String(s.name||'♪').trim()][0]||'♪').toUpperCase()}${s.cv?`<img src="${esc(s.cv)}" alt="" loading="lazy" onerror="this.remove()">`:''}<button type="button" class="mlp" data-l="play" data-id="${esc(s.id)}" aria-label="Ouvir">${ML.pid===s.id?'❚❚':'▶'}</button></div>`}
+function mlCover(s){acAsk(s);const cv=s.cv||ACV[s.id];let h=0;for(const ch of String(s.name||''))h=(h*31+ch.charCodeAt(0))%360;
+  return `<div class="mlcv" style="background:linear-gradient(135deg,hsl(${h} 65% 48%),hsl(${(h+60)%360} 65% 30%))">${esc([...String(s.name||'♪').trim()][0]||'♪').toUpperCase()}${cv?`<img src="${esc(cv)}" alt="" loading="lazy" onerror="this.remove()">`:''}<button type="button" class="mlp" data-l="play" data-id="${esc(s.id)}" aria-label="Ouvir">${ML.pid===s.id?'❚❚':'▶'}</button></div>`}
 /* reduz a imagem para um quadrado de 400px */
 function mlSquare(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();
   i.onload=()=>{const m=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=400;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,400,400);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(new File([b],'capa.jpg',{type:'image/jpeg'})):no(new Error('Imagem inválida.')),'image/jpeg',.85)};
