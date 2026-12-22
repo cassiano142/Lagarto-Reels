@@ -1857,20 +1857,30 @@ document.addEventListener('input',e=>{if(e.target.id==='cmi')typSend();if(e.targ
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const RL={};
 const chk=r=>{if(r.error)throw r.error;return r};
+/* grava e já mostra na tela, sem esperar o tempo real nem recarregar (d=null apaga) */
+const PATCH={};
+const gravar=(c,id,d,q)=>{const p=PATCH[c];if(p)p(id,d);return q.then(chk).then(r=>{if(p)p(id,d,true);return r}).catch(e=>{if(RL[c])RL[c]();throw e})};
 db={
   collection:c=>({
     onSnapshot(f){
-      let inflight=null,again=false,tm=null,dirty=false;
-      const run=async()=>{const{data}=await sb.from('docs').select('id,data').eq('col',c);f({docs:(data||[]).map(r=>({id:r.id,data:()=>r.data}))})};
+      let inflight=null,again=false,tm=null,dirty=false,rows=new Map(),last=0;
+      const emit=()=>f({docs:[...rows].map(([id,d])=>({id,data:()=>d}))});
+      const run=async()=>{const{data,error}=await sb.from('docs').select('id,data').eq('col',c);if(error)throw error;rows=new Map((data||[]).map(r=>[r.id,r.data]));last=Date.now();emit()};
       const load=()=>{if(inflight){again=true;return inflight}inflight=run().catch(e=>console.warn('sync',c,e)).finally(()=>{inflight=null;if(again){again=false;load()}});return inflight};
       const sched=()=>{if(document.hidden){dirty=true;return}clearTimeout(tm);tm=setTimeout(load,1500)};
-      document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dirty){dirty=false;sched()}});
+      PATCH[c]=(id,d,ok)=>{if(d===null)rows.delete(id);else rows.set(id,d);if(ok&&inflight)again=true;try{emit()}catch(e){console.warn(e)}};
+      /* ao voltar para o app, busca de novo (no máximo 1 vez por minuto) */
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(dirty||Date.now()-last>60000)){dirty=false;sched()}});
       RL[c]=load;load();
-      sb.channel('c-'+c).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'col=eq.'+c},sched).subscribe()},
-    add:d=>sb.from('docs').insert({col:c,id:crypto.randomUUID(),data:d}).then(chk)
+      sb.channel('c-'+c).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'col=eq.'+c},sched)
+        .on('postgres_changes',{event:'DELETE',schema:'public',table:'docs'},m=>{const o=(m&&m.old)||{};if(o.col===c||(!o.col&&rows.has(o.id)))sched()}).subscribe()},
+    add:d=>{const id=crypto.randomUUID();return gravar(c,id,d,sb.from('docs').insert({col:c,id,data:d}))}
   }),
-  doc:p=>{const[c,id]=p.split('/');return{set:d=>sb.from('docs').upsert({col:c,id,data:d}).then(chk),delete:()=>sb.from('docs').delete().eq('col',c).eq('id',id).then(chk)}}
+  doc:p=>{const[c,id]=p.split('/');return{set:d=>gravar(c,id,d,sb.from('docs').upsert({col:c,id,data:d})),delete:()=>gravar(c,id,null,sb.from('docs').delete().eq('col',c).eq('id',id))}}
 };
+/* garantia sem tempo real: ao abrir o Início ou os Reels, busca posts novos (no máximo a cada 30 s) */
+let abaAnt='',buscaEm=Date.now();
+setInterval(()=>{if(typeof tab==='undefined'||tab===abaAnt)return;abaAnt=tab;if((tab==='home'||tab==='reels')&&Date.now()-buscaEm>30000&&RL.posts){buscaEm=Date.now();RL.posts()}},700);
 /* ===== Música nos posts (trecho + volumes) ===== */
 const mxT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const camP=c=>({mu:c.mu,mn:c.mn,ms:c.ms,me:c.me,mv:c.mv,vv:c.vv});
