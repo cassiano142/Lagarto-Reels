@@ -455,6 +455,10 @@ body.ct .chh,body.ct .cin2{background:var(--cbg)}
 #mlib .mlpk button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 #mlad .mlsh{max-height:85vh;overflow-y:auto}
 #mlib .mlr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}
+[data-rsq] .mlcv{width:36px;height:36px;border:2px solid #fff;border-radius:8px;font-size:16px}
+.muh{display:flex;gap:14px;align-items:center;padding:14px}.muh .mlcv{width:96px;height:96px;font-size:40px}
+.mlcv{position:relative;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.mlcv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #mlib .mlcv{position:relative;flex:none;width:54px;height:54px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px}
 #mlib .mlcv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #mlib .mlp{position:absolute;inset:0;width:100%;border:0;padding:0;background:#0005;color:#fff;font-size:17px;text-shadow:0 0 6px #000}
@@ -699,6 +703,12 @@ nav.bar .dsk{display:none}
 @keyframes pmeq{0%,100%{height:3px}50%{height:12px}}
 .czh{margin:16px 0 6px}
 .pfw{color:var(--fg)}
+.fig{width:130px;height:130px;object-fit:contain}
+#figp{position:fixed;inset:0;z-index:2000;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+.figs{width:100%;max-width:470px;height:60vh;display:flex;flex-direction:column;gap:8px;background:var(--bg);color:var(--fg);border-radius:18px 18px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.figt{display:flex;gap:6px}.figt button{flex:1;padding:8px;font-weight:700;color:var(--mut)}.figt .on{color:var(--fg);border-bottom:2px solid var(--fg)}.figt [data-f="x"]{flex:none}
+#figx{display:flex;flex-direction:column;gap:8px}.figk{display:flex;gap:8px}.figk input{flex:1;min-width:0}
+#figg{overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-content:start}#figg img{width:100%;aspect-ratio:1;object-fit:contain}#figg p{grid-column:1/-1;text-align:center}
 .pfbg{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .pfw .grid{padding:0 0 2px}
 .czpv{margin:8px 0 4px;border:1px solid var(--bd);border-radius:16px;overflow:hidden}
@@ -749,7 +759,7 @@ const nseen=()=>{try{let v=localStorage.getItem(nk());if(v===null){v=String(Date
 const setNs=t=>{try{localStorage.setItem(nk(),String(t))}catch(e){}};
 function notifs(){
   const mine=new Set(POSTS.filter(p=>p.uid===me).map(p=>p.id)),n=[];
-  CM.forEach(c=>{if(c.uid!==me&&mine.has(c.pid))n.push({k:'c',u:c.uid,p:c.pid,ts:c.ts,t:c.text,id:'c'+c.id})});
+  CM.forEach(c=>{if(c.uid!==me&&mine.has(c.pid))n.push({k:'c',u:c.uid,p:c.pid,ts:c.ts,t:figTxt(c.text),id:'c'+c.id})});
   LK.forEach(l=>{if(l.uid!==me&&mine.has(l.pid))n.push({k:'l',u:l.uid,p:l.pid,ts:l.ts,id:'l'+l.id})});
   CM.forEach(c=>{if(c.uid!==me&&!mine.has(c.pid)&&mentionsMe(c.text))n.push({k:'m',u:c.uid,p:c.pid,ts:c.ts,t:c.text,id:'m'+c.id,cm:1})});
   POSTS.forEach(p=>{if(p.uid!==me){if(mentionsMe(p.cap))n.push({k:'m',u:p.uid,p:p.id,ts:p.edts||p.ts,id:'m'+p.id+(p.edts?'e'+p.edts:'')});else n.push({k:'p',u:p.uid,p:p.id,ts:p.ts,id:'p'+p.id})}});
@@ -837,7 +847,7 @@ function fillDm(){
   n.scrollLeft=sl;
   t.innerHTML=`<button class="${dmtab==='c'?'on':''}" data-a="dmt" data-id="c">Conversas${unC?'<i></i>':''}</button><button class="${dmtab==='g'?'on':''}" data-a="dmt" data-id="g">Grupos${unG?'<i></i>':''}</button>`;
   const row=p=>{const un=unread(p.u),m=p.l,pre=m.from===me?'Você: ':isG(p.u)&&m.from?esc(nm(m.from).split(' ')[0])+': ':'';
-    return `<a class="cm" data-a="chat" data-id="${esc(p.u)}" style="padding:10px 14px">${av(p.u)}<div style="flex:1;min-width:0"><b>${esc(nm(p.u))}${vb(p.u)}</b><div class="${un?'':'mut'}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${un?'font-weight:700':''}">${pre}${esc(m.k==='c'?(m.v?'📹 Chamada de vídeo':'📞 Chamada de voz'):m.k==='a'?'🎤 Áudio':m.k==='i'?'📷 Foto':m.text)}${m.ts?' · '+ago(m.ts):''}</div></div>${un?'<span style="color:#3797f0">●</span>':''}</a>`};
+    return `<a class="cm" data-a="chat" data-id="${esc(p.u)}" style="padding:10px 14px">${av(p.u)}<div style="flex:1;min-width:0"><b>${esc(nm(p.u))}${vb(p.u)}</b><div class="${un?'':'mut'}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${un?'font-weight:700':''}">${pre}${esc(m.k==='c'?(m.v?'📹 Chamada de vídeo':'📞 Chamada de voz'):m.k==='a'?'🎤 Áudio':m.k==='i'?(/#fig$/.test(m.url)?'Figurinha':'📷 Foto'):m.text)}${m.ts?' · '+ago(m.ts):''}</div></div>${un?'<span style="color:#3797f0">●</span>':''}</a>`};
   const rows=ps.filter(p=>isG(p.u)===(dmtab==='g')&&ok(p.u));
   let h='';
   if(dmtab==='g'){
@@ -1228,12 +1238,52 @@ function typShow(){const el=$('#cmsgs');if(!el)return;const old=$('#typ');if(old
   d.innerHTML=`<div>${isG(cu)?`<small class="mut">${us.map(u=>esc(cnm(u))).join(', ')} digitando…</small>`:''}<div class="cmo tp" aria-label="Digitando"><i></i><i></i><i></i></div></div>`;
   el.appendChild(d);if(near)el.scrollTop=el.scrollHeight}
 function typSeen(ms){if(ms.length!==TCNT){if(TCNT>=0&&ms.length>TCNT){const l=ms[ms.length-1];if(l&&l.from!==me)delete TYP[l.from]}TCNT=ms.length}}
+/* ===== FIGURINHAS ===== */
+const KLIPY_KEY='3W7sup7YMLbcCCiywjBqgfDfbNlhxkCH0ln4nEoH68HF7hntkRY8TDMeDTFr0ky6'; /* cole aqui a chave grátis da KLIPY para buscar figurinhas */
+const FIGN='1f602 1f923 1f60d 1f970 1f60e 1f62d 1f621 1f92f 1f631 1f914 1f634 1f973 1f644 1f92a 1f976 1f975 1f911 1f921 1f480 1f47b 1f4a9 1f525 2764_fe0f 1f44d 1f44f 1f64f 1f440 1f389'.split(' ').map(c=>'https://fonts.gstatic.com/s/e/notoemoji/latest/'+c+'/512.webp');
+let FIG={k:'chat',to:'',tab:'anim',q:'',n:0};
+const figOk=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'');
+const figCm=t=>{const m=/^\[fig\](\S+)$/.exec(t||'');return m&&figOk(m[1])?m[1]:''};
+const figTxt=t=>figCm(t)?'figurinha':t;
+const figImg=u=>`<img class="fig" data-a="figsave" data-url="${esc(u)}" src="${esc(u)}" alt="Figurinha" loading="lazy">`;
+const figKey=()=>'figs_'+me;
+function figMine(){try{return JSON.parse(localStorage.getItem(figKey()))||[]}catch(e){return[]}}
+function figAdd(u){try{localStorage.setItem(figKey(),JSON.stringify([u].concat(figMine().filter(x=>x!==u)).slice(0,60)));toast('Figurinha guardada em Minhas')}catch(e){toast('Não foi possível guardar.')}}
+function figClose(){const o=$('#figp');if(o)o.remove()}
+function figOpen(k){if(!need())return;figClose();FIG={k,to:k==='chat'?cu:openP,tab:'anim',q:'',n:0};
+  const o=document.createElement('div');o.id='figp';
+  o.innerHTML=`<div class="figs"><div class="figt"><button data-f="anim">Animadas</button><button data-f="busca">Buscar</button><button data-f="mine">Minhas</button><button data-f="x" aria-label="Fechar">✕</button></div><div id="figx"></div><div id="figg"></div></div>`;
+  o.onclick=e=>{if(e.target===o){figClose();return}const t=e.target.closest('[data-f]');if(!t)return;const a=t.dataset.f;
+    if(a==='x')figClose();else if(a==='send')figSend(t.dataset.u);else if(a==='link'){const i=$('#figl'),u=i.value.trim();if(figOk(u)){figAdd(u);figTab('mine')}else toast('Cole um link que comece com https://')}else figTab(a)};
+  o.onchange=e=>{if(e.target.id==='figf'){figUp(e.target.files[0]);e.target.value=''}};
+  document.body.appendChild(o);figTab('anim')}
+function figGrid(l,vazio){const g=$('#figg');if(!g)return;g.innerHTML=l.filter(figOk).map(u=>`<button data-f="send" data-u="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`).join('')||`<p class="mut">${vazio}</p>`}
+function figTab(t){FIG.tab=t;FIG.n++;const x=$('#figx');if(!x)return;
+  document.querySelectorAll('#figp .figt [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===t));
+  x.innerHTML='';
+  if(t==='anim')figGrid(FIGN,'');
+  else if(t==='mine'){x.innerHTML='<label class="btn g">🖼️ Criar com uma foto<input type="file" id="figf" accept="image/*" hidden></label><div class="figk"><input id="figl" placeholder="Ou cole o link de uma imagem"><button class="btn" data-f="link">Guardar</button></div>';figGrid(figMine(),'Nenhuma figurinha guardada ainda.')}
+  else if(!KLIPY_KEY)figGrid([],'A busca ainda não foi ativada: falta a chave da KLIPY no código.');
+  else{x.innerHTML='<input id="figq" placeholder="Buscar na KLIPY" autocomplete="off">';let tm;$('#figq').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{FIG.q=e.target.value.trim();figFind()},500)};$('#figq').value=FIG.q;figFind()}}
+async function figFind(){const n=++FIG.n,q=FIG.q;figGrid([],'Carregando…');
+  try{const r=await fetch('https://api.klipy.com/api/v1/'+KLIPY_KEY+'/stickers/'+(q?'search':'trending')+'?per_page=30&locale=br&content_filter=high&customer_id='+encodeURIComponent(me)+(q?'&q='+encodeURIComponent(q):'')),j=await r.json();
+    if(n!==FIG.n)return;
+    const l=((j.data&&j.data.data)||[]).map(i=>{const f=i.file||{},z=f.sm||f.md||f.hd||{},v=z.webp||z.gif||z.png;return v&&v.url}).filter(Boolean);
+    figGrid(l,'Nada encontrado.')}catch(e){console.error(e);if(n===FIG.n)figGrid([],'Não foi possível buscar agora.')}}
+function figSend(u){if(!figOk(u)||!need())return;const F=FIG;figClose();
+  if(F.k==='chat')w(db.collection('messages').add({from:me,to:F.to,text:'',k:'i',url:u.split('#')[0]+'#fig',ts:Date.now()}));
+  else w(db.collection('comments').add({pid:F.to,uid:me,text:'[fig]'+u,ts:Date.now()}))}
+async function figUp(f){if(!f)return;toast('Criando figurinha…');
+  try{let file=f;if(f.type!=='image/gif'){const im=await createImageBitmap(f),k=Math.min(1,384/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      file=new File([await new Promise(ok=>c.toBlob(ok,'image/png'))],'figurinha.png',{type:'image/png'})}
+    figAdd(await up(file));if(FIG.tab==='mine')figTab('mine')}catch(e){console.error(e);toast('Não foi possível criar a figurinha.')}}
+
 function fillChat(){
   csClean(cu);const ms=convVis(cu),el=$('#cmsgs');if(!el)return;ctApply();
   let h=`<div style="text-align:center;padding:18px 0">${av(cu,'l')}<br><b>${esc(cnm(cu))}</b><div class="mut">${isG(cu)?((gOf(cu)||{}).members||[]).length+' membros':esc((P[cu]&&P[cu].bio)||'')}</div><button class="chip" style="margin-top:8px" data-a="${isG(cu)?'ginfo':'prof'}" data-id="${esc(cu)}">${isG(cu)?'Ver membros':'Ver perfil'}</button></div>${csGet(cu).tmp?`<div class="cftmp">${I('clock',14)} Mensagens temporárias ativadas: somem em ${tmoLbl(cu)}</div>`:''}`,pv=0;
   ms.forEach(m=>{const mine=m.from===me;if(!pv||m.ts-pv>36e5){h+=`<div class="mut" style="text-align:center;font-size:12px;margin:10px 0">${new Date(m.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>`}pv=m.ts;
     const row=x=>`<div class="mrow${SELM.has(String(m.id))?' sel':''}" data-mid="${esc(String(m.id))}" style="display:flex;justify-content:${mine?'flex-end':'flex-start'};margin:3px -12px;padding:2px 12px">${!mine&&isG(cu)?`<div><small class="mut" style="display:block;margin:0 8px 1px;font-weight:700">${esc(cnm(m.from))}${vb(m.from)}</small>${x}</div>`:x}</div>`;
-    h+=m.k==='i'?row(`<img class="cimg" data-a="cimg" data-url="${esc(m.url)}" src="${esc(m.url)}" alt="Foto" loading="lazy">`):m.k==='c'?row(`<div class="aud ${mine?'me':''}" style="min-width:0;gap:8px">${I(m.v?'vid':'phone',18)}<span>${m.v?'Chamada de vídeo':'Chamada de voz'}</span></div>`):m.k==='a'?row(`<div class="aud ${mine?'me':''}"><button class="aplay" data-a="aplay" data-id="${esc(m.id||m.ts)}" data-url="${esc(m.url)}" aria-label="Tocar">${I('play',20)}</button><span class="awf">${(m.w||[]).map(v=>`<i style="height:${Math.max(12,+v||12)}%"></i>`).join('')}</span><small>${fmtD(m.d||0)}</small></div>`):row(`<div class="${mine?'cmy':'cmo'}" style="max-width:78%;padding:9px 14px;border-radius:20px;overflow-wrap:anywhere">${esc(m.text)}${m.ed?'<small style="opacity:.65;margin-left:6px;font-size:11px">editada</small>':''}</div>`)});
+    h+=m.k==='i'&&/#fig$/.test(m.url)&&figOk(m.url)?row(figImg(m.url.replace(/#fig$/,''))):m.k==='i'?row(`<img class="cimg" data-a="cimg" data-url="${esc(m.url)}" src="${esc(m.url)}" alt="Foto" loading="lazy">`):m.k==='c'?row(`<div class="aud ${mine?'me':''}" style="min-width:0;gap:8px">${I(m.v?'vid':'phone',18)}<span>${m.v?'Chamada de vídeo':'Chamada de voz'}</span></div>`):m.k==='a'?row(`<div class="aud ${mine?'me':''}"><button class="aplay" data-a="aplay" data-id="${esc(m.id||m.ts)}" data-url="${esc(m.url)}" aria-label="Tocar">${I('play',20)}</button><span class="awf">${(m.w||[]).map(v=>`<i style="height:${Math.max(12,+v||12)}%"></i>`).join('')}</span><small>${fmtD(m.d||0)}</small></div>`):row(`<div class="${mine?'cmy':'cmo'}" style="max-width:78%;padding:9px 14px;border-radius:20px;overflow-wrap:anywhere">${esc(m.text)}${m.ed?'<small style="opacity:.65;margin-left:6px;font-size:11px">editada</small>':''}</div>`)});
   el.innerHTML=h;typSub();typSeen(ms);typShow();
   SELM.forEach(id=>{if(!ms.some(m=>String(m.id)===id))SELM.delete(id)});selUI();
   try{localStorage.setItem('seen_'+cu,String(Math.max(Date.now(),...ms.map(m=>m.ts))))}catch(e){}
@@ -1301,10 +1351,12 @@ function render(){
   }else if(tab==='dm'){
     h=`<div class="chh"><button class="ic" data-a="nav" data-id="home" aria-label="Voltar">‹</button><b style="font-size:20px">Mensagens</b><button class="ic" style="margin-left:auto" data-a="gnew" aria-label="Novo grupo">${I('plus',24)}</button></div><input class="sr" id="dq" placeholder="Pesquisar" value="${esc(dq)}" autocomplete="off"><div class="dmn" id="dmn"></div><div class="dmt" id="dmt"></div><div id="dml"></div>`;
   }else if(tab==='chat'){
-    h=`<div class="chh"><button class="ic" data-a="dm">‹</button><a data-a="${isG(cu)?'ginfo':'prof'}" data-id="${esc(cu)}" style="display:flex;align-items:center;gap:8px">${av(cu,'s')}<div><b>${esc(cnm(cu))}${vb(cu)}</b>${isG(cu)?`<div class="mut" style="font-size:12px;line-height:1">${((gOf(cu)||{}).members||[]).length} membros</div>`:''}</div></a>${isG(cu)?`<span style="margin-left:auto;display:flex"><button class="ic" data-a="csopen" aria-label="Configurações da conversa">${I('info',22)}</button><button class="ic" data-a="gcall" aria-label="Chamada em grupo">${I('phone',22)}</button><button class="ic" data-a="ginfo" data-id="${esc(cu)}" aria-label="Info do grupo">👥</button></span>`:`<span style="margin-left:auto;display:flex"><button class="ic" data-a="csopen" aria-label="Configurações da conversa">${I('info',22)}</button><button class="ic" data-a="vcall" aria-label="Chamada de vídeo">${I('vid',24)}</button><button class="ic" data-a="call" aria-label="Ligar">${I('phone',22)}</button></span>`}</div><div id="cm" data-u="${esc(cu)}" style="padding:0 12px 90px"><div id="cmsgs"></div></div><div class="cin2"><div class="cpill" id="cpill"><label class="ccam" aria-label="Câmera">${I('camera',22)}<input type="file" id="cfc" accept="image/*" capture="environment" hidden></label><input id="cmi" placeholder="Mensagem…" maxlength="500" autocomplete="off" oninput="chTog()"><span id="cact"><button class="cb" data-a="cmic" aria-label="Gravar áudio">${I('mic',24)}</button><label class="cb" aria-label="Enviar imagem">${I('image',24)}<input type="file" id="cfg" accept="image/*" hidden></label></span><button class="csend" id="csend" data-a="sendm" style="display:none" aria-label="Enviar">${I('up',20,3)}</button></div><div class="cpill" id="crec" style="display:none"><button class="cb" data-a="crcancel" aria-label="Cancelar">${I('trash',22)}</button><span class="rdot"></span><b id="rtm">0:00</b><span class="mut" style="flex:1">Gravando…</span><button class="csend" data-a="crsend" style="display:flex;background:#3797f0;color:#fff" aria-label="Enviar áudio">${I('up',20,3)}</button></div></div>`;
+    h=`<div class="chh"><button class="ic" data-a="dm">‹</button><a data-a="${isG(cu)?'ginfo':'prof'}" data-id="${esc(cu)}" style="display:flex;align-items:center;gap:8px">${av(cu,'s')}<div><b>${esc(cnm(cu))}${vb(cu)}</b>${isG(cu)?`<div class="mut" style="font-size:12px;line-height:1">${((gOf(cu)||{}).members||[]).length} membros</div>`:''}</div></a>${isG(cu)?`<span style="margin-left:auto;display:flex"><button class="ic" data-a="csopen" aria-label="Configurações da conversa">${I('info',22)}</button><button class="ic" data-a="gcall" aria-label="Chamada em grupo">${I('phone',22)}</button><button class="ic" data-a="ginfo" data-id="${esc(cu)}" aria-label="Info do grupo">👥</button></span>`:`<span style="margin-left:auto;display:flex"><button class="ic" data-a="csopen" aria-label="Configurações da conversa">${I('info',22)}</button><button class="ic" data-a="vcall" aria-label="Chamada de vídeo">${I('vid',24)}</button><button class="ic" data-a="call" aria-label="Ligar">${I('phone',22)}</button></span>`}</div><div id="cm" data-u="${esc(cu)}" style="padding:0 12px 90px"><div id="cmsgs"></div></div><div class="cin2"><div class="cpill" id="cpill"><label class="ccam" aria-label="Câmera">${I('camera',22)}<input type="file" id="cfc" accept="image/*" capture="environment" hidden></label><input id="cmi" placeholder="Mensagem…" maxlength="500" autocomplete="off" oninput="chTog()"><span id="cact"><button class="cb" data-a="figop" data-id="chat" aria-label="Figurinhas">😀</button><button class="cb" data-a="cmic" aria-label="Gravar áudio">${I('mic',24)}</button><label class="cb" aria-label="Enviar imagem">${I('image',24)}<input type="file" id="cfg" accept="image/*" hidden></label></span><button class="csend" id="csend" data-a="sendm" style="display:none" aria-label="Enviar">${I('up',20,3)}</button></div><div class="cpill" id="crec" style="display:none"><button class="cb" data-a="crcancel" aria-label="Cancelar">${I('trash',22)}</button><span class="rdot"></span><b id="rtm">0:00</b><span class="mut" style="flex:1">Gravando…</span><button class="csend" data-a="crsend" style="display:flex;background:#3797f0;color:#fff" aria-label="Enviar áudio">${I('up',20,3)}</button></div></div>`;
+  }else if(tab==='music'){
+    h=muPage();
   }else if(tab==='reels'){
     const vs=POSTS.filter(p=>p.type==='video');
-    h=vs.length?`<div class="rt"><b>Reels</b><span><button class="ic" id="mb" data-a="rmute">${I(rmute?'mute':'vol',22)}</button><button class="ic" data-a="newreel">${I('camera',22)}</button></span></div><div class="rl">${vs.map(p=>`<section class="rs"><video src="${esc(p.url)}"${p.cover?` poster="${esc(p.cover)}"`:''} data-a="rtap" data-id="${p.id}" data-pid="${p.id}"${xo(p)} loop playsinline ${rmute?'muted':''} preload="metadata"></video><div class="ov"><div class="bl"><div style="display:flex;align-items:center;gap:8px;pointer-events:auto"><a data-a="prof" data-id="${esc(p.uid)}" style="display:flex;align-items:center;gap:8px">${av(p.uid,'s')}<b>${esc(nm(p.uid))}${vb(p.uid)}</b></a>${p.uid!==me&&!amF(p.uid)?`<button class="fb" data-a="follow" data-id="${esc(p.uid)}">Seguir</button>`:''}</div><div>${mnText(p.cap||'')}</div>${mnLine(p.cap)}${pollHtml(p)}<div class="au">🎵 ${p.mn?esc(p.mn):esc(nm(p.uid))+' · '+esc(p.au||'Áudio original')}${p.mu?`<button class="musea" data-a="usemu" data-id="${p.id}">Usar áudio</button>`:''}</div></div><div class="sd"><button class="${liked(p.id)?'lk':''}" data-a="like" data-id="${p.id}">${I('heart',28)}<small>${likes(p.id)}</small></button><button data-a="open" data-id="${p.id}">${I('comment',28)}<small>${ncm(p.id)}</small></button><button data-a="share" data-id="${p.id}">${I('share',28)}</button><button data-a="more" data-id="${p.id}">${I('more',28)}</button><a data-a="prof" data-id="${esc(p.uid)}">${av(p.uid,'sq')}</a></div></div></section>`).join('')}</div>`:`<div class="empty">Ainda não há reels.<br><br><button class="btn" data-a="newreel">${I('camera',18)} Postar um reel</button></div>`;
+    h=vs.length?`<div class="rt"><b>Reels</b><span><button class="ic" id="mb" data-a="rmute">${I(rmute?'mute':'vol',22)}</button><button class="ic" data-a="newreel">${I('camera',22)}</button></span></div><div class="rl">${vs.map(p=>`<section class="rs"><video src="${esc(p.url)}"${p.cover?` poster="${esc(p.cover)}"`:''} data-a="rtap" data-id="${p.id}" data-pid="${p.id}"${xo(p)} loop playsinline ${rmute?'muted':''} preload="metadata"></video><div class="ov"><div class="bl"><div style="display:flex;align-items:center;gap:8px;pointer-events:auto"><a data-a="prof" data-id="${esc(p.uid)}" style="display:flex;align-items:center;gap:8px">${av(p.uid,'s')}<b>${esc(nm(p.uid))}${vb(p.uid)}</b></a>${p.uid!==me&&!amF(p.uid)?`<button class="fb" data-a="follow" data-id="${esc(p.uid)}">Seguir</button>`:''}</div><div>${mnText(p.cap||'')}</div>${mnLine(p.cap)}${pollHtml(p)}<div class="au">🎵 ${p.mn?esc(p.mn):esc(nm(p.uid))+' · '+esc(p.au||'Áudio original')}${p.mu?`<button class="musea" data-a="usemu" data-id="${p.id}">Usar áudio</button>`:''}</div></div><div class="sd"><button class="${liked(p.id)?'lk':''}" data-a="like" data-id="${p.id}">${I('heart',28)}<small>${likes(p.id)}</small></button><button data-a="open" data-id="${p.id}">${I('comment',28)}<small>${ncm(p.id)}</small></button><button data-a="share" data-id="${p.id}">${I('share',28)}</button><button data-a="more" data-id="${p.id}">${I('more',28)}</button><a data-rsq="${p.id}" data-a="prof" data-id="${esc(p.uid)}">${av(p.uid,'sq')}</a></div></div></section>`).join('')}</div>`:`<div class="empty">Ainda não há reels.<br><br><button class="btn" data-a="newreel">${I('camera',18)} Postar um reel</button></div>`;
   }else{
     const u=vu||me;
     if(!u||!P[u]){h=`<div class="empty">${me?'Crie seu perfil para aparecer aqui.':'Entre na sua conta para criar seu perfil.'}<br><br>${me?'<button class="btn" data-a="editprof">Criar perfil</button>':''}</div>`}
@@ -1320,7 +1372,9 @@ function render(){
       ${!mine&&!canSee(u)?`<div class="empty">${I('lock',34)}<br><b>Esta conta é privada</b><br>Siga para ver as publicações.</div>`:list.length?`<div class="grid">${list.map(gi).join('')}</div>`:'<div class="empty">Nada por aqui ainda.</div>'}</div>`;
     }
   }
+  if(tab!=='music')muStop();
   a.innerHTML=h;
+  if(tab==='reels')muPatch();
   {const n=a.querySelector('.rl');if(n)n.scrollTop=st}
   document.body.classList.toggle('rv',tab==='reels'&&POSTS.some(p=>p.type==='video'));
   document.body.classList.toggle('chat',tab==='chat');document.body.classList.toggle('nh',tab==='dm'||tab==='chat'||tab==='notif');
@@ -1358,11 +1412,11 @@ let rt;const sched=()=>{clearTimeout(rt);rt=setTimeout(()=>{render();if(openP)fi
 
 function modal(h){$('#mbody').innerHTML=h;$('#mo').hidden=false}
 function closeM(){czStop();$('#mo').hidden=true;$('#mbody').innerHTML='';openP=null;pav=null;const f=$('#gfl');if(f&&f.classList.contains('gx'))gClose()}
-function openPost(id){openP=id;modal(`<div id="mcard"></div><div id="cl"></div><div class="cin"><input id="ci" placeholder="Adicione um comentário…" maxlength="300"><button class="lnk" data-a="send">Publicar</button></div>`);fillPost();$('#ci').addEventListener('keydown',e=>{if(e.key==='Enter')send()})}
+function openPost(id){openP=id;modal(`<div id="mcard"></div><div id="cl"></div><div class="cin"><input id="ci" placeholder="Adicione um comentário…" maxlength="300"><button class="lnk" data-a="figop" data-id="cm" aria-label="Figurinhas">😀</button><button class="lnk" data-a="send">Publicar</button></div>`);fillPost();$('#ci').addEventListener('keydown',e=>{if(e.key==='Enter')send()})}
 function fillPost(){
   const p=POSTS.find(x=>x.id===openP);if(!p||$('#mo').hidden){if(!p)closeM();return}
   $('#mcard').innerHTML=card(p);
-  $('#cl').innerHTML=CM.filter(c=>c.pid===openP).sort((a,b)=>a.ts-b.ts).map(c=>`<div class="cm"><a data-a="prof" data-id="${esc(c.uid)}">${av(c.uid,'s')}</a><div><b>${esc(nm(c.uid))}${vb(c.uid)}</b> ${mnText(c.text)}<div class="mut">${ago(c.ts)}${c.uid===me?` · <a data-a="delc" data-id="${c.id}">excluir</a>`:''}</div></div></div>`).join('')||'<p class="mut">Nenhum comentário ainda. Seja o primeiro!</p>';
+  $('#cl').innerHTML=CM.filter(c=>c.pid===openP).sort((a,b)=>a.ts-b.ts).map(c=>`<div class="cm"><a data-a="prof" data-id="${esc(c.uid)}">${av(c.uid,'s')}</a><div><b>${esc(nm(c.uid))}${vb(c.uid)}</b> ${figCm(c.text)?'<br>'+figImg(figCm(c.text)):mnText(c.text)}<div class="mut">${ago(c.ts)}${c.uid===me?` · <a data-a="delc" data-id="${c.id}">excluir</a>`:''}</div></div></div>`).join('')||'<p class="mut">Nenhum comentário ainda. Seja o primeiro!</p>';
 }
 function send(){const i=$('#ci'),t=i.value.trim();if(!t||!need())return;i.value='';w(db.collection('comments').add({pid:openP,uid:me,text:t,ts:Date.now()}))}
 PA.bolt='<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>';
@@ -1650,6 +1704,11 @@ document.addEventListener('click',e=>{
   if(a==='czmurm'){if(CZPA){CZPA.pause();CZPA=null}CZ.mu=null;CZ.muF=null;czRef();return}
   if(a==='czreset'){if(CZPA){CZPA.pause();CZPA=null}CZ.bg=null;CZ.bgF=null;CZ.mu=null;CZ.muF=null;CZ.ap='l';czRef();return}
   if(a==='czsave'){czSave();return}
+  if(a==='figop'){figOpen(id);return}
+  if(a==='figsave'){figAdd(t.dataset.url);return}
+  if(a==='musp'){closeM();if(tab!=='music')MUBK=tab==='reels'?'reels':'home';MUID=id;tab='music';render();scrollTo(0,0);return}
+  if(a==='mupl'){muTog();return}
+  if(a==='muuse'){muStop();muBtn();ML.br=true;mlUse(MUID);return}
   if(a==='nav'){closeM();tab=id;vu=null;render();scrollTo(0,0)}
   else if(a==='prof'){closeM();tab='profile';vu=id;pt='posts';render();scrollTo(0,0)}
   else if(a==='chip'){filt=id;render()}
@@ -1910,7 +1969,7 @@ function camMusFile(f){const c=CAM;if(!c||!f)return;
 function camMusRm(){const c=CAM;if(!c)return;MX.stop();if(c.mu)URL.revokeObjectURL(c.mu);c.mf=c.mu=c.mn=null;camMusUI()}
 /* ===== Biblioteca de músicas da turma ===== */
 var SONGS=[],MLS=0,ML={q:'',cat:'',a:null,pid:null,f:null,fd:0};
-function mlSub(){if(MLS||!db)return;MLS=1;db.collection('songs').onSnapshot(s=>{SONGS=s.docs.map(d=>Object.assign({id:d.id},dd(d)));mlRender()})}
+function mlSub(){if(MLS||!db)return;MLS=1;db.collection('songs').onSnapshot(s=>{SONGS=s.docs.map(d=>Object.assign({id:d.id},dd(d)));mlRender();if(tab==='music')render();else muPatch()})}
 const mlN=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const mlCat=s=>((s&&s.cat)||'Outras').trim()||'Outras';
 const MLCATS=['Sertanejo','Phonk','Funk','Mundo Torajo','Trap','Pop','Rock','Outras'];
@@ -1932,6 +1991,24 @@ async function mlEditSave(id){const s=SONGS.find(x=>x.id===id);if(!s||s.by!==me)
   catch(e){console.error(e);toast('Não foi possível salvar.')}}
 function mlStop(){const a=ML.a;ML.a=null;ML.pid=null;if(a){a.onended=a.onerror=null;try{a.pause();a.removeAttribute('src');a.load()}catch(e){}}document.querySelectorAll('#mlib .mlp').forEach(b=>b.textContent='▶')}
 function mlClose(){mlStop();const o=$('#mlib');if(o)o.remove()}
+/* capa da música no reel + página da música */
+let MUID='',MUBK='reels',MUA=null;
+const songOf=p=>p&&p.mu?SONGS.find(x=>x.url===p.mu):null;
+function muStop(){if(MUA){const a=MUA;MUA=null;a.pause()}}
+function muBtn(){const b=$('#mupl');if(b)b.textContent=MUA&&!MUA.paused?'❚❚ Pausar':'▶ Ouvir'}
+function muTog(){const s=SONGS.find(x=>x.id===MUID);if(!s)return;if(!MUA){MUA=new Audio(s.url);MUA.onplay=MUA.onpause=muBtn}
+  if(MUA.paused){const r=MUA.play();if(r&&r.catch)r.catch(()=>toast('Não foi possível tocar a música.'))}else MUA.pause()}
+function muArt(s){const d=document.createElement('div');d.innerHTML=mlCover(s);d.querySelector('.mlp').remove();return d.innerHTML}
+/* troca a foto da pessoa pela capa nos reels que usam música da biblioteca */
+function muPatch(){document.querySelectorAll('[data-rsq]').forEach(el=>{const s=songOf(POSTS.find(x=>x.id===el.dataset.rsq));if(!s)return;
+  el.dataset.a='musp';el.dataset.id=s.id;el.setAttribute('aria-label','Ver publicações com esta música');el.innerHTML=muArt(s);
+  const au=el.closest('.rs').querySelector('.au');if(au){au.dataset.a='musp';au.dataset.id=s.id;au.style.pointerEvents='auto'}})}
+function muPage(){const s=SONGS.find(x=>x.id===MUID),head=`<div class="chh"><button class="ic" data-a="nav" data-id="${MUBK}" aria-label="Voltar">${I('back')}</button><b>Música</b></div>`;
+  if(!s)return head+'<div class="empty">Essa música não está mais na biblioteca.</div>';
+  const l=POSTS.filter(p=>p.mu===s.url&&canSee(p.uid)&&!hid(p.uid));
+  return head+`<div class="muh">${muArt(s)}<div style="min-width:0"><b>${esc(s.name)}</b><div class="mut">${esc(mlCat(s))} · ${l.length} ${l.length===1?'publicação':'publicações'}</div></div></div>
+<div style="display:flex;gap:8px;padding:0 14px 14px"><button class="btn g" id="mupl" data-a="mupl">${MUA&&!MUA.paused?'❚❚ Pausar':'▶ Ouvir'}</button><button class="btn" data-a="muuse">Usar música</button></div>
+${l.length?`<div class="grid">${l.map(gi).join('')}</div>`:'<div class="empty">Ninguém publicou com essa música ainda.</div>'}`}
 /* capa: imagem enviada ou, se não tiver, cor + primeira letra */
 function mlCover(s){let h=0;for(const ch of String(s.name||''))h=(h*31+ch.charCodeAt(0))%360;
   return `<div class="mlcv" style="background:linear-gradient(135deg,hsl(${h} 65% 48%),hsl(${(h+60)%360} 65% 30%))">${esc([...String(s.name||'♪').trim()][0]||'♪').toUpperCase()}${s.cv?`<img src="${esc(s.cv)}" alt="" loading="lazy" onerror="this.remove()">`:''}<button type="button" class="mlp" data-l="play" data-id="${esc(s.id)}" aria-label="Ouvir">${ML.pid===s.id?'❚❚':'▶'}</button></div>`}
