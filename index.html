@@ -1076,8 +1076,8 @@ const LVMAX=8,LVEM=['❤️','😂','🔥','👏','😮','🦎'];
 const EMOTES=[['🌹','Rosa'],['🍦','Sorvete'],['🦎','Lagarto'],['👑','Coroa'],['💎','Diamante'],['🚀','Foguete'],['🍕','Pizza'],['🎉','Festa']],EMXL=['👑','💎','🚀'];
 function lvDisc(){const hb=$('#lvb');if(hb&&!hb.innerHTML)hb.innerHTML=I('live',22);if(LVP||!me||typeof sb==='undefined')return;
   try{LVP=sb.channel('lagarto-lives',{config:{presence:{key:me}}});
-    LVP.on('presence',{event:'sync'},()=>{const st=LVP.presenceState(),n={};Object.keys(st).forEach(k=>{const m=(st[k]||[]).find(x=>x&&x.live);if(m&&k!==me)n[k]=m});
-      LVS=n;const sg=Object.keys(n).sort().join();if(sg!==LVSG){LVSG=sg;const b=$('#lvb');if(b)b.classList.toggle('lvon',!!sg);const nb=$('nav.bar .lvn');if(nb)nb.classList.toggle('lvon',!!sg);if((tab==='home'||tab==='profile')&&!LIVE)render();if(!$('#mo').hidden&&$('#lvtela'))lvOpen()}})
+    LVP.on('presence',{event:'sync'},()=>{const st=LVP.presenceState(),n={};Object.keys(st).forEach(k=>{const m=(st[k]||[]).filter(x=>x&&x.live).pop();if(m&&k!==me)n[k]=m});
+      LVS=n;const sg=Object.keys(n).sort().map(k=>k+(n[k].cover||'')).join();if(sg!==LVSG){LVSG=sg;const b=$('#lvb');if(b)b.classList.toggle('lvon',!!sg);const nb=$('nav.bar .lvn');if(nb)nb.classList.toggle('lvon',!!sg);if((tab==='home'||tab==='profile')&&!LIVE)render();if(!$('#mo').hidden&&$('#lvtela'))lvOpen()}})
     .subscribe(s2=>{if(s2==='SUBSCRIBED'&&LIVE&&LIVE.mine)lvTrack()})}catch(e){LVP=null}}
 /* reconecta a lista de lives ao voltar para o app, ao voltar a internet ou se o canal cair */
 let LVRF=0;
@@ -1115,7 +1115,7 @@ function lvUI(){let o=$('#live');const c=LIVE;if(!c){if(o)o.remove();return}
   <div class="lvtop">${av(c.host)}<b>${esc(nm(c.host))}${vb(c.host)}</b><span class="lvbadge">AO VIVO</span><span class="lvcnt">👁 <i id="lvn">0</i></span><button class="lvx" data-a="lvx" aria-label="Sair">✕</button></div>
   <div id="lvfl"></div><div id="lvbig"></div><div id="lvbn"></div>
   <div class="lvbot"><div id="lvmsgs"></div><div class="lvemp" id="lvemp" hidden>${EMOTES.map(x=>`<button data-a="lvemote" data-id="${x[0]}">${x[0]}<small>${x[1]}</small></button>`).join('')}</div>${c.mine?`<div class="lvz" id="lvz" hidden><span>${I('search',18)}</span><input type="range" id="lvzr" min="1" max="1" step="0.1" value="1"></div><div class="lvfm" id="lvfm" hidden><div class="lvfr"><b>Proporção</b>${Object.keys(LVR).map(k=>`<button data-a="lvrt" data-id="${k}">${k}</button>`).join('')}</div><div class="lvfr"><b>Qualidade</b>${Object.keys(LVQ).map(k=>`<button data-a="lvq" data-id="${k}">${k}</button>`).join('')}</div><div class="lvfr"><b>Tela</b><button data-a="lvfit" id="lvfitb">Caber</button></div></div>`:''}<div class="lvem">${LVEM.map(e=>`<button data-a="lvemo" data-id="${e}">${e}</button>`).join('')}<button data-a="lvgift" aria-label="Emotes">🎁</button><button class="lvch" data-a="lvchat" aria-label="Minimizar ou mostrar o chat">${I('chatdots',22)}</button></div>
-  <div class="lvin">${c.mine?`<button class="lvmic" data-a="lvmic" aria-label="Microfone">${I('mic',20)}</button><button class="lvmic lvbtn" data-a="lvzoom" aria-label="Zoom">${I('search',20)}</button><button class="lvmic lvbtn" data-a="lvflip" aria-label="Virar câmera">${I('flip',20)}</button><button class="lvmic lvbtn" data-a="lvfmt" aria-label="Proporção e qualidade">${I('ratio',20)}</button><button class="lvmic lvbtn" data-a="lvscr" aria-label="Compartilhar tela">📱</button>${window.LRTela?'<button class="lvmic lvbtn" data-a="lvmini" aria-label="Minimizar">▁</button>':''}`:`<button class="lvmic lvbtn" data-a="lvfit" aria-label="Ajustar tela">${I('ratio',20)}</button>`}<input id="lvi" placeholder="Escreva no chat…" maxlength="150" autocomplete="off"><button data-a="lvsend">Enviar</button></div></div>`;
+  <div class="lvin">${c.mine?`<button class="lvmic" data-a="lvmic" aria-label="Microfone">${I('mic',20)}</button><button class="lvmic lvbtn" data-a="lvzoom" aria-label="Zoom">${I('search',20)}</button><button class="lvmic lvbtn" data-a="lvflip" aria-label="Virar câmera">${I('flip',20)}</button><button class="lvmic lvbtn" data-a="lvfmt" aria-label="Proporção e qualidade">${I('ratio',20)}</button><button class="lvmic lvbtn" data-a="lvscr" aria-label="Compartilhar tela">📱</button>${window.LRTela?'<button class="lvmic lvbtn" data-a="lvmini" aria-label="Minimizar">▁</button>'+(LRTela.chat?'<button class="lvmic lvbtn" data-a="lvflut" aria-label="Chat flutuante">💬</button>':'')+'':''}`:`<button class="lvmic lvbtn" data-a="lvfit" aria-label="Ajustar tela">${I('ratio',20)}</button>`}<input id="lvi" placeholder="Escreva no chat…" maxlength="150" autocomplete="off"><button data-a="lvsend">Enviar</button></div></div>`;
   if(!c.mine&&Object.keys(LVS).filter(x=>x!==c.host).length)o.insertAdjacentHTML('beforeend','<div class="lvhint">⇅ Deslize pra ver outras lives</div>');
   let ty=null;o.addEventListener('touchstart',e=>{ty=e.target.closest('.lvbot,.lvtop')?null:e.touches[0].clientY},{passive:true});
   o.addEventListener('touchend',e=>{if(ty==null||!LIVE||LIVE.mine)return;const dy=e.changedTouches[0].clientY-ty;ty=null;if(Math.abs(dy)>70)lvSwitch(dy<0?1:-1)},{passive:true});
@@ -1165,17 +1165,36 @@ function lrTroca(c,t){const old=c.ms.getVideoTracks()[0];c.ms.removeTrack(old);c
 function lrTela(){const c=LIVE;if(!c||!c.mine)return;
   if(!window.LRTela){if(!/Android/i.test(navigator.userAgent))alert('Transmitir a tela só funciona no app Lagarto Reels para Android.');
     else if(confirm('Para transmitir a tela você precisa da versão APK do Lagarto Reels. Baixar agora? (isso não encerra a live, mas depois abra o app e comece a live por lá)'))window.open('Lagarto_Reels.apk','_blank');return}
-  if(c.scr){LRTela.parar();lrFim();return}LRTela.iniciar()}
+  if(c.scr){LRTela.parar();lrFim();return}
+  c.querSom=confirm('Ativar o som do jogo na live?\n\nRecomendado uso de Headset ou Fones de ouvido para melhor experiência.\n\nOK = com som do jogo | Cancelar = só o microfone');LRTela.iniciar()}
 window.lrFrame=b=>{const c=LIVE;if(!c||!c.mine){LRTela.parar();return}const i=new Image();i.onload=()=>{if(LIVE!==c)return;
   let k=c.scr;if(!k){const cv=document.createElement('canvas');cv.width=i.width;cv.height=i.height;cv.getContext('2d').drawImage(i,0,0);
     k=c.scr={cv,t:cv.captureStream(10).getVideoTracks()[0]};k.cam=lrTroca(c,k.t);k.cam.enabled=false;lrMini(true);toast('Compartilhando a tela. Toque na bolinha para voltar.')}
   k.cv.getContext('2d').drawImage(i,0,0)};i.src='data:image/jpeg;base64,'+b};
-window.lrFim=()=>{const c=LIVE;if(!c||!c.scr)return;const k=c.scr;c.scr=null;k.cam.enabled=true;lrTroca(c,k.cam);k.t.stop();toast('Voltou para a câmera.')};
+/* mistura o som do jogo com o microfone */
+function lrAudio(c,t){const old=c.ms.getAudioTracks()[0];c.ms.removeTrack(old);c.ms.addTrack(t);
+  Object.values(c.peers).forEach(p=>{if(p.pc)p.pc.getSenders().forEach(x=>{if(x.track&&x.track.kind==='audio')x.replaceTrack(t)})})}
+window.lrSom=b=>{const c=LIVE;if(!c||!c.mine||!c.querSom)return;let m=c.som;
+  if(!m){const x=new AudioContext(),mic=c.ms.getAudioTracks()[0];m=c.som={x,mic,d:x.createMediaStreamDestination(),g:x.createGain(),t:0};m.g.connect(m.d);x.createMediaStreamSource(new MediaStream([mic])).connect(m.d);x.resume()}
+  if(m.x.state!=='running'){m.x.resume();return}
+  if(!m.on){m.on=1;lrAudio(c,m.d.stream.getAudioTracks()[0]);lrVol(m)}
+  const s=atob(b),n=s.length>>1,buf=m.x.createBuffer(1,n,24000),o=buf.getChannelData(0);
+  for(let i=0;i<n;i++){let v=s.charCodeAt(2*i)|(s.charCodeAt(2*i+1)<<8);if(v>32767)v-=65536;o[i]=v/32768}
+  const src=m.x.createBufferSource();src.buffer=buf;src.connect(m.g);
+  const now=m.x.currentTime;if(m.t<now||m.t>now+.5)m.t=now+.08;src.start(m.t);m.t+=buf.duration};
+/* volume do jogo que vai para a live */
+function lrVol(m){let v=60;try{v=+(localStorage.getItem('lr_vol')??60)}catch(e){}m.g.gain.value=v/100;
+  const em=$('#lvemp');if(!em||$('#lrvol'))return;
+  em.insertAdjacentHTML('beforebegin',`<div class="lvz" id="lrvol"><span style="font-size:13px;white-space:nowrap">🎮 Jogo <b>${v}%</b></span><input type="range" min="0" max="100" value="${v}" aria-label="Volume do jogo na live"></div>`);
+  $('#lrvol input').oninput=e=>{const n=+e.target.value;m.g.gain.value=n/100;$('#lrvol b').textContent=n+'%';try{localStorage.setItem('lr_vol',n)}catch(_){}}}
+function lrSomFim(c){const m=c.som;if(!m)return;c.som=null;$('#lrvol')?.remove();if(m.on)lrAudio(c,m.mic);m.x.close()}
+window.lrFim=()=>{const c=LIVE;if(c)lrSomFim(c);if(!c||!c.scr)return;const k=c.scr;c.scr=null;k.cam.enabled=true;lrTroca(c,k.cam);k.t.stop();toast('Voltou para a câmera.')};
 function lrMini(v){const o=$('#live');if(!o)return;const m=v===true||!o.classList.contains('mini');o.classList.toggle('mini',m);
   if(m)setTimeout(()=>o.addEventListener('click',e=>{e.stopPropagation();o.classList.remove('mini')},{once:true,capture:true}),50)}
 function lvChatTog(){const o=$('#live');if(!o)return;o.classList.toggle('lvmin');const b=o.querySelector('.lvch');if(b)b.classList.remove('dot')}
 function lvBanner(u){return `<div class="lvb"><span><a class="mn" data-a="prof" data-id="${esc(u)}">@${esc(P[u].name)}</a> está em live</span><button class="lvgo" data-a="lvwatch" data-id="${esc(u)}"><i></i>AO VIVO</button></div>`}
 function lvMsg(m){const c=LIVE;if(!c||!m||!m.text)return;c.msgs.push({uid:m.uid,text:String(m.text).slice(0,150)});if(c.msgs.length>40)c.msgs.shift();
+  if(c.mine&&window.LRTela&&LRTela.msg)LRTela.msg(nm(m.uid)+': '+String(m.text).slice(0,150));
   const lo=$('#live');if(lo&&lo.classList.contains('lvmin')){const lb=lo.querySelector('.lvch');if(lb)lb.classList.add('dot')}const el=$('#lvmsgs');if(el)el.innerHTML=c.msgs.slice(-7).map(x=>`<div><b>${esc(nm(x.uid))}${vb(x.uid)}</b>${esc(x.text)}</div>`).join('')}
 function lvEmo(m){const f=$('#lvfl');if(!f||!m||!LVEM.includes(m.e))return;const e=document.createElement('span');e.textContent=m.e;e.style.right=Math.floor(Math.random()*36)+'px';f.append(e);setTimeout(()=>e.remove(),2700)}
 function lvSend(){const i=$('#lvi'),c=LIVE;if(!i||!c||!c.ch)return;const t=i.value.trim();if(!t)return;if(Date.now()-(c.ls||0)<700)return;c.ls=Date.now();
@@ -1222,7 +1241,7 @@ function lvFmtTog(){const c=LIVE;if(!c||!c.mine)return;const p=$('#lvfm');if(!p)
 function lvFit(){const o=$('#live');if(!o)return;o.classList.toggle('fill');lvFmtMark();toast(o.classList.contains('fill')?'Preenchendo a tela (pode cortar as bordas)':'Imagem inteira (sem cortar)')}
 function lvRt(k){const c=LIVE;if(!c||!c.mine||!LVR[k])return;c.rt=k;lvFmtApply()}
 function lvQ(k){const c=LIVE;if(!c||!c.mine||!LVQ[k])return;c.q=k;lvFmtApply()}
-function lvMic(){const c=LIVE;if(!c||!c.mine)return;c.mute=!c.mute;c.ms.getAudioTracks().forEach(t=>t.enabled=!c.mute);const b=$('#live .lvmic');if(b)b.classList.toggle('off',c.mute)}
+function lvMic(){const c=LIVE;if(!c||!c.mine)return;c.mute=!c.mute;(c.som?[c.som.mic]:c.ms.getAudioTracks()).forEach(t=>t.enabled=!c.mute);const b=$('#live .lvmic');if(b)b.classList.toggle('off',c.mute)}
 function lvRe(c){if(LIVE!==c||c.mine)return;try{c.pc&&c.pc.close()}catch(_){}c.pc=null;c.ans=null;c.ice=[];c.on=false;clearInterval(c.jt);clearTimeout(c.dt);
   if(!$('#lvw'))$('#lvv').insertAdjacentHTML('afterend','<div class="lvw" id="lvw"></div>');$('#lvw').textContent='Reconectando…';
   const re=Date.now(),go=()=>{if(LIVE!==c||c.on){clearInterval(c.jt);return}if(Date.now()-re>45000){lvLeave(true,'A conexão com a live caiu.');return}sig(c.host,'lvjoin',{re},c.cid)};
@@ -1263,7 +1282,7 @@ function liInit(o,c){o.insertAdjacentHTML('beforeend',`<style>#libox{position:ab
 #libtn{position:absolute;right:12px;top:calc(84px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px}#libtn button{width:44px;height:44px;border-radius:50%;background:#000a;font-size:20px}</style>
 <div id="libox"></div><div id="libtn"><button data-a="licfg" aria-label="Configurações">⚙️</button>${c.mine?'<button data-a="limus" aria-label="Música">🎵</button><button data-a="lienq" aria-label="Enquete">📊</button>':''}</div><div id="lipan" hidden></div>`);
   mlSub();c.li=setInterval(()=>{if(c.mid&&!c.au&&SONGS.some(x=>x.id===c.mid))liGet(c.last);liDraw()},1000)}
-function lvLeave(notify,note){const c=LIVE;if(!c)return;LIVE=null;if(c.scr){LRTela.parar();c.scr.t.stop();c.scr.cam.stop()}liStop(c);clearInterval(c.jt);clearInterval(LVT);
+function lvLeave(notify,note){const c=LIVE;if(!c)return;LIVE=null;lrSomFim(c);if(c.scr){LRTela.parar();c.scr.t.stop();c.scr.cam.stop()}liStop(c);clearInterval(c.jt);clearInterval(LVT);
   if(c.mine){try{c.ch.send({type:'broadcast',event:'end',payload:{}})}catch(e){}try{if(LVP)LVP.untrack()}catch(e){}}
   else if(notify)sig(c.host,'lvleave',null,c.cid);
   Object.keys(c.peers||{}).forEach(x=>{try{c.peers[x].pc.close()}catch(e){}});try{if(c.pc)c.pc.close()}catch(e){}
@@ -1913,7 +1932,7 @@ document.addEventListener('click',e=>{
   else if(a==='pushoff')pushOff().then(pushUI);
   else if(a==='theme'){lset('theme',id);applyTheme();settings('look')}
   else if(a==='themeauto'){lset('theme',t.checked?'auto':themeCur());applyTheme();settings('look')}
-  else if(a==='lvstart'||a==='lvnova')lvNova();else if(a==='licfg')liCfg();else if(a==='liop')liOp(id);else if(a==='limus')liMus();else if(a==='lienq')liEnq();else if(a==='lisom')liSom(id);else if(a==='licria')liCria();else if(a==='livote')liVote(id);else if(a==='liplay')liPlay();else if(a==='lifecha')liPan();else if(a==='lvja')lvJa();else if(a==='lvprog')lvProg();else if(a==='lvscr')lrTela();else if(a==='lvmini')lrMini();else if(a==='lvagx')lvAgDel(id);else if(a==='lvagja')lvAgJa(id);else if(a==='lvver'){closeM();lvWatch(id)}
+  else if(a==='lvstart'||a==='lvnova')lvNova();else if(a==='licfg')liCfg();else if(a==='liop')liOp(id);else if(a==='limus')liMus();else if(a==='lienq')liEnq();else if(a==='lisom')liSom(id);else if(a==='licria')liCria();else if(a==='livote')liVote(id);else if(a==='liplay')liPlay();else if(a==='lifecha')liPan();else if(a==='lvja')lvJa();else if(a==='lvprog')lvProg();else if(a==='lvscr')lrTela();else if(a==='lvmini')lrMini();else if(a==='lvflut')toast(LRTela.chat()?'Chat flutuante ligado: aparece quando você sair do app com a tela compartilhada.':'Chat flutuante desligado. Se abriu uma permissão, ative e toque de novo.');else if(a==='lvagx')lvAgDel(id);else if(a==='lvagja')lvAgJa(id);else if(a==='lvver'){closeM();lvWatch(id)}
   else if(a==='lvstart2')lvNova();
   else if(a==='lvopen')lvOpen();else if(a==='rklv')rkOpen();else if(a==='natal')natalOpen();else if(a==='anonovo')anoOpen();else if(a==='rkhide')rkHide();else if(a==='rkpg')rkPg(+id);else if(a==='rkttset')rkTtSet(id);
   else if(a==='lvchat')lvChatTog();
@@ -2042,7 +2061,8 @@ const mxT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const camP=c=>({mu:c.mu,mn:c.mn,ms:c.ms,me:c.me,mv:c.mv,vv:c.vv});
 function xo(p){return p&&p.mu&&p.vv!=null&&p.vv<100&&MX.cors!==false?' crossorigin="anonymous"':''}
 function mxTag(p){if(!p||!p.mu)return'';const n=esc(p.mn||'Música');return `<span class="mtag">🎵 ${n}</span><button class="musea" data-a="usemu" data-id="${p.id}">Usar áudio</button><button class="msnd" data-a="msnd" data-id="${p.id}" aria-label="${MX.muted?'Ativar som':'Silenciar'}">${I(MX.muted?'mute':'vol',18)}</button>`}
-const MX={S:null,ctx:null,cors:undefined,
+/* no APK toca direto no player, sem o mixer (AudioContext), que pode ficar mudo no WebView */
+const MX={S:null,ctx:null,cors:window.LRTela?false:undefined,
   ac(){const C=window.AudioContext||window.webkitAudioContext;if(!this.ctx&&C)try{this.ctx=new C()}catch(e){}const c=this.ctx;if(c&&c.state!=='running')c.resume().catch(()=>{});return c},
   post(v){return v._p||(typeof POSTS!=='undefined'&&POSTS.find(x=>x.id===v.dataset.pid))||null},
   route(el,vol){const c=this.ctx;
@@ -2212,9 +2232,13 @@ ${l.length?`<div class="grid">${l.map(gi).join('')}</div>`:'<div class="empty">N
 /* capa automática (iTunes) para música sem capa; a escolhida pela pessoa vale mais */
 let ACV={},ACQ=[],ACR=0;try{ACV=JSON.parse(localStorage.getItem('acv'))||{}}catch(e){}
 function acAsk(s){if(s.cv||s.id in ACV||ACQ.some(x=>x.id===s.id))return;ACQ.push(s);if(!ACR)acRun()}
+/* busca por JSONP: não depende de CORS, que pode falhar dentro do APK */
+let ACN=0;
+function acBusca(url){return new Promise((ok,no)=>{const f='acj'+(++ACN),t=document.createElement('script'),fim=()=>{clearTimeout(tm);t.remove();window[f]=()=>{}},tm=setTimeout(()=>{fim();no(new Error('capa: tempo esgotado'))},10000);
+  window[f]=j=>{fim();ok(j)};t.onerror=()=>{fim();no(new Error('capa: sem resposta'))};t.src=url+'&callback='+f;document.head.appendChild(t)})}
 async function acRun(){ACR=1;
   while(ACQ.length){const s=ACQ[0],q=String(s.name||'').replace(/\.(mp3|m4a|wav|ogg)$/i,'').replace(/[\(\[].*?[\)\]]/g,' ').replace(/[_-]+/g,' ').trim();
-    try{const j=await (await fetch('https://itunes.apple.com/search?media=music&entity=song&country=BR&limit=5&term='+encodeURIComponent(q))).json();
+    try{const j=await acBusca('https://itunes.apple.com/search?media=music&entity=song&country=BR&limit=5&term='+encodeURIComponent(q));
       const w=mlN(q).split(/\s+/).filter(x=>x.length>2),hit=(j.results||[]).find(t=>w.some(x=>mlN(t.trackName||'').includes(x)));
       ACV[s.id]=hit&&hit.artworkUrl100?hit.artworkUrl100.replace('100x100','400x400'):'';
       try{localStorage.setItem('acv',JSON.stringify(ACV))}catch(e){}
