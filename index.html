@@ -144,6 +144,7 @@ nav.bar button{font-size:24px;padding:4px 18px;opacity:.55}nav.bar .on{opacity:1
 #mnbox button+button{border-top:1px solid var(--bd)}
 .mnl{font-size:13px;margin-top:3px;color:var(--mut)}
 #live{position:fixed;inset:0;z-index:88;background:#000;color:#fff;overflow:hidden}
+#live.mini{inset:auto 12px 90px auto;width:74px;height:74px;border-radius:50%;border:3px solid #ff2d55}#live.mini>:not(video){display:none}#live.mini video{object-fit:cover}
 #live video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 #live.fill video{object-fit:cover}
 #live .lvfm{margin-bottom:8px;background:#000a;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
@@ -1084,7 +1085,7 @@ async function lvRefaz(){if(LVRF||!LVP)return;LVRF=1;const velho=LVP;try{await s
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!LIVE)lvRefaz()});
 window.addEventListener('online',lvRefaz);
 setInterval(()=>{if(LVP&&!document.hidden&&['closed','errored'].includes(LVP.state))lvRefaz()},10000);
-function lvTrack(){try{if(LVP&&LIVE&&LIVE.mine)LVP.track({live:1,title:LIVE.title,uid:me,cid:LIVE.cid,ts:LIVE.t0})}catch(e){}}
+function lvTrack(){try{if(LVP&&LIVE&&LIVE.mine)LVP.track({live:1,title:LIVE.title,cover:LIVE.cover||'',uid:me,cid:LIVE.cid,ts:LIVE.t0})}catch(e){}}
 async function lvStart(title){
   if(!need())return;if(LIVE||CALL||GC){toast('Termine a chamada atual antes.');return}
   if(!navigator.mediaDevices||!window.RTCPeerConnection){toast('Seu navegador não suporta live.');return}
@@ -1109,12 +1110,12 @@ function lvChan(){const c=LIVE;
     .on('presence',{event:'sync'},()=>{if(LIVE!==c)return;const st=ch.presenceState();c.viewers=Object.keys(st).filter(k=>k!==c.host).length;const n=$('#lvn');if(n)n.textContent=c.viewers;if(c.mine)setTimeout(liSend,1000)})
     .subscribe(s2=>{if(s2==='SUBSCRIBED')try{ch.track({uid:me,t:Date.now()})}catch(e){}})}
 function lvUI(){let o=$('#live');const c=LIVE;if(!c){if(o)o.remove();return}
-  if(o)return;o=document.createElement('div');o.id='live';
-  o.innerHTML=`<video id="lvv" autoplay playsinline ${c.mine?'muted':''} style="${c.mine?'transform:scaleX(-1)':''}"></video>${c.mine?'':'<div class="lvw" id="lvw">Entrando na live…</div>'}
+  if(o)return;o=document.createElement('div');o.id='live';const capa=!c.mine&&LVS[c.host]&&LVS[c.host].cover;
+  o.innerHTML=`<video id="lvv" autoplay playsinline ${c.mine?'muted':''} style="${c.mine?'transform:scaleX(-1)':''}"></video>${c.mine?'':`<div class="lvw" id="lvw"${capa?` style="background:linear-gradient(#0008,#0008),url('${esc(capa)}') center/cover"`:''}>Entrando na live…</div>`}
   <div class="lvtop">${av(c.host)}<b>${esc(nm(c.host))}${vb(c.host)}</b><span class="lvbadge">AO VIVO</span><span class="lvcnt">👁 <i id="lvn">0</i></span><button class="lvx" data-a="lvx" aria-label="Sair">✕</button></div>
   <div id="lvfl"></div><div id="lvbig"></div><div id="lvbn"></div>
   <div class="lvbot"><div id="lvmsgs"></div><div class="lvemp" id="lvemp" hidden>${EMOTES.map(x=>`<button data-a="lvemote" data-id="${x[0]}">${x[0]}<small>${x[1]}</small></button>`).join('')}</div>${c.mine?`<div class="lvz" id="lvz" hidden><span>${I('search',18)}</span><input type="range" id="lvzr" min="1" max="1" step="0.1" value="1"></div><div class="lvfm" id="lvfm" hidden><div class="lvfr"><b>Proporção</b>${Object.keys(LVR).map(k=>`<button data-a="lvrt" data-id="${k}">${k}</button>`).join('')}</div><div class="lvfr"><b>Qualidade</b>${Object.keys(LVQ).map(k=>`<button data-a="lvq" data-id="${k}">${k}</button>`).join('')}</div><div class="lvfr"><b>Tela</b><button data-a="lvfit" id="lvfitb">Caber</button></div></div>`:''}<div class="lvem">${LVEM.map(e=>`<button data-a="lvemo" data-id="${e}">${e}</button>`).join('')}<button data-a="lvgift" aria-label="Emotes">🎁</button><button class="lvch" data-a="lvchat" aria-label="Minimizar ou mostrar o chat">${I('chatdots',22)}</button></div>
-  <div class="lvin">${c.mine?`<button class="lvmic" data-a="lvmic" aria-label="Microfone">${I('mic',20)}</button><button class="lvmic lvbtn" data-a="lvzoom" aria-label="Zoom">${I('search',20)}</button><button class="lvmic lvbtn" data-a="lvflip" aria-label="Virar câmera">${I('flip',20)}</button><button class="lvmic lvbtn" data-a="lvfmt" aria-label="Proporção e qualidade">${I('ratio',20)}</button>`:`<button class="lvmic lvbtn" data-a="lvfit" aria-label="Ajustar tela">${I('ratio',20)}</button>`}<input id="lvi" placeholder="Escreva no chat…" maxlength="150" autocomplete="off"><button data-a="lvsend">Enviar</button></div></div>`;
+  <div class="lvin">${c.mine?`<button class="lvmic" data-a="lvmic" aria-label="Microfone">${I('mic',20)}</button><button class="lvmic lvbtn" data-a="lvzoom" aria-label="Zoom">${I('search',20)}</button><button class="lvmic lvbtn" data-a="lvflip" aria-label="Virar câmera">${I('flip',20)}</button><button class="lvmic lvbtn" data-a="lvfmt" aria-label="Proporção e qualidade">${I('ratio',20)}</button><button class="lvmic lvbtn" data-a="lvscr" aria-label="Compartilhar tela">📱</button>${window.LRTela?'<button class="lvmic lvbtn" data-a="lvmini" aria-label="Minimizar">▁</button>':''}`:`<button class="lvmic lvbtn" data-a="lvfit" aria-label="Ajustar tela">${I('ratio',20)}</button>`}<input id="lvi" placeholder="Escreva no chat…" maxlength="150" autocomplete="off"><button data-a="lvsend">Enviar</button></div></div>`;
   if(!c.mine&&Object.keys(LVS).filter(x=>x!==c.host).length)o.insertAdjacentHTML('beforeend','<div class="lvhint">⇅ Deslize pra ver outras lives</div>');
   let ty=null;o.addEventListener('touchstart',e=>{ty=e.target.closest('.lvbot,.lvtop')?null:e.touches[0].clientY},{passive:true});
   o.addEventListener('touchend',e=>{if(ty==null||!LIVE||LIVE.mine)return;const dy=e.changedTouches[0].clientY-ty;ty=null;if(Math.abs(dy)>70)lvSwitch(dy<0?1:-1)},{passive:true});
@@ -1127,17 +1128,28 @@ function lvSwitch(dir){const c=LIVE;if(!c||c.mine)return;const l=lvList(),i=l.in
 let LVAG=[];
 const lvQuando=ts=>new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 async function lvAgLoad(){const{data,error}=await sb.from('docs').select('id,data').eq('col','livesag');if(error)throw error;
-  LVAG=(data||[]).map(r=>({id:r.id,...r.data})).filter(x=>x.ts>Date.now()-36e5&&P[x.uid]&&!hid(x.uid)).sort((a,b)=>a.ts-b.ts)}
+  LVAG=(data||[]).map(r=>({id:r.id,...r.data})).filter(x=>x.ts>Date.now()-36e5&&P[x.uid]&&!hid(x.uid)).sort((a,b)=>a.ts-b.ts);
+  const sg=JSON.stringify(LVAG.map(x=>[x.id,x.title,x.cover||'']));
+  if(sg!==LVAGSG){LVAGSG=sg;if((tab==='home'||tab==='profile')&&!LIVE)render()}}
+let LVAGSG='[]',LVAGOK=false;
+/* carrega a agenda assim que o app abre */
+const lvAgIni=setInterval(async()=>{if(LVAGOK){clearInterval(lvAgIni);return}if(!me||typeof sb==='undefined'||!Object.keys(P).length)return;try{await lvAgLoad();LVAGOK=true}catch(e){}},2000);
+/* capas e cartões das lives */
+const lvImg=u=>u?`<img src="${esc(u)}" alt="" loading="lazy" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:6px">`:'';
+function lvAgCard(x){return `<div class="lvb" style="display:block">${lvImg(x.cover)}<span style="display:block">📅 ${esc(x.title)}</span><div class="mut" style="font-size:13px"><a class="mn" data-a="prof" data-id="${esc(x.uid)}">@${esc(P[x.uid].name)}</a> · ${lvQuando(x.ts)}</div>${x.uid===me?`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-a="lvagja" data-id="${esc(x.id)}">Começar agora</button><button class="btn g" data-a="lvagx" data-id="${esc(x.id)}">Cancelar</button></div>`:''}</div>`}
+function lvAgBox(u){return LVAG.filter(x=>(u?x.uid===u:true)&&(x.uid===me||canSee(x.uid))).slice(0,u?10:5).map(lvAgCard).join('')}
+async function lvCapa(){const i=$('#lvcapa'),f=i&&i.files[0];if(!f)return '';toast('Enviando capa…');return up(await shrink(f),1280)}
 async function lvOpen(){if(LIVE||!need())return;lvDisc();try{await lvAgLoad()}catch(e){console.warn(e)}
-  const v=lvList().map(u=>`<p><button class="btn" data-a="lvver" data-id="${esc(u)}">🔴 ${esc(P[u].name)}${LVS[u].title?': '+esc(LVS[u].title):''}</button></p>`).join('');
-  const g=LVAG.map(x=>`<p>📅 <b>${esc(x.title)}</b><br><span class="mut">@${esc(P[x.uid].name)}, ${lvQuando(x.ts)}</span>${x.uid===me?` <button class="btn" data-a="lvagx" data-id="${esc(x.id)}">Cancelar</button>`:''}</p>`).join('');
+  const v=lvList().map(u=>`<p><button class="btn" data-a="lvver" data-id="${esc(u)}">${lvImg(LVS[u].cover)}🔴 ${esc(P[u].name)}${LVS[u].title?': '+esc(LVS[u].title):''}</button></p>`).join('');
+  const g=LVAG.map(lvAgCard).join('');
   modal(`<h3 id="lvtela">Ao vivo</h3><p><button class="btn" data-a="lvnova">Fazer live</button></p>${v||'<p class="mut">Ninguém está ao vivo agora.</p>'}${g?'<h4>Programadas</h4>'+g:''}`)}
 function lvNova(){if(!need())return;modal(`<h3>Fazer live</h3><input id="lvtit" placeholder="Título da live" maxlength="60" autocomplete="off">
+  <p class="mut">Capa da live (opcional):</p><input id="lvcapa" type="file" accept="image/*">
   <p><button class="btn" data-a="lvja">Começar agora</button></p><p class="mut">Ou programe um horário:</p><input id="lvhora" type="datetime-local"><p><button class="btn" data-a="lvprog">Programar live</button></p>`)}
-function lvJa(){const t=$('#lvtit').value.trim();closeM();lvStart(t)}
+async function lvJa(){const t=$('#lvtit').value.trim();let cv='';try{cv=await lvCapa()}catch(e){console.error(e);toast('Não foi possível enviar a capa.');return}closeM();await lvStart(t);if(cv&&LIVE&&LIVE.mine){LIVE.cover=cv;lvTrack()}}
 async function lvProg(){const title=$('#lvtit').value.trim(),ts=new Date($('#lvhora').value).getTime();
   if(!title){toast('Escreva o título da live.');return}if(!(ts>Date.now())){toast('Escolha um horário no futuro.');return}
-  try{chk(await sb.from('docs').upsert({col:'livesag',id:me+'_'+ts,data:{uid:me,title,ts}}));toast('Live programada para '+lvQuando(ts));lvOpen()}
+  try{const cover=await lvCapa();chk(await sb.from('docs').upsert({col:'livesag',id:me+'_'+ts,data:{uid:me,title,ts,cover}}));toast('Live programada para '+lvQuando(ts));lvOpen()}
   catch(e){console.error(e);toast('Não foi possível programar a live.')}}
 async function lvAgDel(id){try{chk(await sb.from('docs').delete().eq('col','livesag').eq('id',id));lvOpen()}catch(e){toast('Não foi possível cancelar.')}}
 /* avisa o dono quando chega a hora (com o app aberto) */
@@ -1145,7 +1157,22 @@ const LVAV=new Set();
 setInterval(async()=>{if(!me||LIVE||CALL||GC||document.hidden||!$('#mo').hidden)return;try{await lvAgLoad()}catch(e){return}
   const x=LVAG.find(x=>x.uid===me&&x.ts<=Date.now()&&!LVAV.has(x.id));if(!x)return;LVAV.add(x.id);
   modal(`<h3>Hora da sua live</h3><p><b>${esc(x.title)}</b></p><button class="btn" data-a="lvagja" data-id="${esc(x.id)}">Começar agora</button>`)},30000);
-async function lvAgJa(id){const x=LVAG.find(x=>x.id===id);if(!x)return;closeM();await lvStart(x.title);if(LIVE&&LIVE.mine)sb.from('docs').delete().eq('col','livesag').eq('id',id).then(()=>{})}
+async function lvAgJa(id){const x=LVAG.find(x=>x.id===id);if(!x)return;closeM();await lvStart(x.title);if(LIVE&&LIVE.mine&&x.cover){LIVE.cover=x.cover;lvTrack()}if(LIVE&&LIVE.mine)sb.from('docs').delete().eq('col','livesag').eq('id',id).then(()=>{})}
+/* compartilhar a tela (só no app Android) */
+function lrTroca(c,t){const old=c.ms.getVideoTracks()[0];c.ms.removeTrack(old);c.ms.addTrack(t);
+  Object.values(c.peers).forEach(p=>{if(p.pc)p.pc.getSenders().forEach(x=>{if(x.track&&x.track.kind==='video')x.replaceTrack(t)})});
+  const v=$('#lvv');if(v){v.srcObject=c.ms;v.style.transform=c.scr?'none':'scaleX(-1)';v.play().catch(()=>{})}return old}
+function lrTela(){const c=LIVE;if(!c||!c.mine)return;
+  if(!window.LRTela){if(!/Android/i.test(navigator.userAgent))alert('Transmitir a tela só funciona no app Lagarto Reels para Android.');
+    else if(confirm('Para transmitir a tela você precisa da versão APK do Lagarto Reels. Baixar agora? (isso não encerra a live, mas depois abra o app e comece a live por lá)'))window.open('Lagarto_Reels.apk','_blank');return}
+  if(c.scr){LRTela.parar();lrFim();return}LRTela.iniciar()}
+window.lrFrame=b=>{const c=LIVE;if(!c||!c.mine){LRTela.parar();return}const i=new Image();i.onload=()=>{if(LIVE!==c)return;
+  let k=c.scr;if(!k){const cv=document.createElement('canvas');cv.width=i.width;cv.height=i.height;cv.getContext('2d').drawImage(i,0,0);
+    k=c.scr={cv,t:cv.captureStream(10).getVideoTracks()[0]};k.cam=lrTroca(c,k.t);k.cam.enabled=false;lrMini(true);toast('Compartilhando a tela. Toque na bolinha para voltar.')}
+  k.cv.getContext('2d').drawImage(i,0,0)};i.src='data:image/jpeg;base64,'+b};
+window.lrFim=()=>{const c=LIVE;if(!c||!c.scr)return;const k=c.scr;c.scr=null;k.cam.enabled=true;lrTroca(c,k.cam);k.t.stop();toast('Voltou para a câmera.')};
+function lrMini(v){const o=$('#live');if(!o)return;const m=v===true||!o.classList.contains('mini');o.classList.toggle('mini',m);
+  if(m)setTimeout(()=>o.addEventListener('click',e=>{e.stopPropagation();o.classList.remove('mini')},{once:true,capture:true}),50)}
 function lvChatTog(){const o=$('#live');if(!o)return;o.classList.toggle('lvmin');const b=o.querySelector('.lvch');if(b)b.classList.remove('dot')}
 function lvBanner(u){return `<div class="lvb"><span><a class="mn" data-a="prof" data-id="${esc(u)}">@${esc(P[u].name)}</a> está em live</span><button class="lvgo" data-a="lvwatch" data-id="${esc(u)}"><i></i>AO VIVO</button></div>`}
 function lvMsg(m){const c=LIVE;if(!c||!m||!m.text)return;c.msgs.push({uid:m.uid,text:String(m.text).slice(0,150)});if(c.msgs.length>40)c.msgs.shift();
@@ -1172,7 +1199,7 @@ function lvZoomTog(){const c=LIVE;if(!c||!c.mine)return;lvZoomInit();if(!c.zoomO
 function lvZoom(v){const c=LIVE;if(!c||!c.mine)return;const t=c.ms.getVideoTracks()[0];if(t)t.applyConstraints({advanced:[{zoom:+v}]}).catch(()=>{})}
 const LVR={'9:16':9/16,'3:4':3/4,'1:1':1,'4:3':4/3,'16:9':16/9},LVQ={'480p':480,'720p':720,'1080p':1080};
 function lvCons(fm,c){const r=LVR[c.rt||'9:16'],q=LVQ[c.q||'720p'],w=r<=1?q:Math.round(q*r),h=r<=1?Math.round(q/r):q;return{facingMode:{ideal:fm},width:{ideal:w},height:{ideal:h},aspectRatio:{ideal:r}}}
-async function lvRecam(fm){const c=LIVE;if(!c||!c.mine)return false;
+async function lvRecam(fm){const c=LIVE;if(!c||!c.mine)return false;if(c.scr){toast('Pare de compartilhar a tela antes.');return false}
   const md=navigator.mediaDevices,old=c.ms.getVideoTracks()[0],prev=c.fm||'user',base=lvCons(fm,c);
   const tr=async(v,chk)=>{try{const st=await md.getUserMedia({video:v}),t=st.getVideoTracks()[0];if(chk){const f=t.getSettings().facingMode;if(f&&f!==fm){t.stop();return null}}return t}catch(e){return null}};
   if(old)old.stop();
@@ -1236,7 +1263,7 @@ function liInit(o,c){o.insertAdjacentHTML('beforeend',`<style>#libox{position:ab
 #libtn{position:absolute;right:12px;top:calc(84px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px}#libtn button{width:44px;height:44px;border-radius:50%;background:#000a;font-size:20px}</style>
 <div id="libox"></div><div id="libtn"><button data-a="licfg" aria-label="Configurações">⚙️</button>${c.mine?'<button data-a="limus" aria-label="Música">🎵</button><button data-a="lienq" aria-label="Enquete">📊</button>':''}</div><div id="lipan" hidden></div>`);
   mlSub();c.li=setInterval(()=>{if(c.mid&&!c.au&&SONGS.some(x=>x.id===c.mid))liGet(c.last);liDraw()},1000)}
-function lvLeave(notify,note){const c=LIVE;if(!c)return;LIVE=null;liStop(c);clearInterval(c.jt);clearInterval(LVT);
+function lvLeave(notify,note){const c=LIVE;if(!c)return;LIVE=null;if(c.scr){LRTela.parar();c.scr.t.stop();c.scr.cam.stop()}liStop(c);clearInterval(c.jt);clearInterval(LVT);
   if(c.mine){try{c.ch.send({type:'broadcast',event:'end',payload:{}})}catch(e){}try{if(LVP)LVP.untrack()}catch(e){}}
   else if(notify)sig(c.host,'lvleave',null,c.cid);
   Object.keys(c.peers||{}).forEach(x=>{try{c.peers[x].pc.close()}catch(e){}});try{if(c.pc)c.pc.close()}catch(e){}
@@ -1421,7 +1448,7 @@ function render(){
   if(tab==='home'){
     const st=`<a class="st" data-a="lvstart"><span class="ring"><span class="av" style="font-size:26px">🔴</span></span><small>Ao vivo</small></a>`+Object.keys(LVS).filter(u=>!hid(u)).map(u=>`<a class="st lvl" data-a="prof" data-id="${esc(u)}"><span class="ring">${av(u)}</span><small>${esc(P[u].name)}</small></a>`).join('')+Object.keys(P).filter(u=>!hid(u)).map(u=>`<a class="st" data-a="prof" data-id="${esc(u)}"><span class="ring">${av(u)}</span><small>${esc(P[u].name)}</small></a>`).join('');
     const list=POSTS.filter(p=>p.type!=='video'&&(filt==='all'||p.uid===me||amF(p.uid)));
-    h=`${st?`<div class="stories">${st}</div>`:''}<div class="chips"><button class="chip ${filt==='all'?'on':''}" data-a="chip" data-id="all">Todos</button><button class="chip ${filt==='fol'?'on':''}" data-a="chip" data-id="fol">Seguindo</button></div>`+(list.length?list.map(card).join(''):`<div class="empty">Nenhuma foto ainda.<br>Toque em ➕ e seja o primeiro lagarto a postar! 🦎<br><span class="mut">Os vídeos ficam na aba 🎬 Reels.</span></div>`);
+    h=`${st?`<div class="stories">${st}</div>`:''}<div class="chips"><button class="chip ${filt==='all'?'on':''}" data-a="chip" data-id="all">Todos</button><button class="chip ${filt==='fol'?'on':''}" data-a="chip" data-id="fol">Seguindo</button></div>`+Object.keys(LVS).filter(u=>!hid(u)&&LVS[u].cover&&canSee(u)).map(u=>`<div class="lvb" style="display:block">${lvImg(LVS[u].cover)}${lvBanner(u)}</div>`).join('')+lvAgBox()+(list.length?list.map(card).join(''):`<div class="empty">Nenhuma foto ainda.<br>Toque em ➕ e seja o primeiro lagarto a postar! 🦎<br><span class="mut">Os vídeos ficam na aba 🎬 Reels.</span></div>`);
   }else if(tab==='explore'){
     h=`<input class="sr" id="sq" placeholder="Buscar no Lagarto Reels…" value="${esc(q)}"><div id="exr"></div>`;
   }else if(tab==='notif'){
@@ -1446,7 +1473,8 @@ function render(){
       h=`${zc.s?`<div class="pfw ${zc.c.split(' ')[1]}"><div class="pfbg" style="${esc(zc.s)}"></div>`:'<div>'}<div class="pr ${zc.c.split(' ').pop()}"><div class="row"><button class="avb" data-a="avview" data-id="${esc(u)}" aria-label="Ver foto de perfil">${avF(u)}</button><div class="stat"><div><b>${ps.length}</b>posts</div><div><b>${folls('to',u)}</b>seguidores</div><div><b>${folls('from',u)}</b>seguindo</div></div></div>
       <p><b class="${LVS[u]?'lvred':''}">${esc(P[u].name)}${vb(u)}${isPriv(u)?' '+I('lock',14):''}</b>${typeof rkLine==='function'?rkLine(u):'<br>'}${esc(P[u].bio||'')}</p>${czChip(u)}
       ${mine?`<div style="display:flex;gap:8px"><button class="btn g" data-a="editprof">Editar perfil</button><button class="btn g" data-a="settings">${I('gear',18)} Configurações</button></div><button class="btn g" data-a="czopen" style="margin-top:8px">🎨 Personalizar perfil</button>`:`<div style="display:flex;gap:8px"><button class="btn ${fst(u)!=='none'?'g':''}" data-a="follow" data-id="${esc(u)}">${{ok:'Seguindo',pending:'Solicitado',none:'Seguir'}[fst(u)]}</button>${fst(u)==='ok'?`<button class="btn" data-a="chat" data-id="${esc(u)}">Mensagem</button>`:''}</div>`}
-      ${LVS[u]&&!mine?lvBanner(u):''}
+      ${LVS[u]&&!mine?lvImg(LVS[u].cover)+lvBanner(u):''}
+      ${mine||canSee(u)?lvAgBox(u):''}
       <div class="tabs2"><button class="${pt==='posts'?'on':''}" data-a="pt" data-id="posts">${I('grid',17)} Posts</button><button class="${pt==='reels'?'on':''}" data-a="pt" data-id="reels">${I('reels',17)} Reels</button>${mine?`<button class="${pt==='saved'?'on':''}" data-a="pt" data-id="saved">${I('bookmark',17)} Salvos</button>`:''}</div></div>
       ${!mine&&!canSee(u)?`<div class="empty">${I('lock',34)}<br><b>Esta conta é privada</b><br>Siga para ver as publicações.</div>`:list.length?`<div class="grid">${list.map(gi).join('')}</div>`:'<div class="empty">Nada por aqui ainda.</div>'}</div>`;
     }
@@ -1877,7 +1905,7 @@ document.addEventListener('click',e=>{
   else if(a==='newpost')newPost();
   else if(a==='publish')publish();
   else if(a==='editprof'){if(db&&me)editProf(!P[me])}
-  else if(a==='saveprof')saveProf();else if(a==='frm'){pfr=id==='0'?'':id;document.querySelectorAll('.fpk .ft').forEach(b=>b.classList.toggle('on',(b.dataset.id==='0'?'':b.dataset.id)===pfr.replace('v1_','')));
+  else if(a==='saveprof')saveProf();else if(a==='frm'){if(id==='apk'&&!window.LRTela){if(confirm('Essa moldura é exclusiva de quem usa o APK do Lagarto Reels. Baixar o APK agora?'))window.open('Lagarto_Reels.apk','_blank');return}pfr=id==='0'?'':id;document.querySelectorAll('.fpk .ft').forEach(b=>b.classList.toggle('on',(b.dataset.id==='0'?'':b.dataset.id)===pfr.replace('v1_','')));
     const bt=document.querySelector('.fpk .ft[data-id="'+pfr.replace('v1_','')+'"]');if(bt&&!frOk(FRM.list.find(f=>f.id===bt.dataset.id))&&!pfr.startsWith('v1_')){pfr='v1_'+pfr}frVer(pfr)}
   else if(a==='settings')settings();
   else if(a==='scat')settings(id);
@@ -1885,7 +1913,7 @@ document.addEventListener('click',e=>{
   else if(a==='pushoff')pushOff().then(pushUI);
   else if(a==='theme'){lset('theme',id);applyTheme();settings('look')}
   else if(a==='themeauto'){lset('theme',t.checked?'auto':themeCur());applyTheme();settings('look')}
-  else if(a==='lvstart'||a==='lvnova')lvNova();else if(a==='licfg')liCfg();else if(a==='liop')liOp(id);else if(a==='limus')liMus();else if(a==='lienq')liEnq();else if(a==='lisom')liSom(id);else if(a==='licria')liCria();else if(a==='livote')liVote(id);else if(a==='liplay')liPlay();else if(a==='lifecha')liPan();else if(a==='lvja')lvJa();else if(a==='lvprog')lvProg();else if(a==='lvagx')lvAgDel(id);else if(a==='lvagja')lvAgJa(id);else if(a==='lvver'){closeM();lvWatch(id)}
+  else if(a==='lvstart'||a==='lvnova')lvNova();else if(a==='licfg')liCfg();else if(a==='liop')liOp(id);else if(a==='limus')liMus();else if(a==='lienq')liEnq();else if(a==='lisom')liSom(id);else if(a==='licria')liCria();else if(a==='livote')liVote(id);else if(a==='liplay')liPlay();else if(a==='lifecha')liPan();else if(a==='lvja')lvJa();else if(a==='lvprog')lvProg();else if(a==='lvscr')lrTela();else if(a==='lvmini')lrMini();else if(a==='lvagx')lvAgDel(id);else if(a==='lvagja')lvAgJa(id);else if(a==='lvver'){closeM();lvWatch(id)}
   else if(a==='lvstart2')lvNova();
   else if(a==='lvopen')lvOpen();else if(a==='rklv')rkOpen();else if(a==='natal')natalOpen();else if(a==='anonovo')anoOpen();else if(a==='rkhide')rkHide();else if(a==='rkpg')rkPg(+id);else if(a==='rkttset')rkTtSet(id);
   else if(a==='lvchat')lvChatTog();
@@ -3079,7 +3107,17 @@ FRM.list.push.apply(FRM.list,RK.map(function(r,i){return{id:r.id,n:'Rank '+r.n,a
 [4,5,6,7].forEach(function(i){var r=RK1[i];FRM.list.push({id:'v1_'+r.id,n:'Rank '+r.n+' (antiga)',an:1,old:i+1,h:function(){return rkFr1(r,i)}})});
 /* Escolha entre a moldura nova e a antiga do mesmo rank */
 function frOk(f){if(f.aw)return awWon(me).length>0;return f.old?f.old<=Math.max(s1of(),RKN()):f.rk?f.rk<=RKN()||(f.rk<=4&&f.rk<=s1of()):true}
-function frShow(f){if(f.old)return false;if(frOk(f))return true;return FRM.list.some(function(o){return o.id==='v1_'+f.id&&frOk(o)})}
+/* moldura exclusiva de quem usa o app (APK): lagarto-robô */
+FRM.list.push({id:'apk',n:'Lagarto-Robô (APK)',an:1,h:function(){var R=' repeatCount="indefinite"';
+  return '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#14803c" stroke-width="7"/><circle cx="60" cy="60" r="46" fill="none" stroke="#6dff9c" stroke-width="3" stroke-dasharray="14 10"><animate attributeName="stroke-dashoffset" from="48" to="0" dur="1.6s"'+R+'/></circle>'
+  +'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="1.4s"'+R+'/>'
+  +'<path d="M78 108q20 4 22-10q-8 6-20 0" fill="#22a852" stroke="#0b4d22" stroke-width="1.5"/>'
+  +'<path d="M60 88v-8" stroke="#0b4d22" stroke-width="2"/><circle cx="60" cy="79" r="3" fill="#ffd60a"><animate attributeName="opacity" values="1;.2;1" dur=".9s"'+R+'/></circle>'
+  +'<rect x="38" y="87" width="44" height="28" rx="10" fill="#2ecc63" stroke="#0b4d22" stroke-width="2"/>'
+  +'<rect x="43" y="92" width="34" height="13" rx="6" fill="#06210f"/>'
+  +'<g fill="#9dffbd"><ellipse cx="52" cy="98.5" rx="3.5" ry="3.5"><animate attributeName="ry" values="3.5;3.5;.4;3.5" keyTimes="0;.88;.94;1" dur="3s"'+R+'/></ellipse><ellipse cx="68" cy="98.5" rx="3.5" ry="3.5"><animate attributeName="ry" values="3.5;3.5;.4;3.5" keyTimes="0;.88;.94;1" dur="3s"'+R+'/></ellipse></g>'
+  +'<path d="M50 109q10 5 20 0" fill="none" stroke="#0b4d22" stroke-width="2" stroke-linecap="round"/></g></svg>'}});
+function frShow(f){if(f.id==='apk')return true;if(f.old)return false;if(frOk(f))return true;return FRM.list.some(function(o){return o.id==='v1_'+f.id&&frOk(o)})}
 function frVer(id){var box=document.getElementById('frver');if(!box)return;var base=String(id).replace('v1_',''),a=FRM.list.find(function(f){return f.id===base}),o=FRM.list.find(function(f){return f.id==='v1_'+base});
   if(!a||!o){box.innerHTML='';return}
   box.innerHTML='<div class="mut" style="font-size:12px;margin:8px 0 4px">Qual versão da moldura?</div>'+[[a,'Nova'],[o,'Antiga']].map(function(x){var ok=frOk(x[0]);return '<button type="button" class="ttb'+(pfr===x[0].id?' on':'')+(ok?'':' lk')+'" '+(ok?'data-a="frm" data-id="'+x[0].id+'"':'disabled')+'>'+(ok?'':'🔒 ')+x[1]+'</button>'}).join(' ')}
