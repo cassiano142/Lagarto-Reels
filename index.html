@@ -1075,9 +1075,15 @@ const LVMAX=8,LVEM=['❤️','😂','🔥','👏','😮','🦎'];
 const EMOTES=[['🌹','Rosa'],['🍦','Sorvete'],['🦎','Lagarto'],['👑','Coroa'],['💎','Diamante'],['🚀','Foguete'],['🍕','Pizza'],['🎉','Festa']],EMXL=['👑','💎','🚀'];
 function lvDisc(){const hb=$('#lvb');if(hb&&!hb.innerHTML)hb.innerHTML=I('live',22);if(LVP||!me||typeof sb==='undefined')return;
   try{LVP=sb.channel('lagarto-lives',{config:{presence:{key:me}}});
-    LVP.on('presence',{event:'sync'},()=>{const st=LVP.presenceState(),n={};Object.keys(st).forEach(k=>{const m=(st[k]||[]).find(x=>x&&x.live);if(m&&k!==me&&P[k])n[k]=m});
-      LVS=n;const sg=Object.keys(n).sort().join();if(sg!==LVSG){LVSG=sg;const b=$('#lvb');if(b)b.classList.toggle('lvon',!!sg);const nb=$('nav.bar .lvn');if(nb)nb.classList.toggle('lvon',!!sg);if((tab==='home'||tab==='profile')&&!LIVE)render()}})
+    LVP.on('presence',{event:'sync'},()=>{const st=LVP.presenceState(),n={};Object.keys(st).forEach(k=>{const m=(st[k]||[]).find(x=>x&&x.live);if(m&&k!==me)n[k]=m});
+      LVS=n;const sg=Object.keys(n).sort().join();if(sg!==LVSG){LVSG=sg;const b=$('#lvb');if(b)b.classList.toggle('lvon',!!sg);const nb=$('nav.bar .lvn');if(nb)nb.classList.toggle('lvon',!!sg);if((tab==='home'||tab==='profile')&&!LIVE)render();if(!$('#mo').hidden&&$('#lvtela'))lvOpen()}})
     .subscribe(s2=>{if(s2==='SUBSCRIBED'&&LIVE&&LIVE.mine)lvTrack()})}catch(e){LVP=null}}
+/* reconecta a lista de lives ao voltar para o app, ao voltar a internet ou se o canal cair */
+let LVRF=0;
+async function lvRefaz(){if(LVRF||!LVP)return;LVRF=1;const velho=LVP;try{await sb.removeChannel(velho)}catch(e){}LVP=null;LVSG=null;lvDisc();LVRF=0}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!LIVE)lvRefaz()});
+window.addEventListener('online',lvRefaz);
+setInterval(()=>{if(LVP&&!document.hidden&&['closed','errored'].includes(LVP.state))lvRefaz()},10000);
 function lvTrack(){try{if(LVP&&LIVE&&LIVE.mine)LVP.track({live:1,title:LIVE.title,uid:me,cid:LIVE.cid,ts:LIVE.t0})}catch(e){}}
 async function lvStart(title){
   if(!need())return;if(LIVE||CALL||GC){toast('Termine a chamada atual antes.');return}
@@ -1125,7 +1131,7 @@ async function lvAgLoad(){const{data,error}=await sb.from('docs').select('id,dat
 async function lvOpen(){if(LIVE||!need())return;lvDisc();try{await lvAgLoad()}catch(e){console.warn(e)}
   const v=lvList().map(u=>`<p><button class="btn" data-a="lvver" data-id="${esc(u)}">🔴 ${esc(P[u].name)}${LVS[u].title?': '+esc(LVS[u].title):''}</button></p>`).join('');
   const g=LVAG.map(x=>`<p>📅 <b>${esc(x.title)}</b><br><span class="mut">@${esc(P[x.uid].name)}, ${lvQuando(x.ts)}</span>${x.uid===me?` <button class="btn" data-a="lvagx" data-id="${esc(x.id)}">Cancelar</button>`:''}</p>`).join('');
-  modal(`<h3>Ao vivo</h3><p><button class="btn" data-a="lvnova">Fazer live</button></p>${v||'<p class="mut">Ninguém está ao vivo agora.</p>'}${g?'<h4>Programadas</h4>'+g:''}`)}
+  modal(`<h3 id="lvtela">Ao vivo</h3><p><button class="btn" data-a="lvnova">Fazer live</button></p>${v||'<p class="mut">Ninguém está ao vivo agora.</p>'}${g?'<h4>Programadas</h4>'+g:''}`)}
 function lvNova(){if(!need())return;modal(`<h3>Fazer live</h3><input id="lvtit" placeholder="Título da live" maxlength="60" autocomplete="off">
   <p><button class="btn" data-a="lvja">Começar agora</button></p><p class="mut">Ou programe um horário:</p><input id="lvhora" type="datetime-local"><p><button class="btn" data-a="lvprog">Programar live</button></p>`)}
 function lvJa(){const t=$('#lvtit').value.trim();closeM();lvStart(t)}
@@ -1237,6 +1243,12 @@ function lvLeave(notify,note){const c=LIVE;if(!c)return;LIVE=null;liStop(c);clea
   if(c.ms)c.ms.getTracks().forEach(t=>t.stop());
   const ch=c.ch;setTimeout(()=>{try{sb.removeChannel(ch)}catch(e){}},400);
   const o=$('#live');if(o)o.remove();if(note)toast(note);if(tab==='home')render()}
+/* mostra o vídeo de quem assiste; se o navegador bloquear o som automático, toca mudo e oferece o botão de ativar */
+function lvShow(st){const v=$('#lvv');if(!v)return;if(v.srcObject!==st)v.srcObject=st;
+  v.onplaying=()=>{const w=$('#lvw');if(w)w.remove()};
+  const btn=t=>{let b=$('#lvsom');if(!b){b=document.createElement('button');b.id='lvsom';b.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;background:#fff;color:#111;font-weight:700;border-radius:99px;padding:12px 20px';$('#live').append(b)}
+    b.textContent=t;b.onclick=()=>{v.muted=false;v.play().then(()=>b.remove()).catch(()=>{})}};
+  v.play().catch(e=>{if(e.name!=='NotAllowedError')return;v.muted=true;v.play().then(()=>btn('🔊 Ativar som')).catch(()=>btn('▶ Tocar live'))})}
 async function lvSig(p){const c=LIVE,t=p.type;if(!c||c.cid!==p.cid)return;
   if(c.mine){
     if(t==='lvjoin'){let e=c.peers[p.from];
@@ -1255,7 +1267,7 @@ async function lvSig(p){const c=LIVE,t=p.type;if(!c||c.cid!==p.cid)return;
     if(t==='lvoffer'){
       if(c.pc&&c.pc.remoteDescription){if(c.ans)sig(c.host,'lvanswer',c.ans,c.cid);return}
       const pc=c.pc=new RTCPeerConnection(ICE);
-      pc.ontrack=ev=>{const v=$('#lvv');if(v){v.srcObject=ev.streams[0];v.play().catch(()=>{})}const w=$('#lvw');if(w)w.remove()};
+      pc.ontrack=ev=>lvShow(ev.streams[0]);
       pc.onicecandidate=ev=>{if(ev.candidate)sig(c.host,'lvice',ev.candidate,c.cid)};
       pc.onconnectionstatechange=()=>{if(LIVE!==c||c.pc!==pc)return;const st=pc.connectionState;clearTimeout(c.dt);if(st==='connected'){c.on=true;const w=$('#lvw');if(w)w.remove()}else if(st==='failed')lvRe(c);else if(st==='disconnected')c.dt=setTimeout(()=>{if(LIVE===c&&c.pc===pc&&pc.connectionState!=='connected')lvRe(c)},6000)};
       try{await pc.setRemoteDescription(p.d);for(const x of c.ice)pc.addIceCandidate(x).catch(()=>{});c.ice=[];const a=await pc.createAnswer();await pc.setLocalDescription(a);c.ans=a;sig(c.host,'lvanswer',a,c.cid)}catch(err){console.warn(err)}}
