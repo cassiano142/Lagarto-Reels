@@ -401,7 +401,7 @@ body.ct .chh,body.ct .cin2{background:var(--cbg)}
 #cam .cmsd{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:10px;z-index:2}
 #cam .cmsd .cmb{background:#0008}#cam .cmsd .cmb.on{background:#fff}
 #cam .cmpn{position:absolute;left:62px;top:10px;background:#000a;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
-#cam .cmpn[hidden]{display:none}#cam .cmpn div{display:flex;gap:6px;align-items:center}
+#cam .cmpn[hidden]{display:none}#cam.rec #cmmus{display:none}#cam .cmpn div{display:flex;gap:6px;align-items:center}
 #cam .cmpn button,#cam .cmdu button{background:#ffffff26;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700}
 #cam .cmpn button.on,#cam .cmdu button.on{background:#fff;color:#111}
 #cam .cmzm{position:absolute;right:8px;top:20%;bottom:20%;display:flex;align-items:center;z-index:2}
@@ -2056,10 +2056,10 @@ function recMusNovo(){const c=CAM,a=new Audio();a.crossOrigin='anonymous';a.prel
 /* preparado no toque do botão, para o navegador deixar tocar depois do contador */
 function recMusPrep(){const c=CAM;recMusStop();if(!c||c.m!=='reel'||!c.mf||!c.mu)return;const a=RMU=recMusNovo();a.muted=true;MX.ac();const q=a.play();if(q)q.then(()=>{if(RMU===a&&a.muted){a.pause()}}).catch(()=>{})}
 function recMusPlay(){const a=RMU,c=CAM;if(!a||!c)return;a.muted=false;MX.route(a,.25);try{a.currentTime=c.ms||0}catch(e){}a.play().catch(()=>toast('Não consegui tocar a música.'))}
-function camBar(){const c=CAM,st=$('#cmst');if(!c||!st)return;let b=$('#cmmus');if(c.pend)mxPend(c);if(!b){b=document.createElement('div');b.id='cmmus';b.style.cssText='position:absolute;left:10px;right:10px;top:8px;z-index:5;text-align:center;color:#fff';st.appendChild(b)}
+function camBar(){const c=CAM,st=$('#cmst');if(!c||!st)return;let b=$('#cmmus');if(c.pend)mxPend(c);if(!b){b=document.createElement('div');b.id='cmmus';b.style.cssText='position:absolute;left:12px;right:44px;bottom:8px;z-index:1;text-align:center;color:#fff;pointer-events:none';st.appendChild(b)}
   if(c.m!=='reel'){b.innerHTML='';return}
-  const bt='border:0;border-radius:99px;padding:8px 14px;background:#000a;color:#fff;font-weight:600';
-  b.innerHTML=!c.mf?'<button type="button" data-rm="lib" style="'+bt+'">🎵 Adicionar música</button>':'<div style="background:#000a;border-radius:14px;padding:8px"><div style="display:flex;gap:6px;align-items:center"><span style="flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">🎵 '+esc(c.mn)+'</span><button type="button" data-rm="ouvir" style="'+bt+'">▶</button><button type="button" data-rm="lib" style="'+bt+'">Trocar</button><button type="button" data-rm="tirar" style="'+bt+'">✕</button></div><div style="font-size:12px">Começa em <b id="cmmst">'+mxT(c.ms||0)+'</b></div><input type="range" id="cmmsr" min="0" max="'+Math.max(1,c.md-1)+'" step="0.5" value="'+(c.ms||0)+'" style="width:100%"></div>'}
+  const bt='pointer-events:auto;border:0;border-radius:99px;padding:8px 14px;background:#000a;color:#fff;font-weight:600';
+  b.innerHTML=!c.mf?'<button type="button" data-rm="lib" style="'+bt+'">🎵 Adicionar música</button>':'<div style="pointer-events:auto;background:#000a;border-radius:14px;padding:8px"><div style="display:flex;gap:6px;align-items:center"><span style="flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">🎵 '+esc(c.mn)+'</span><button type="button" data-rm="ouvir" style="'+bt+'">▶</button><button type="button" data-rm="lib" style="'+bt+'">Trocar</button><button type="button" data-rm="tirar" style="'+bt+'">✕</button></div><div style="font-size:12px">Começa em <b id="cmmst">'+mxT(c.ms||0)+'</b></div><input type="range" id="cmmsr" min="0" max="'+Math.max(1,c.md-1)+'" step="0.5" value="'+(c.ms||0)+'" style="width:100%"></div>'}
 document.addEventListener('input',e=>{if(e.target.id!=='cmmsr'||!CAM)return;CAM.ms=+e.target.value;CAM.me=Math.min(CAM.md,CAM.ms+(CAM.dur||30));$('#cmmst').textContent=mxT(CAM.ms);if(RMT)try{RMT.currentTime=CAM.ms}catch(x){}});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rm]');if(!t||!CAM||CAM.rec||CAM.cdn)return;const a=t.dataset.rm;
   if(a==='lib'){recMusStop();mlSub();mlOpen();const o=$('#mlib');if(o)o.style.zIndex=99990}
