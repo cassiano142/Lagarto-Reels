@@ -1499,6 +1499,7 @@ function render(){
     }
   }
   if(tab!=='music')muStop();
+  if(window.LRTela){if(vio){vio.disconnect();vio=null}a.querySelectorAll('video').forEach(vSolta)}
   a.innerHTML=h;
   if(tab==='reels')muPatch();
   {const n=a.querySelector('.rl');if(n)n.scrollTop=st}
@@ -1512,9 +1513,15 @@ function render(){
   document.querySelectorAll('nav.bar button').forEach((b,i)=>b.classList.toggle('on',b.dataset.id===tab));
   $('#who').textContent=me&&P[me]?'@'+P[me].name:'';badge();pmSync();
   if(io)io.disconnect();
-  if(tab==='reels'){io=new IntersectionObserver(es=>es.forEach(x=>{const v=x.target;if(x.isIntersecting){v.muted=rmute;v.play().catch(()=>{v.muted=true;rmute=true;const b=$('#mb');if(b)b.innerHTML=I('mute',22);v.play().catch(()=>{})})}else v.pause()}),{threshold:.6});a.querySelectorAll('.rs video').forEach(v=>io.observe(v))}
-  if(keep){const v=[...a.querySelectorAll('video')].find(x=>x.getAttribute('src')===keep.s);if(v){v.currentTime=keep.t;v.play().catch(()=>{})}}
+  /* no APK só o reel atual e os vizinhos ficam carregados, para não estourar a memória */
+  if(window.LRTela&&tab==='reels'){const vs=a.querySelectorAll('.rs video');vs.forEach(v=>{v.dataset.src=v.getAttribute('src');vSolta(v)});
+    vio=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting?vCarrega(x.target):vSolta(x.target)),{root:a.querySelector('.rl'),rootMargin:'100% 0px'});vs.forEach(v=>vio.observe(v))}
+  if(tab==='reels'){io=new IntersectionObserver(es=>es.forEach(x=>{const v=x.target;if(x.isIntersecting){vCarrega(v);v.muted=rmute;v.play().catch(()=>{v.muted=true;rmute=true;const b=$('#mb');if(b)b.innerHTML=I('mute',22);v.play().catch(()=>{})})}else v.pause()}),{threshold:.6});a.querySelectorAll('.rs video').forEach(v=>io.observe(v))}
+  if(keep){const v=[...a.querySelectorAll('video')].find(x=>(x.getAttribute('src')||x.dataset.src)===keep.s);if(v){vCarrega(v);v.currentTime=keep.t;v.play().catch(()=>{})}}
 }
+var vio=null;
+function vCarrega(v){if(!v.getAttribute('src')&&v.dataset.src){v.preload='auto';v.src=v.dataset.src}}
+function vSolta(v){if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}}
 function fillEx(){
   const k=q.trim().toLowerCase();
   const chips=`<div class="chips">${[['all','Tudo'],['img','📷 Fotos'],['vid','🎬 Reels']].map(c=>`<button class="chip ${ef===c[0]?'on':''}" data-a="exf" data-id="${c[0]}">${c[1]}</button>`).join('')}</div>`;
