@@ -732,6 +732,9 @@ nav.bar .dsk{display:none}
 .czap svg{display:block;margin:0 auto 4px}
 #czmw input[type=text]{width:100%;margin:8px 0 2px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;color:var(--fg)}
 .rg{animation:rgl 2.4s ease-in-out infinite}.rf{animation:rfl 3s ease-in-out infinite}@keyframes rgl{50%{opacity:.6}}@keyframes rfl{50%{transform:translateY(-2px)}}@media (prefers-reduced-motion:reduce){.rg,.rf{animation:none!important}}
+/* um reel por deslize */
+.rl{scroll-snap-type:y mandatory!important;overscroll-behavior-y:contain}
+.rl>.rs{scroll-snap-align:start!important;scroll-snap-stop:always!important}
 </style>
 </head>
 <body>
@@ -3139,15 +3142,17 @@ FRM.list.push.apply(FRM.list,RK.map(function(r,i){return{id:r.id,n:'Rank '+r.n,a
 /* Escolha entre a moldura nova e a antiga do mesmo rank */
 function frOk(f){if(f.aw)return awWon(me).length>0;return f.old?f.old<=Math.max(s1of(),RKN()):f.rk?f.rk<=RKN()||(f.rk<=4&&f.rk<=s1of()):true}
 /* moldura exclusiva de quem usa o app (APK): lagarto-robô */
-FRM.list.push({id:'apk',n:'Lagarto-Robô (APK)',an:1,h:function(){var R=' repeatCount="indefinite"';
-  return '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#14803c" stroke-width="7"/><circle cx="60" cy="60" r="46" fill="none" stroke="#6dff9c" stroke-width="3" stroke-dasharray="14 10"><animate attributeName="stroke-dashoffset" from="48" to="0" dur="1.6s"'+R+'/></circle>'
-  +'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="1.4s"'+R+'/>'
-  +'<path d="M78 108q20 4 22-10q-8 6-20 0" fill="#22a852" stroke="#0b4d22" stroke-width="1.5"/>'
-  +'<path d="M60 88v-8" stroke="#0b4d22" stroke-width="2"/><circle cx="60" cy="79" r="3" fill="#ffd60a"><animate attributeName="opacity" values="1;.2;1" dur=".9s"'+R+'/></circle>'
-  +'<rect x="38" y="87" width="44" height="28" rx="10" fill="#2ecc63" stroke="#0b4d22" stroke-width="2"/>'
-  +'<rect x="43" y="92" width="34" height="13" rx="6" fill="#06210f"/>'
-  +'<g fill="#9dffbd"><ellipse cx="52" cy="98.5" rx="3.5" ry="3.5"><animate attributeName="ry" values="3.5;3.5;.4;3.5" keyTimes="0;.88;.94;1" dur="3s"'+R+'/></ellipse><ellipse cx="68" cy="98.5" rx="3.5" ry="3.5"><animate attributeName="ry" values="3.5;3.5;.4;3.5" keyTimes="0;.88;.94;1" dur="3s"'+R+'/></ellipse></g>'
-  +'<path d="M50 109q10 5 20 0" fill="none" stroke="#0b4d22" stroke-width="2" stroke-linecap="round"/></g></svg>'}});
+FRM.list.push({id:'apk',n:'Download (APK)',an:1,h:function(){var R=' repeatCount="indefinite"',C=' cx="60" cy="60"',o='<svg viewBox="0 0 120 120" overflow="visible"><defs><linearGradient id="apg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6ff5c"/><stop offset=".5" stop-color="#14e06a"/><stop offset="1" stop-color="#00b3ff"/></linearGradient></defs>';
+  o+='<circle'+C+' r="47" fill="none" stroke="#14e06a" stroke-width="12" opacity=".25"><animate attributeName="opacity" values=".1;.45;.1" dur="1.8s"'+R+'/></circle><circle'+C+' r="46" fill="none" stroke="url(#apg)" stroke-width="6"/>';
+  o+='<circle'+C+' r="50.5" fill="none" stroke="#fff6a0" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="10 25 3 41"><animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="3s"'+R+'/></circle>';
+  /* faíscas */
+  [[14,22,1.2,0],[106,24,1,.4],[8,70,.8,.8],[112,72,1.1,.2],[60,5,.9,.6],[30,8,.6,1]].forEach(function(f){
+    o+='<g transform="translate('+f[0]+' '+f[1]+') scale('+f[2]+')"><path d="M0-9L2.2-2.2L9 0L2.2 2.2L0 9L-2.2 2.2L-9 0L-2.2-2.2Z" fill="#fff6a0"><animateTransform attributeName="transform" type="scale" values="0;1;0" dur="1.2s" begin="'+f[3]+'s"'+R+'/></path></g>'});
+  /* selo de download */
+  o+='<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0" dur="1.4s"'+R+'/><rect x="28" y="96" width="64" height="23" rx="11.5" fill="#06210f" stroke="url(#apg)" stroke-width="2.5"/>'
+  +'<g fill="none" stroke="#7dffad" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><g><animateTransform attributeName="transform" type="translate" values="0 -2;0 1.5;0 -2" dur=".9s"'+R+'/><path d="M43 101v10M39 107l4 4 4-4"/></g><path d="M38 114.5h10"/></g>'
+  +'<text x="68" y="112.5" text-anchor="middle" font-size="13" font-weight="900" font-family="Arial Black,Arial,sans-serif" fill="#fff">APK</text></g>';
+  return o+'</svg>'}});
 function frShow(f){if(f.id==='apk')return true;if(f.old)return false;if(frOk(f))return true;return FRM.list.some(function(o){return o.id==='v1_'+f.id&&frOk(o)})}
 function frVer(id){var box=document.getElementById('frver');if(!box)return;var base=String(id).replace('v1_',''),a=FRM.list.find(function(f){return f.id===base}),o=FRM.list.find(function(f){return f.id==='v1_'+base});
   if(!a||!o){box.innerHTML='';return}
@@ -3324,15 +3329,11 @@ FRM.list.push(
 );
 function anoOpen(){var on=Date.now()>=ANO_T,it=FRM.list.filter(function(f){return f.at}).map(function(f){return '<div class="anoi'+(on?'':' lk')+'"><span class="anov"><span class="anos"><span class="frl" style="left:0;top:0">'+f.h()+'</span><span class="anoa">🦎</span></span></span><b>'+f.n+'</b><small>'+(on?'Moldura':'🔒 Moldura')+'</small></div>'}).join('')+'<div class="anoi'+(on?'':' lk')+'"><span class="anov" style="display:flex;align-items:center;justify-content:center">'+ttChip({t:'Ano Novo 2027',c:'#c98a00'})+'</span><b>Título</b><small>'+(on?'Título do perfil':'🔒 Título')+'</small></div>';
   modal('<h3>🎆 Evento de Ano Novo</h3>'+cdBanner('an')+'<b style="display:block;margin:4px 0 8px">Itens do evento</b><div class="anog">'+it+'</div><p class="mut" style="font-size:13px;margin:0 0 10px">'+(on?'O Evento de Ano Novo do Lagarto Reels já começou! 🎉 Equipe seus itens exclusivos no perfil.':'O Evento de Ano Novo do Lagarto Reels começa no dia 26/12 e libera molduras e um título exclusivos. Fique de olho!')+'</p>'+(on?'<button class="btn" data-a="editprof">Equipar moldura e título</button>':''))}
-/* ===== Aviso de fim de suporte (aparece ao abrir o app) ===== */
-function eosShow(){if(eosShow.d||document.getElementById('eos'))return;eosShow.d=1;
-  var ja=Date.now()>=new Date(2027,0,10).getTime(),o=document.createElement('div');o.id='eos';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
-  o.innerHTML='<div class="eosb"><div class="eose">⚠️</div><h3>Aviso de fim de suporte</h3>'
-   +'<p>O <b>Lagarto Reels</b> '+(ja?'não recebe mais atualizações desde o dia <b>10/01</b>.':'não receberá mais atualizações a partir do dia <b>10/01</b>.')+'</p>'
-   +'<p><b>Por quê?</b> O app não está tendo muito uso ativo, então '+(ja?'não vale mais a pena continuar':'não vale a pena continuar')+' dando atualizações para ele.</p>'
-   +'<div class="eosw"><div>✅ O app <b>continua funcionando normalmente</b></div><div>🚫 Sem novas atualizações depois do dia <b>10/01</b></div>'+(ja?'':'<div>🎆 '+(Date.now()<ANO_T?'O Evento de Ano Novo (dia <b>26/12</b>) acontece normalmente':'O Evento de Ano Novo está acontecendo agora')+'</div>')+'</div>'
-   +'<p class="eosf">Obrigado por fazer parte do Lagarto Reels! 🦎</p><button class="btn" id="eosok">Entendi</button></div>';
-  document.body.appendChild(o);document.getElementById('eosok').onclick=function(){o.remove()}}
+/* ===== Aviso "continua vivo" (aparece só uma vez) ===== */
+function eosShow(){var k='aviso_vivo';try{if(localStorage.getItem(k))return}catch(e){}if(eosShow.d||document.getElementById('eos'))return;eosShow.d=1;
+  var o=document.createElement('div');o.id='eos';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.innerHTML='<div class="eosb"><div class="eose">🦎</div><h3>O app continuará vivo!!!</h3><p>Pensamos bem e vamos continuar trazendo cada vez mais atualizações para o app depois do dia <b>10</b>.</p><p>Vimos que a comunidade está viva de novo e queremos agradar a todos.</p><button class="btn" id="eosok">Bora! 🎉</button></div>';
+  document.body.appendChild(o);document.getElementById('eosok').onclick=function(){try{localStorage.setItem(k,'1')}catch(e){}o.remove()}}
 (function eosWait(n){var au=document.getElementById('auth'),on=(typeof ready!=='undefined'&&ready)||(au&&au.style.display==='flex');if(on)setTimeout(eosShow,500);else if(n<60)setTimeout(function(){eosWait(n+1)},500)})(0);
 </script>
 </body>
