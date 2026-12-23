@@ -1445,13 +1445,13 @@ function camFit(){const s=$('#cmst'),f=$('#cmfr'),c=CAM;if(!s||!f||!c)return;f.s
   if(c.ct){f.style.width='100%';f.style.height='100%';f.style.borderRadius='0'}
   else{const W=s.clientWidth,H=s.clientHeight,r=camR();let w=W,h=W/r;if(h>H){h=H;w=H*r}f.style.width=Math.round(w)+'px';f.style.height=Math.round(h)+'px';f.style.borderRadius='14px'}
   const v=$('#cmv');if(v)v.style.objectFit=c.ct?'contain':'cover'}
-function camStop(){const c=CAM;if(!c)return;recMusStop();if(c.rec){c.discard=1;try{c.rec.stop()}catch(e){}}clearInterval(c.iv);if(c.ms)c.ms.getTracks().forEach(t=>t.stop());c.ms=null}
+function camStop(){const c=CAM;if(!c)return;recMusStop();if(c.rec){c.discard=1;try{c.rec.stop()}catch(e){}}clearInterval(c.iv);if(c.str)c.str.getTracks().forEach(t=>t.stop());c.str=null}
 async function camFmt(t,r){try{const g=t.getSettings();if(g.width&&g.height&&Math.abs(g.width/g.height-r)/r<.08)return;const q=LVQ[CAM.q],w=r<=1?q:Math.round(q*r),h=r<=1?Math.round(q/r):q;await t.applyConstraints({width:{ideal:w},height:{ideal:h},aspectRatio:{ideal:r}})}catch(e){}}
 async function camStart(){const c=CAM;camStop();c.discard=0;const r=camR(),q=LVQ[c.q],w=r<=1?q:Math.round(q*r),h=r<=1?Math.round(q/r):q;
-  try{if(!navigator.mediaDevices)throw 0;c.ms=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:c.fm},width:{ideal:w},height:{ideal:h},aspectRatio:{ideal:r}},audio:c.m==='reel'})}
-  catch(e){c.ms=null;const s=$('#cmst');if(s)s.innerHTML=`<div class="cmfb"><p>Não consegui abrir a câmera aqui. Use a câmera do celular:</p><label>${I('camera',20)} Tirar foto<input type="file" accept="image/*" capture="environment" hidden></label><label>${I('reels',20)} Gravar vídeo<input type="file" accept="video/*" capture="environment" hidden></label></div>`;return}
-  const v=$('#cmv');if(!v)return;v.srcObject=c.ms;v.style.transform=c.fm==='user'?'scaleX(-1)':'none';v.play().catch(()=>{});
-  const t=c.ms.getVideoTracks()[0];camFit();c.vr=0;v.onloadedmetadata=v.onresize=()=>{c.vr=v.videoWidth/v.videoHeight};await camFmt(t,r);let k={};try{k=t.getCapabilities?t.getCapabilities():{}}catch(e){}
+  try{if(!navigator.mediaDevices)throw 0;c.str=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:c.fm},width:{ideal:w},height:{ideal:h},aspectRatio:{ideal:r}},audio:c.m==='reel'})}
+  catch(e){c.str=null;const s=$('#cmst');if(s)s.innerHTML=`<div class="cmfb"><p>Não consegui abrir a câmera aqui. Use a câmera do celular:</p><label>${I('camera',20)} Tirar foto<input type="file" accept="image/*" capture="environment" hidden></label><label>${I('reels',20)} Gravar vídeo<input type="file" accept="video/*" capture="environment" hidden></label></div>`;return}
+  const v=$('#cmv');if(!v)return;v.srcObject=c.str;v.style.transform=c.fm==='user'?'scaleX(-1)':'none';v.play().catch(()=>{});
+  const t=c.str.getVideoTracks()[0];camFit();c.vr=0;v.onloadedmetadata=v.onresize=()=>{c.vr=v.videoWidth/v.videoHeight};await camFmt(t,r);let k={};try{k=t.getCapabilities?t.getCapabilities():{}}catch(e){}
   c.tc=!!k.torch;const z=$('#cmz');if(k.zoom&&z){z.min=k.zoom.min;z.max=k.zoom.max;z.step=k.zoom.step||.1;z.value=k.zoom.min;$('#cmzm').hidden=false}
   if(c.fl&&c.tc)t.applyConstraints({advanced:[{torch:true}]}).catch(()=>{})}
 function camClick(e){const t=e.target.closest('[data-c]');if(!t||!CAM)return;const c=CAM,a=t.dataset.c,v=t.dataset.v;
@@ -1459,7 +1459,7 @@ function camClick(e){const t=e.target.closest('[data-c]');if(!t||!CAM)return;con
   else if(a==='nat'){const n=$('#cmnat');n.hidden=!n.hidden}
   else if(a==='pn'){const p=$('#cmpn');p.hidden=!p.hidden}
   else if(a==='flip'){c.fm=c.fm==='user'?'environment':'user';camStart()}
-  else if(a==='fl'){if(!c.tc){toast('Essa câmera não tem lanterna.');return}c.fl=!c.fl;const k=c.ms.getVideoTracks()[0];k.applyConstraints({advanced:[{torch:!!c.fl}]}).catch(()=>{});t.classList.toggle('on',!!c.fl)}
+  else if(a==='fl'){if(!c.tc){toast('Essa câmera não tem lanterna.');return}c.fl=!c.fl;const k=c.str.getVideoTracks()[0];k.applyConstraints({advanced:[{torch:!!c.fl}]}).catch(()=>{});t.classList.toggle('on',!!c.fl)}
   else if(a==='tm'){c.tm=c.tm===0?3:c.tm===3?10:0;t.classList.toggle('on',!!c.tm);t.innerHTML=c.tm?c.tm+'s':I('clock',22)}
   else if(a==='gr'){c.gr=c.gr?0:1;const f=$('#cmfr'),g=f.querySelector('.cmgr');if(c.gr&&!g)f.insertAdjacentHTML('beforeend','<div class="cmgr"></div>');else if(g)g.remove();t.classList.toggle('on',!!c.gr)}
   else if(a==='ct'){c.ct=+v;camUI();camStart()}
@@ -1470,9 +1470,9 @@ function camClick(e){const t=e.target.closest('[data-c]');if(!t||!CAM)return;con
 addEventListener('scroll',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('cstr'))return;const n=t.children.length,i=Math.min(n-1,Math.max(0,Math.round(t.scrollLeft/(t.clientWidth||1)))),w=t.parentNode,c=w.querySelector('.cc');if(c)c.textContent=(i+1)+'/'+n;w.querySelectorAll('.cdt i').forEach((d,k)=>d.classList.toggle('on',k===i))},true);
 function camStrip(){const c=CAM,b=$('#cmks');if(!c||!b)return;const L=c.list||[];c.lu=c.lu||new Map();
   b.innerHTML=L.map((f,i)=>{let u=c.lu.get(f);if(!u){u=URL.createObjectURL(f);c.lu.set(f,u)}return `<span class="cmkt"><img src="${u}" alt="">${L.length>1?`<button type="button" data-r="rmi" data-i="${i}" aria-label="Remover">✕</button>`:''}</span>`}).join('')+(L.length<10?`<button type="button" class="cmkad" data-r="more" aria-label="Tirar outra foto">📷</button><label class="cmkad">＋<input type="file" id="cmadd" accept="image/*" multiple hidden></label>`:'')}
-function camChange(e){const i=e.target;if(i.id==='cmz'){const k=CAM.ms&&CAM.ms.getVideoTracks()[0];if(k)k.applyConstraints({advanced:[{zoom:+i.value}]}).catch(()=>{});return}
+function camChange(e){const i=e.target;if(i.id==='cmz'){const k=CAM.str&&CAM.str.getVideoTracks()[0];if(k)k.applyConstraints({advanced:[{zoom:+i.value}]}).catch(()=>{});return}
   const fs=[...(i.files||[])];if(fs.length){i.value='';const im=fs.filter(x=>/^image\//.test(x.type));if(CAM.m==='post'&&im.length>1)CAM.pre=im.slice(0,10);camReview(CAM.pre?CAM.pre[0]:fs[0])}}
-function camGo(){const c=CAM;if(c.cdn)return;if(c.rec){c.rec.stop();return}if(!c.ms)return;
+function camGo(){const c=CAM;if(c.cdn)return;if(c.rec){c.rec.stop();return}if(!c.str)return;
   recMusPrep();
   if(!c.tm){camDo();return}let n=c.tm;c.cdn=1;const d=$('#cmcd'),tick=()=>{if(!CAM||CAM!==c){return}if(n<=0){d.innerHTML='';c.cdn=0;camDo();return}d.innerHTML=`<div class="cmcd">${n--}</div>`;setTimeout(tick,1000)};tick()}
 function camDo(){CAM.m==='reel'?camRec():camShot()}
@@ -1481,13 +1481,13 @@ function camShot(){const v=$('#cmv'),c=CAM;if(!v||!v.videoWidth)return;const r=c
   cv.toBlob(b=>camReview(new File([b],'foto.jpg',{type:'image/jpeg'})),'image/jpeg',.92)}
 function camRec(){const c=CAM,mt=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
   if(!mt){toast('Este navegador não grava vídeo. Use a galeria.');return}
-  c.ch=[];const rc=new MediaRecorder(c.ms,{mimeType:mt});rc.ondataavailable=e=>{if(e.data.size)c.ch.push(e.data)};
+  c.ch=[];const rc=new MediaRecorder(c.str,{mimeType:mt});rc.ondataavailable=e=>{if(e.data.size)c.ch.push(e.data)};
   rc.onstart=recMusPlay;
   rc.onstop=()=>{const tocou=RMU,seg=(Date.now()-c.t0)/1000;recMusStop();clearInterval(c.iv);c.rec=null;if(c.discard||CAM!==c)return;if(tocou&&c.mf){c.me=Math.max(c.ms+1,Math.min(c.md,c.ms+seg));c.vv=30;if(c.mv==null)c.mv=70}const b=new Blob(c.ch,{type:mt.split(';')[0]});camReview(new File([b],'reel.'+(mt.includes('mp4')?'mp4':'webm'),{type:b.type}))};
   rc.start(500);c.rec=rc;c.t0=Date.now();$('#cam').classList.add('rec');$('#cmfr').insertAdjacentHTML('beforeend','<div class="cmrc" id="cmrc">● 0:00</div>');
   c.iv=setInterval(()=>{const s=Math.floor((Date.now()-c.t0)/1000),e=$('#cmrc');if(e)e.textContent='● '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=c.dur)rc.stop()},250)}
 function camEnd(){MX.stop();if(CAM&&CAM.mu)URL.revokeObjectURL(CAM.mu);camStop();const o=$('#cam');if(o)o.hidden=true;const r=$('#cmr');if(r)r.remove();if(CAM&&CAM.u)URL.revokeObjectURL(CAM.u);CAM=null}
-function camReview(f){const c=CAM,er=c.ms?((c.ct&&c.vr)?c.vr:camR()):0;camStop();$('#cam').hidden=true;if(f.type.startsWith('video/')){c.list=[]}else if(c.add){c.list=(c.list||[]).concat(c.pre||[f]).slice(0,10);c.add=0}else c.list=c.pre||[f];c.pre=null;c.f=c.list[0]||f;f=c.f;c.cover=null;c.er=er;c.u=URL.createObjectURL(f);const V=f.type.startsWith('video/');
+function camReview(f){const c=CAM,er=c.str?((c.ct&&c.vr)?c.vr:camR()):0;camStop();$('#cam').hidden=true;if(f.type.startsWith('video/')){c.list=[]}else if(c.add){c.list=(c.list||[]).concat(c.pre||[f]).slice(0,10);c.add=0}else c.list=c.pre||[f];c.pre=null;c.f=c.list[0]||f;f=c.f;c.cover=null;c.er=er;c.u=URL.createObjectURL(f);const V=f.type.startsWith('video/');
   let o=$('#cmr');if(o)o.remove();o=document.createElement('div');o.id='cmr';document.body.appendChild(o);
   o.innerHTML=`<div class="cmh"><button class="ic" data-r="back" aria-label="Voltar">${I('back',24)}</button><b>${V?'Novo reel':'Nova publicação'}</b></div>
 <div class="cmpv" id="cmpv" style="${c.er?`aspect-ratio:${c.er};width:${c.er>1?'min(300px,80%)':'150px'}`:''}">${V?`<video src="${c.u}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${c.u}" alt="">`}<button data-r="prev" style="top:10px">Ver prévia</button>${V?'<button data-r="cover" style="bottom:10px">Editar capa</button>':''}</div>${V?'':'<div class="cmks" id="cmks"></div>'}
