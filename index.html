@@ -1900,30 +1900,39 @@ db={
 let abaAnt='',buscaEm=Date.now();
 setInterval(()=>{if(typeof tab==='undefined'||tab===abaAnt)return;abaAnt=tab;if((tab==='home'||tab==='reels')&&Date.now()-buscaEm>30000&&RL.posts){buscaEm=Date.now();RL.posts()}},700);
 /* ===== The Reel Awards 2026: votação até 03/01, resultado a partir de 04/01 ===== */
-var AWC=[['video','🎬 Vídeo do ano','Diretor do Ano'],['foto','📸 Foto do ano','Fotógrafo do Ano'],['coment','😂 Comentário mais engraçado','Comediante do Ano'],['criador','🌟 Criador do ano','Criador do Ano'],['amigo','💚 Mais gente boa','Gente Boa do Ano']];
+var AWC=[['video','🎬 Melhor vídeo','Diretor do Ano'],['foto','📸 Melhor foto','Fotógrafo do Ano'],['coment','😂 Melhor comentário','Comediante do Ano'],['amigo','💚 Mais gente boa','Gente Boa do Ano'],['criador','🌟 Melhor criador','Criador do Ano']];
 var AWFIM=Date.UTC(2027,0,4,3),AW=[],awSub=0;
 function awNow(){return typeof nowS==='function'?nowS():Date.now()}
-function awInit(){if(awSub||typeof db==='undefined'||!db||!me)return;awSub=1;db.collection('awards').onSnapshot(function(q){AW=q.docs.map(function(d){return d.data()}).filter(function(v){return v.ts<AWFIM})})}
+function awInit(){if(awSub||typeof db==='undefined'||!db||!me)return;awSub=1;db.collection('awards').onSnapshot(function(q){AW=q.docs.map(function(d){return d.data()}).filter(function(v){return v.ts<AWFIM});if(awPag&&awVer==='inicio')awTela()})}
 setInterval(awInit,3000);
 function awRank(k){var n={};AW.forEach(function(v){if(v.cat===k&&v.u!==v.w)n[v.w]=(n[v.w]||0)+1});return n}
 function awTop(k){var n=awRank(k),m=Math.max.apply(null,[0].concat(Object.keys(n).map(function(u){return n[u]})));return m?Object.keys(n).filter(function(u){return n[u]===m}):[]}
 function awWon(u){return awNow()<AWFIM?[]:AWC.filter(function(c){return awTop(c[0]).indexOf(u)>=0}).map(function(c){return c[0]})}
 function awNome(u){return esc((P[u]&&P[u].name)||'alguém')}
-function awOpcoes(k){var T=Date.UTC(2026,0,1);
-  if(k==='video'||k==='foto')return POSTS.filter(function(x){return x.ts>=T&&x.uid!==me&&x.type===(k==='video'?'video':'image')}).sort(function(a,b){return b.ts-a.ts}).map(function(x){var img=x.cover||(k==='foto'?x.url:String(x.url).replace(/\/upload\//,'/upload/so_0,w_200/').replace(/\.\w+$/,'.jpg'));return{t:x.id,w:x.uid,h:'<img src="'+esc(img)+'" loading="lazy" style="width:52px;height:52px;object-fit:cover;border-radius:8px"> <span><b>'+awNome(x.uid)+'</b><br><small>'+esc(String(x.cap||'sem legenda').slice(0,40))+'</small></span>'}});
-  if(k==='coment')return CM.filter(function(c){return c.ts>=T&&c.uid!==me&&!figCm(c.text)}).sort(function(a,b){return b.ts-a.ts}).slice(0,80).map(function(c){return{t:c.uid+'_'+c.ts,w:c.uid,h:'<span><b>'+awNome(c.uid)+'</b>: '+esc(String(c.text).slice(0,90))+'</span>'}});
-  return Object.keys(P).filter(function(u){return u!==me&&P[u]&&P[u].name}).map(function(u){return{t:u,w:u,h:'<span><b>'+awNome(u)+'</b></span>'}})}
-function awTela(){var fim=awNow()>=AWFIM;
-  var h='<h3 style="text-align:center">🏅 The Reel Awards 2026</h3><div class="mut" style="text-align:center;font-size:12px">'+(fim?'E os vencedores são…':'Vote até 03/01. Resultado em 04/01. Dá para trocar o voto.')+'<br>Quem vencer ganha um título e a moldura The Reel Awards.</div>';
-  AWC.forEach(function(c){var v=AW.filter(function(x){return x.u===me&&x.cat===c[0]})[0],top=awTop(c[0]);
-    h+='<div style="border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:10px;margin:8px 0"><b>'+c[1]+'</b><div class="mut" style="font-size:12px">Título: '+c[2]+'</div>'+(fim?'<div style="margin-top:6px">🏆 '+(top.length?top.map(awNome).join(' e '):'ninguém recebeu votos')+'</div>':'<div style="font-size:12px;margin:6px 0">'+(v?'✅ Seu voto: '+awNome(v.w):'Você ainda não votou')+'</div><button data-aw="cat" data-k="'+c[0]+'" style="padding:6px 14px;border-radius:999px;border:0;background:var(--ac);color:#fff">'+(v?'Trocar voto':'Votar')+'</button>')+'</div>'});
-  modal(h)}
-function awEscolher(k){var c=AWC.filter(function(x){return x[0]===k})[0],L=awOpcoes(k);
-  modal('<h3>'+c[1]+'</h3><button data-aw="abrir" style="margin-bottom:6px">‹ Voltar</button>'+(L.length?L.map(function(o){return '<div data-aw="voto" data-k="'+k+'" data-t="'+esc(o.t)+'" data-w="'+esc(o.w)+'" style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.25);cursor:pointer">'+o.h+'</div>'}).join(''):'<p class="mut">Ainda não há opções nesta categoria.</p>'))}
+function awOpcoes(k){var T=Date.UTC(2026,0,1),card=function(t,w,h){return{t:t,w:w,h:h}},autor=function(u){return '<div style="display:flex;align-items:center;gap:6px;justify-content:center">'+av(u,'mi')+'<b>'+awNome(u)+'</b></div>'};
+  if(k==='video'||k==='foto')return POSTS.filter(function(x){return x.ts>=T&&x.uid!==me&&x.type===(k==='video'?'video':'image')}).sort(function(a,b){return b.ts-a.ts}).map(function(x){var img=x.cover||(k==='foto'?x.url:String(x.url).replace(/\/upload\//,'/upload/so_0,w_400/').replace(/\.\w+$/,'.jpg'));
+    return card(x.id,x.uid,'<img src="'+esc(img)+'" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block"><div style="font-size:12px;margin:6px 0;overflow-wrap:anywhere">'+esc(String(x.cap||'sem descrição').slice(0,90))+'</div>'+autor(x.uid))});
+  if(k==='coment')return CM.filter(function(c){return c.ts>=T&&c.uid!==me&&!figCm(c.text)}).sort(function(a,b){return b.ts-a.ts}).slice(0,80).map(function(c){return card(c.uid+'_'+c.ts,c.uid,'<div style="font-size:14px;margin-bottom:8px;overflow-wrap:anywhere">“'+esc(String(c.text).slice(0,140))+'”</div>'+autor(c.uid))});
+  return Object.keys(P).filter(function(u){return u!==me&&P[u]&&P[u].name}).map(function(u){return card(u,u,'<div style="display:flex;justify-content:center;padding:18px 0 22px">'+avF(u)+'</div><b>'+awNome(u)+'</b>')})}
+var awPag=null,awVer='';
+var AWBT='border:0;border-radius:999px;padding:10px 22px;font-weight:700;cursor:pointer;';
+function awAbrir(h){if(!awPag){awPag=document.createElement('div');awPag.id='awp';awPag.style.cssText='position:fixed;inset:0;z-index:9000;background:#121016;color:#fff;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 40px;text-align:center';document.body.appendChild(awPag)}awPag.innerHTML='<div style="max-width:460px;margin:0 auto">'+h+'</div>'}
+function awFechar(){if(awPag){awPag.remove();awPag=null}awVer=''}
+function awTela(){var fim=awNow()>=AWFIM;awVer='inicio';
+  var h='<div style="text-align:left"><button data-aw="fechar" style="'+AWBT+'background:#ffffff1f;color:#fff">✕ Fechar</button></div><div style="font-size:54px">🏆</div><h2 style="margin:4px 0;color:#ffd35a">Prêmio The Reel Awards</h2><div style="font-size:12px;opacity:.75;margin-bottom:14px">'+(fim?'Votação encerrada. Parabéns aos vencedores!':'Vote até 03/01. Resultado final em 04/01.')+'<br>Quem vencer ganha um título e a moldura.</div>';
+  if(!fim)h+='<button data-aw="passo" data-i="0" style="'+AWBT+'background:#ffd35a;color:#3a2700;font-size:17px;width:100%">Votar</button>';
+  h+='<h3 style="margin:20px 0 8px">'+(fim?'Vencedores':'Na frente agora')+'</h3>';
+  AWC.forEach(function(c){var top=awTop(c[0]);h+='<div style="background:#ffffff12;border-radius:12px;padding:10px;margin:8px 0;text-align:left"><b>'+c[1]+'</b><div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+(top.length?top.map(function(u){return av(u,'mi')+'<span>'+awNome(u)+'</span>'}).join(''):'<span style="opacity:.55">—</span>')+'</div></div>'});
+  awAbrir(h)}
+function awPasso(i){if(awNow()>=AWFIM||i>=AWC.length){awTela();if(i>=AWC.length)toast('Votação concluída! 🏅');return}
+  var c=AWC[i],L=awOpcoes(c[0]),v=AW.filter(function(x){return x.u===me&&x.cat===c[0]})[0];awVer='passo';
+  awAbrir('<div style="display:flex;justify-content:space-between;align-items:center"><button data-aw="abrir" style="'+AWBT+'background:#ffffff1f;color:#fff">‹ Início</button><small>'+(i+1)+' de '+AWC.length+'</small><button data-aw="passo" data-i="'+(i+1)+'" style="'+AWBT+'background:#ffffff1f;color:#fff">Pular ›</button></div><h2 style="color:#ffd35a">'+c[1]+'</h2>'+
+  (L.length?'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+L.map(function(o){var sel=v&&v.t===o.t;return '<div data-aw="voto" data-i="'+i+'" data-t="'+esc(o.t)+'" data-w="'+esc(o.w)+'" style="background:#ffffff12;border:2px solid '+(sel?'#ffd35a':'transparent')+';border-radius:14px;padding:8px;cursor:pointer;overflow:hidden">'+o.h+'</div>'}).join('')+'</div>':'<p style="opacity:.7">Ainda não há opções nesta categoria.</p>'));
+  awPag.scrollTop=0}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-aw]');if(!b||!me)return;var a=b.dataset.aw;awInit();
-  if(a==='abrir')awTela();else if(a==='cat')awEscolher(b.dataset.k);
-  else if(a==='voto'&&awNow()<AWFIM){var k=b.dataset.k,v={u:me,cat:k,t:b.dataset.t,w:b.dataset.w,ts:awNow()};AW=AW.filter(function(x){return!(x.u===me&&x.cat===k)}).concat([v]);
-    db.doc('awards/'+me+'_'+k).set(v).catch(function(){toast('Não consegui salvar o voto. Tente de novo.')});toast('Voto salvo! 🏅');awTela()}});
+  if(a==='abrir')awTela();else if(a==='fechar')awFechar();else if(a==='passo')awPasso(+b.dataset.i);
+  else if(a==='voto'&&awNow()<AWFIM){var i=+b.dataset.i,k=AWC[i][0],v={u:me,cat:k,t:b.dataset.t,w:b.dataset.w,ts:awNow()};AW=AW.filter(function(x){return!(x.u===me&&x.cat===k)}).concat([v]);
+    db.doc('awards/'+me+'_'+k).set(v).catch(function(){toast('Não consegui salvar o voto. Tente de novo.')});awPasso(i+1)}});
 /* ===== Música nos posts (trecho + volumes) ===== */
 const mxT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const camP=c=>({mu:c.mu,mn:c.mn,ms:c.ms,me:c.me,mv:c.mv,vv:c.vv});
