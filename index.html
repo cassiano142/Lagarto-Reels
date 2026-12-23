@@ -1440,12 +1440,12 @@ function camUI(){const c=CAM,o=$('#cam'),bt=(a,v,t)=>`<button data-c="${a}" data
 <div class="cmnat" id="cmnat" hidden><b>Câmera do celular</b>${c.m==='reel'?'':`<label>${I('camera',20)} Tirar foto<input type="file" accept="image/*" capture="environment" hidden></label>`}<label>${I('reels',20)} Gravar vídeo<input type="file" accept="video/*" capture="environment" hidden></label><button data-c="nat">Cancelar</button></div><div class="cmzm" id="cmzm" hidden><input type="range" id="cmz" data-c="zm"></div></div>
 <div class="cmbt">${c.m==='reel'?`<div class="cmdu">${[15,30,60,90].map(s=>`<button data-c="dur" data-v="${s}" class="${c.dur===s?'on':''}">${s}s</button>`).join('')}</div>`:''}
 <div class="cmsh"><label class="cmgl">${I('image',22)}<input type="file" id="cmg" accept="${c.m==='reel'?'video/*':'image/*,video/*'}"${c.m==='reel'?'':' multiple'} hidden></label><button class="cmsb" data-c="go"><i></i></button><button class="cmb" data-c="flip">${I('flip',22)}</button></div>
-<div class="cmmd"><button data-c="mode" data-v="post" class="${c.m==='post'?'on':''}">PUBLICAR</button><button data-c="mode" data-v="reel" class="${c.m==='reel'?'on':''}">REELS</button></div></div>`;camFit()}
+<div class="cmmd"><button data-c="mode" data-v="post" class="${c.m==='post'?'on':''}">PUBLICAR</button><button data-c="mode" data-v="reel" class="${c.m==='reel'?'on':''}">REELS</button></div></div>`;camBar();camFit()}
 function camFit(){const s=$('#cmst'),f=$('#cmfr'),c=CAM;if(!s||!f||!c)return;f.style.background='#000';
   if(c.ct){f.style.width='100%';f.style.height='100%';f.style.borderRadius='0'}
   else{const W=s.clientWidth,H=s.clientHeight,r=camR();let w=W,h=W/r;if(h>H){h=H;w=H*r}f.style.width=Math.round(w)+'px';f.style.height=Math.round(h)+'px';f.style.borderRadius='14px'}
   const v=$('#cmv');if(v)v.style.objectFit=c.ct?'contain':'cover'}
-function camStop(){const c=CAM;if(!c)return;if(c.rec){c.discard=1;try{c.rec.stop()}catch(e){}}clearInterval(c.iv);if(c.ms)c.ms.getTracks().forEach(t=>t.stop());c.ms=null}
+function camStop(){const c=CAM;if(!c)return;recMusStop();if(c.rec){c.discard=1;try{c.rec.stop()}catch(e){}}clearInterval(c.iv);if(c.ms)c.ms.getTracks().forEach(t=>t.stop());c.ms=null}
 async function camFmt(t,r){try{const g=t.getSettings();if(g.width&&g.height&&Math.abs(g.width/g.height-r)/r<.08)return;const q=LVQ[CAM.q],w=r<=1?q:Math.round(q*r),h=r<=1?Math.round(q/r):q;await t.applyConstraints({width:{ideal:w},height:{ideal:h},aspectRatio:{ideal:r}})}catch(e){}}
 async function camStart(){const c=CAM;camStop();c.discard=0;const r=camR(),q=LVQ[c.q],w=r<=1?q:Math.round(q*r),h=r<=1?Math.round(q/r):q;
   try{if(!navigator.mediaDevices)throw 0;c.ms=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:c.fm},width:{ideal:w},height:{ideal:h},aspectRatio:{ideal:r}},audio:c.m==='reel'})}
@@ -1473,6 +1473,7 @@ function camStrip(){const c=CAM,b=$('#cmks');if(!c||!b)return;const L=c.list||[]
 function camChange(e){const i=e.target;if(i.id==='cmz'){const k=CAM.ms&&CAM.ms.getVideoTracks()[0];if(k)k.applyConstraints({advanced:[{zoom:+i.value}]}).catch(()=>{});return}
   const fs=[...(i.files||[])];if(fs.length){i.value='';const im=fs.filter(x=>/^image\//.test(x.type));if(CAM.m==='post'&&im.length>1)CAM.pre=im.slice(0,10);camReview(CAM.pre?CAM.pre[0]:fs[0])}}
 function camGo(){const c=CAM;if(c.cdn)return;if(c.rec){c.rec.stop();return}if(!c.ms)return;
+  recMusPrep();
   if(!c.tm){camDo();return}let n=c.tm;c.cdn=1;const d=$('#cmcd'),tick=()=>{if(!CAM||CAM!==c){return}if(n<=0){d.innerHTML='';c.cdn=0;camDo();return}d.innerHTML=`<div class="cmcd">${n--}</div>`;setTimeout(tick,1000)};tick()}
 function camDo(){CAM.m==='reel'?camRec():camShot()}
 function camShot(){const v=$('#cmv'),c=CAM;if(!v||!v.videoWidth)return;const r=c.ct?v.videoWidth/v.videoHeight:camR(),sw=v.videoWidth,sh=v.videoHeight;let cw=sw,ch=sw/r;if(ch>sh){ch=sh;cw=sh*r}
@@ -1481,7 +1482,8 @@ function camShot(){const v=$('#cmv'),c=CAM;if(!v||!v.videoWidth)return;const r=c
 function camRec(){const c=CAM,mt=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
   if(!mt){toast('Este navegador não grava vídeo. Use a galeria.');return}
   c.ch=[];const rc=new MediaRecorder(c.ms,{mimeType:mt});rc.ondataavailable=e=>{if(e.data.size)c.ch.push(e.data)};
-  rc.onstop=()=>{clearInterval(c.iv);c.rec=null;if(c.discard||CAM!==c)return;const b=new Blob(c.ch,{type:mt.split(';')[0]});camReview(new File([b],'reel.'+(mt.includes('mp4')?'mp4':'webm'),{type:b.type}))};
+  rc.onstart=recMusPlay;
+  rc.onstop=()=>{const tocou=RMU,seg=(Date.now()-c.t0)/1000;recMusStop();clearInterval(c.iv);c.rec=null;if(c.discard||CAM!==c)return;if(tocou&&c.mf){c.me=Math.max(c.ms+1,Math.min(c.md,c.ms+seg));c.vv=30;if(c.mv==null)c.mv=70}const b=new Blob(c.ch,{type:mt.split(';')[0]});camReview(new File([b],'reel.'+(mt.includes('mp4')?'mp4':'webm'),{type:b.type}))};
   rc.start(500);c.rec=rc;c.t0=Date.now();$('#cam').classList.add('rec');$('#cmfr').insertAdjacentHTML('beforeend','<div class="cmrc" id="cmrc">● 0:00</div>');
   c.iv=setInterval(()=>{const s=Math.floor((Date.now()-c.t0)/1000),e=$('#cmrc');if(e)e.textContent='● '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=c.dur)rc.stop()},250)}
 function camEnd(){MX.stop();if(CAM&&CAM.mu)URL.revokeObjectURL(CAM.mu);camStop();const o=$('#cam');if(o)o.hidden=true;const r=$('#cmr');if(r)r.remove();if(CAM&&CAM.u)URL.revokeObjectURL(CAM.u);CAM=null}
@@ -2024,7 +2026,7 @@ async function mxTrim(c){
   let o=44;for(let i=0;i<n;i++)for(let k=0;k<ch;k++){const v=Math.max(-1,Math.min(1,d[k][i]));dv.setInt16(o,v<0?v*32768:v*32767,true);o+=2}
   return{file:new File([dv.buffer],'musica.wav',{type:'audio/wav'}),dur:n/sr}}
 /* editor: bloco "Música" na tela de publicar */
-function camMusUI(){const c=CAM,b=$('#cmmu');if(!c||!b)return;const V=c.f&&c.f.type.startsWith('video/');
+function camMusUI(){camBar();const c=CAM,b=$('#cmmu');if(!c||!b)return;const V=c.f&&c.f.type.startsWith('video/');
   const pick=(t,cl)=>`<label class="${cl}" style="cursor:pointer">${t}<input type="file" id="cmmf" accept="audio/*" hidden></label>`;
   if(!c.mf){b.innerHTML='<button type="button" class="btn" data-m="lib">🎵 Escolher da biblioteca da turma</button>'+pick(I('upload',20)+' Usar música do celular','btn g')+'<span class="mut" style="font-size:12px">MP3, M4A ou outro áudio de até 20 MB.</span>'}
   else b.innerHTML=`<input class="cmau" id="mmn" maxlength="40" value="${esc(c.mn)}" aria-label="Nome da música" autocomplete="off">
@@ -2047,6 +2049,22 @@ function camMusFile(f){const c=CAM;if(!c||!f)return;
     if(c.mv==null)c.mv=70;if(c.vv==null)c.vv=100;camMusUI()};
   a.onerror=()=>{URL.revokeObjectURL(u);toast('Não consegui ler esse áudio.')};a.src=u}
 function camMusRm(){const c=CAM;if(!c)return;MX.stop();if(c.mu)URL.revokeObjectURL(c.mu);c.mf=c.mu=c.mn=null;camMusUI()}
+/* ===== Música do catálogo tocando durante a gravação (baixinho) ===== */
+var RMU=null,RMT=null;
+function recMusStop(){if(RMT){RMT.pause();RMT=null}if(RMU){RMU.pause();RMU=null}}
+function recMusNovo(){const c=CAM,a=new Audio();a.crossOrigin='anonymous';a.preload='auto';a.src=c.mu;return a}
+/* preparado no toque do botão, para o navegador deixar tocar depois do contador */
+function recMusPrep(){const c=CAM;recMusStop();if(!c||c.m!=='reel'||!c.mf||!c.mu)return;const a=RMU=recMusNovo();a.muted=true;MX.ac();const q=a.play();if(q)q.then(()=>{if(RMU===a&&a.muted){a.pause()}}).catch(()=>{})}
+function recMusPlay(){const a=RMU,c=CAM;if(!a||!c)return;a.muted=false;MX.route(a,.25);try{a.currentTime=c.ms||0}catch(e){}a.play().catch(()=>toast('Não consegui tocar a música.'))}
+function camBar(){const c=CAM,st=$('#cmst');if(!c||!st)return;let b=$('#cmmus');if(c.pend)mxPend(c);if(!b){b=document.createElement('div');b.id='cmmus';b.style.cssText='position:absolute;left:10px;right:10px;top:8px;z-index:5;text-align:center;color:#fff';st.appendChild(b)}
+  if(c.m!=='reel'){b.innerHTML='';return}
+  const bt='border:0;border-radius:99px;padding:8px 14px;background:#000a;color:#fff;font-weight:600';
+  b.innerHTML=!c.mf?'<button type="button" data-rm="lib" style="'+bt+'">🎵 Adicionar música</button>':'<div style="background:#000a;border-radius:14px;padding:8px"><div style="display:flex;gap:6px;align-items:center"><span style="flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">🎵 '+esc(c.mn)+'</span><button type="button" data-rm="ouvir" style="'+bt+'">▶</button><button type="button" data-rm="lib" style="'+bt+'">Trocar</button><button type="button" data-rm="tirar" style="'+bt+'">✕</button></div><div style="font-size:12px">Começa em <b id="cmmst">'+mxT(c.ms||0)+'</b></div><input type="range" id="cmmsr" min="0" max="'+Math.max(1,c.md-1)+'" step="0.5" value="'+(c.ms||0)+'" style="width:100%"></div>'}
+document.addEventListener('input',e=>{if(e.target.id!=='cmmsr'||!CAM)return;CAM.ms=+e.target.value;CAM.me=Math.min(CAM.md,CAM.ms+(CAM.dur||30));$('#cmmst').textContent=mxT(CAM.ms);if(RMT)try{RMT.currentTime=CAM.ms}catch(x){}});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rm]');if(!t||!CAM||CAM.rec||CAM.cdn)return;const a=t.dataset.rm;
+  if(a==='lib'){recMusStop();mlSub();mlOpen();const o=$('#mlib');if(o)o.style.zIndex=99990}
+  else if(a==='tirar'){recMusStop();camMusRm();camBar()}
+  else if(a==='ouvir'){if(RMT){recMusStop();t.textContent='▶';return}RMT=recMusNovo();try{RMT.currentTime=CAM.ms||0}catch(x){}RMT.play().catch(()=>toast('Não consegui tocar essa música.'));t.textContent='❚❚'}});
 /* ===== Biblioteca de músicas da turma ===== */
 var SONGS=[],MLS=0,ML={q:'',cat:'',a:null,pid:null,f:null,fd:0};
 function mlSub(){if(MLS||!db)return;MLS=1;db.collection('songs').onSnapshot(s=>{SONGS=s.docs.map(d=>Object.assign({id:d.id},dd(d)));mlRender();if(tab==='music')render();else muPatch()})}
