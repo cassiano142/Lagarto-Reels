@@ -1078,28 +1078,29 @@ function lvDisc(){const hb=$('#lvb');if(hb&&!hb.innerHTML)hb.innerHTML=I('live',
     LVP.on('presence',{event:'sync'},()=>{const st=LVP.presenceState(),n={};Object.keys(st).forEach(k=>{const m=(st[k]||[]).find(x=>x&&x.live);if(m&&k!==me&&P[k])n[k]=m});
       LVS=n;const sg=Object.keys(n).sort().join();if(sg!==LVSG){LVSG=sg;const b=$('#lvb');if(b)b.classList.toggle('lvon',!!sg);const nb=$('nav.bar .lvn');if(nb)nb.classList.toggle('lvon',!!sg);if((tab==='home'||tab==='profile')&&!LIVE)render()}})
     .subscribe(s2=>{if(s2==='SUBSCRIBED'&&LIVE&&LIVE.mine)lvTrack()})}catch(e){LVP=null}}
-function lvTrack(){try{if(LVP&&LIVE&&LIVE.mine)LVP.track({live:1,uid:me,cid:LIVE.cid,ts:LIVE.t0})}catch(e){}}
-async function lvStart(){
+function lvTrack(){try{if(LVP&&LIVE&&LIVE.mine)LVP.track({live:1,title:LIVE.title,uid:me,cid:LIVE.cid,ts:LIVE.t0})}catch(e){}}
+async function lvStart(title){
   if(!need())return;if(LIVE||CALL||GC){toast('Termine a chamada atual antes.');return}
   if(!navigator.mediaDevices||!window.RTCPeerConnection){toast('Seu navegador não suporta live.');return}
   let ms;try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:{facingMode:'user',width:{ideal:720},height:{ideal:1280},aspectRatio:{ideal:9/16}}})}catch(e){toast('Permita a câmera e o microfone para fazer live.');return}
-  rkLive();lvDisc();LIVE={host:me,mine:true,rt:'9:16',cid:'lv|'+me+'|'+Date.now(),ms,peers:{},viewers:0,msgs:[],t0:Date.now(),mute:false};
+  rkLive();lvDisc();LIVE={title:title||'',host:me,mine:true,rt:'9:16',cid:'lv|'+me+'|'+Date.now(),ms,peers:{},viewers:0,msgs:[],t0:Date.now(),mute:false};
   lvChan();lvUI();lvTrack();LVT=setInterval(lvTrack,15000);lvFmtApply()}
 function lvWatch(h){
   if(!need())return;if(LIVE||CALL||GC){toast('Termine a chamada atual antes.');return}
   const l=LVS[h];if(!l){toast('Essa live já acabou.');return}
-  LIVE={host:h,mine:false,cid:l.cid,peers:{},viewers:0,msgs:[],ice:[],t0:Date.now()};rkCnt('w',l.cid);
+  LIVE={title:l.title||'',host:h,mine:false,cid:l.cid,peers:{},viewers:0,msgs:[],ice:[],t0:Date.now()};rkCnt('w',l.cid);
   lvChan();lvUI();const c=LIVE;
   c.jt=setInterval(()=>{if(LIVE!==c)return;if(c.on){clearInterval(c.jt);return}
     if(Date.now()-c.t0>40000){lvLeave(true,'Não foi possível conectar na live.');return}sig(h,'lvjoin',null,c.cid)},3000);
   sig(h,'lvjoin',null,c.cid)}
 function lvChan(){const c=LIVE;
   const ch=c.ch=sb.channel('live-'+c.host,{config:{presence:{key:me},broadcast:{self:true}}});
-  ch.on('broadcast',{event:'chat'},m=>{if(LIVE===c)lvMsg(m.payload)})
+  ch.on('broadcast',{event:'st'},m=>{if(LIVE===c)liGet(m.payload)}).on('broadcast',{event:'vote'},m=>{if(LIVE===c)liCount(m.payload)})
+    .on('broadcast',{event:'chat'},m=>{if(LIVE===c)lvMsg(m.payload)})
     .on('broadcast',{event:'emo'},m=>{if(LIVE===c)lvEmo(m.payload)})
     .on('broadcast',{event:'emote'},m=>{if(LIVE===c)lvEmote(m.payload)})
     .on('broadcast',{event:'end'},()=>{if(LIVE===c&&!c.mine){const h=c.host;lvLeave(false,'A live acabou.');const nx=Object.keys(LVS).filter(x=>x!==h&&P[x])[0];if(nx)setTimeout(()=>lvWatch(nx),500)}})
-    .on('presence',{event:'sync'},()=>{if(LIVE!==c)return;const st=ch.presenceState();c.viewers=Object.keys(st).filter(k=>k!==c.host).length;const n=$('#lvn');if(n)n.textContent=c.viewers})
+    .on('presence',{event:'sync'},()=>{if(LIVE!==c)return;const st=ch.presenceState();c.viewers=Object.keys(st).filter(k=>k!==c.host).length;const n=$('#lvn');if(n)n.textContent=c.viewers;if(c.mine)setTimeout(liSend,1000)})
     .subscribe(s2=>{if(s2==='SUBSCRIBED')try{ch.track({uid:me,t:Date.now()})}catch(e){}})}
 function lvUI(){let o=$('#live');const c=LIVE;if(!c){if(o)o.remove();return}
   if(o)return;o=document.createElement('div');o.id='live';
@@ -1111,14 +1112,34 @@ function lvUI(){let o=$('#live');const c=LIVE;if(!c){if(o)o.remove();return}
   if(!c.mine&&Object.keys(LVS).filter(x=>x!==c.host).length)o.insertAdjacentHTML('beforeend','<div class="lvhint">⇅ Deslize pra ver outras lives</div>');
   let ty=null;o.addEventListener('touchstart',e=>{ty=e.target.closest('.lvbot,.lvtop')?null:e.touches[0].clientY},{passive:true});
   o.addEventListener('touchend',e=>{if(ty==null||!LIVE||LIVE.mine)return;const dy=e.changedTouches[0].clientY-ty;ty=null;if(Math.abs(dy)>70)lvSwitch(dy<0?1:-1)},{passive:true});
-  document.body.append(o);const v=$('#lvv');if(c.mine){c.vr=0;v.srcObject=c.ms;v.style.objectFit=c.ct?'contain':'cover';v.onloadedmetadata=()=>{c.vr=v.videoWidth/v.videoHeight;camFit()};try{const t0=c.ms.getVideoTracks()[0],g=t0.getSettings();if(r<1&&g.width&&g.height&&g.width>g.height)t0.applyConstraints({width:{ideal:w},height:{ideal:h},aspectRatio:{ideal:r}}).catch(()=>{})}catch(e){}v.play().catch(()=>{})}c.vel=v}
+  document.body.append(o);liInit(o,c);if(c.title)o.querySelector('#lvbn').insertAdjacentHTML('beforebegin',`<div style="position:absolute;left:12px;right:12px;top:calc(56px + env(safe-area-inset-top,0px));font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none">${esc(c.title)}</div>`);const v=$('#lvv');if(c.mine){c.vr=0;v.srcObject=c.ms;v.style.objectFit=c.ct?'contain':'cover';v.onloadedmetadata=()=>{c.vr=v.videoWidth/v.videoHeight;camFit()};try{const t0=c.ms.getVideoTracks()[0],g=t0.getSettings();if(r<1&&g.width&&g.height&&g.width>g.height)t0.applyConstraints({width:{ideal:w},height:{ideal:h},aspectRatio:{ideal:r}}).catch(()=>{})}catch(e){}v.play().catch(()=>{})}c.vel=v}
 const lvList=()=>Object.keys(LVS).filter(u=>P[u]&&!hid(u)).sort((a,b)=>(LVS[b].ts||0)-(LVS[a].ts||0));
 function lvSwitch(dir){const c=LIVE;if(!c||c.mine)return;const l=lvList(),i=l.indexOf(c.host);
   const ni=i<0?(dir>0?0:l.length-1):i+dir;if(ni<0||ni>=l.length){toast(l.length>1||i<0?'Não há mais lives.':'Só tem uma live agora.');return}
   const h=l[ni];lvLeave(true);lvWatch(h);const o=$('#live');if(o)o.classList.add(dir>0?'sl-up':'sl-dn')}
-function lvOpen(){if(LIVE){return}const l=lvList();
-  if(!l.length){modal(`<div style="text-align:center;padding:10px 4px"><div style="font-size:44px">🔴</div><h3 style="margin:6px 0">Ninguém está ao vivo agora</h3><p class="mut" style="margin:0 0 14px">Quando alguém começar uma live, ela aparece aqui. Você pode deslizar pra ver outras lives.</p><button class="btn" data-a="lvstart2">Começar minha live</button></div>`);return}
-  lvWatch(l[0])}
+/* título e programação de lives */
+let LVAG=[];
+const lvQuando=ts=>new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+async function lvAgLoad(){const{data,error}=await sb.from('docs').select('id,data').eq('col','livesag');if(error)throw error;
+  LVAG=(data||[]).map(r=>({id:r.id,...r.data})).filter(x=>x.ts>Date.now()-36e5&&P[x.uid]&&!hid(x.uid)).sort((a,b)=>a.ts-b.ts)}
+async function lvOpen(){if(LIVE||!need())return;lvDisc();try{await lvAgLoad()}catch(e){console.warn(e)}
+  const v=lvList().map(u=>`<p><button class="btn" data-a="lvver" data-id="${esc(u)}">🔴 ${esc(P[u].name)}${LVS[u].title?': '+esc(LVS[u].title):''}</button></p>`).join('');
+  const g=LVAG.map(x=>`<p>📅 <b>${esc(x.title)}</b><br><span class="mut">@${esc(P[x.uid].name)}, ${lvQuando(x.ts)}</span>${x.uid===me?` <button class="btn" data-a="lvagx" data-id="${esc(x.id)}">Cancelar</button>`:''}</p>`).join('');
+  modal(`<h3>Ao vivo</h3><p><button class="btn" data-a="lvnova">Fazer live</button></p>${v||'<p class="mut">Ninguém está ao vivo agora.</p>'}${g?'<h4>Programadas</h4>'+g:''}`)}
+function lvNova(){if(!need())return;modal(`<h3>Fazer live</h3><input id="lvtit" placeholder="Título da live" maxlength="60" autocomplete="off">
+  <p><button class="btn" data-a="lvja">Começar agora</button></p><p class="mut">Ou programe um horário:</p><input id="lvhora" type="datetime-local"><p><button class="btn" data-a="lvprog">Programar live</button></p>`)}
+function lvJa(){const t=$('#lvtit').value.trim();closeM();lvStart(t)}
+async function lvProg(){const title=$('#lvtit').value.trim(),ts=new Date($('#lvhora').value).getTime();
+  if(!title){toast('Escreva o título da live.');return}if(!(ts>Date.now())){toast('Escolha um horário no futuro.');return}
+  try{chk(await sb.from('docs').upsert({col:'livesag',id:me+'_'+ts,data:{uid:me,title,ts}}));toast('Live programada para '+lvQuando(ts));lvOpen()}
+  catch(e){console.error(e);toast('Não foi possível programar a live.')}}
+async function lvAgDel(id){try{chk(await sb.from('docs').delete().eq('col','livesag').eq('id',id));lvOpen()}catch(e){toast('Não foi possível cancelar.')}}
+/* avisa o dono quando chega a hora (com o app aberto) */
+const LVAV=new Set();
+setInterval(async()=>{if(!me||LIVE||CALL||GC||document.hidden||!$('#mo').hidden)return;try{await lvAgLoad()}catch(e){return}
+  const x=LVAG.find(x=>x.uid===me&&x.ts<=Date.now()&&!LVAV.has(x.id));if(!x)return;LVAV.add(x.id);
+  modal(`<h3>Hora da sua live</h3><p><b>${esc(x.title)}</b></p><button class="btn" data-a="lvagja" data-id="${esc(x.id)}">Começar agora</button>`)},30000);
+async function lvAgJa(id){const x=LVAG.find(x=>x.id===id);if(!x)return;closeM();await lvStart(x.title);if(LIVE&&LIVE.mine)sb.from('docs').delete().eq('col','livesag').eq('id',id).then(()=>{})}
 function lvChatTog(){const o=$('#live');if(!o)return;o.classList.toggle('lvmin');const b=o.querySelector('.lvch');if(b)b.classList.remove('dot')}
 function lvBanner(u){return `<div class="lvb"><span><a class="mn" data-a="prof" data-id="${esc(u)}">@${esc(P[u].name)}</a> está em live</span><button class="lvgo" data-a="lvwatch" data-id="${esc(u)}"><i></i>AO VIVO</button></div>`}
 function lvMsg(m){const c=LIVE;if(!c||!m||!m.text)return;c.msgs.push({uid:m.uid,text:String(m.text).slice(0,150)});if(c.msgs.length>40)c.msgs.shift();
@@ -1169,7 +1190,47 @@ function lvFit(){const o=$('#live');if(!o)return;o.classList.toggle('fill');lvFm
 function lvRt(k){const c=LIVE;if(!c||!c.mine||!LVR[k])return;c.rt=k;lvFmtApply()}
 function lvQ(k){const c=LIVE;if(!c||!c.mine||!LVQ[k])return;c.q=k;lvFmtApply()}
 function lvMic(){const c=LIVE;if(!c||!c.mine)return;c.mute=!c.mute;c.ms.getAudioTracks().forEach(t=>t.enabled=!c.mute);const b=$('#live .lvmic');if(b)b.classList.toggle('off',c.mute)}
-function lvLeave(notify,note){const c=LIVE;if(!c)return;LIVE=null;clearInterval(c.jt);clearInterval(LVT);
+function lvRe(c){if(LIVE!==c||c.mine)return;try{c.pc&&c.pc.close()}catch(_){}c.pc=null;c.ans=null;c.ice=[];c.on=false;clearInterval(c.jt);clearTimeout(c.dt);
+  if(!$('#lvw'))$('#lvv').insertAdjacentHTML('afterend','<div class="lvw" id="lvw"></div>');$('#lvw').textContent='Reconectando…';
+  const re=Date.now(),go=()=>{if(LIVE!==c||c.on){clearInterval(c.jt);return}if(Date.now()-re>45000){lvLeave(true,'A conexão com a live caiu.');return}sig(c.host,'lvjoin',{re},c.cid)};
+  c.jt=setInterval(go,3000);go()}
+/* música e enquete na live: o dono manda o estado, o público manda os votos */
+function liSend(){const c=LIVE;if(!c||!c.mine)return;const p=c.poll;
+  c.ch.send({type:'broadcast',event:'st',payload:{mus:c.mus||null,poll:p?{id:p.id,q:p.q,o:p.o,n:p.o.map((_,i)=>Object.values(p.v).filter(x=>x===i).length),left:Math.max(0,Math.ceil((p.end-Date.now())/1000))}:null}})}
+function liGet(st){const c=LIVE;if(!c||!st)return;c.last=st;const id=st.mus||null;
+  if(id!==c.mid||(id&&!c.au)){c.mid=id;if(c.au){c.au.pause();c.au=null}const m=id&&SONGS.find(x=>x.id===id);if(m){c.au=new Audio(m.url);c.au.volume=c.vol??.6;c.au.muted=!!c.som0;liPlay()}}
+  const p=st.poll;c.pv=p?{...p,end:Date.now()+p.left*1000}:null;liDraw()}
+function liPlay(){const c=LIVE;if(!c||!c.au)return;c.au.play().then(()=>{c.blq=0;liDraw()}).catch(()=>{c.blq=1;liDraw()})}
+function liDraw(){const c=LIVE,el=$('#libox');if(!c||!el)return;const p=c.semEnq&&!c.mine?null:c.pv,m=c.mid&&SONGS.find(x=>x.id===c.mid);let h='';
+  if(m)h+=`<div>🎵 ${esc(m.name)}${c.blq?' <button data-a="liplay">Ouvir</button>':''}</div>`;
+  if(p){const left=Math.max(0,Math.ceil((p.end-Date.now())/1000)),tot=p.n.reduce((a,b)=>a+b,0);
+    h+=`<div><b>${esc(p.q)}</b> <span>${left?left+'s':'Encerrada'}</span></div>`+p.o.map((o,i)=>`<button data-a="livote" data-id="${i}"${c.mine||!left||c.voted===p.id?' disabled':''}>${esc(o)}: ${tot?Math.round(p.n[i]*100/tot):0}% (${p.n[i]})</button>`).join('')}
+  if(el._h!==h){el._h=h;el.innerHTML=h}}
+function liVote(i){const c=LIVE;if(!c||!c.pv||c.mine)return;c.voted=c.pv.id;c.ch.send({type:'broadcast',event:'vote',payload:{uid:me,id:c.pv.id,i:+i}});liDraw()}
+function liCount(v){const c=LIVE,p=c&&c.mine&&c.poll;if(!p||!v||v.id!==p.id||Date.now()>p.end||v.uid in p.v||!p.o[v.i])return;p.v[v.uid]=v.i;liSend()}
+function liPan(h){const e=$('#lipan');e.innerHTML=h?h+'<button data-a="lifecha">Fechar</button>':'';e.hidden=!h}
+function liMus(){liPan('<b>Músicas</b>'+(LIVE.mus?'<button data-a="lisom" data-id="">⏹ Parar música</button>':'')+(SONGS.map(x=>`<button data-a="lisom" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')||'<p>A biblioteca está vazia.</p>'))}
+function liSom(id){const c=LIVE;if(!c||!c.mine)return;c.mus=id||null;liPan();liSend()}
+function liEnq(){liPan('<b>Nova enquete</b><input id="liq" placeholder="Pergunta" maxlength="80">'+[1,2,3,4].map(i=>`<input class="lio" placeholder="Opção ${i}${i>2?' (se quiser)':''}" maxlength="30">`).join('')+'<select id="lit"><option value="30">30 segundos</option><option value="60" selected>1 minuto</option><option value="120">2 minutos</option><option value="300">5 minutos</option></select><button data-a="licria">Criar enquete</button>')}
+function liCria(){const c=LIVE;if(!c||!c.mine)return;const q=$('#liq').value.trim(),o=[...document.querySelectorAll('.lio')].map(x=>x.value.trim()).filter(Boolean);
+  if(!q||o.length<2){toast('Escreva a pergunta e pelo menos 2 opções.');return}
+  c.poll={id:Date.now(),q,o,v:{},end:Date.now()+1000*$('#lit').value};liPan();liSend()}
+function liCfg(){const c=LIVE;if(!c)return;const sn=v=>v?'ligado':'desligado',b=(k,t)=>`<button data-a="liop" data-id="${k}">${t}</button>`;
+  liPan('<b>Configurações</b>'+b('som',(c.mine?'Música no meu celular: ':'Música: ')+sn(!c.som0))
+    +'<label>Volume da música <input type="range" min="0" max="1" step="0.1" value="'+(c.vol??.6)+'" oninput="liVol(this.value)"></label>'
+    +(c.mine?'':b('voz','Som de quem transmite: '+sn(!$('#lvv').muted))+b('enq','Enquetes: '+sn(!c.semEnq)))
+    +b('chat','Chat: '+sn(!$('#live').classList.contains('lvmin'))))}
+function liOp(k){const c=LIVE;if(!c)return;if(k==='som'){c.som0=!c.som0;if(c.au){c.au.muted=c.som0;if(!c.som0&&c.au.paused)liPlay()}}
+  else if(k==='voz'){const v=$('#lvv');v.muted=!v.muted}else if(k==='enq')c.semEnq=!c.semEnq;else if(k==='chat')lvChatTog();liDraw();liCfg()}
+function liVol(v){const c=LIVE;if(!c)return;c.vol=+v;if(c.au)c.au.volume=c.vol}
+function liStop(c){clearInterval(c.li);if(c.au)c.au.pause()}
+function liInit(o,c){o.insertAdjacentHTML('beforeend',`<style>#libox{position:absolute;left:12px;right:64px;top:calc(84px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px}
+#libox>div{background:#000a;border-radius:12px;padding:6px 10px}#libox button,#lipan button,#lipan input,#lipan select{background:#333;color:#fff;border-radius:10px;padding:9px 12px;border:0;margin:0}#libox button{background:#000a;text-align:left}
+#lipan{position:absolute;left:12px;right:12px;top:15%;max-height:65%;overflow:auto;z-index:3;background:#111;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}#lipan[hidden]{display:none}
+#libtn{position:absolute;right:12px;top:calc(84px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px}#libtn button{width:44px;height:44px;border-radius:50%;background:#000a;font-size:20px}</style>
+<div id="libox"></div><div id="libtn"><button data-a="licfg" aria-label="Configurações">⚙️</button>${c.mine?'<button data-a="limus" aria-label="Música">🎵</button><button data-a="lienq" aria-label="Enquete">📊</button>':''}</div><div id="lipan" hidden></div>`);
+  mlSub();c.li=setInterval(()=>{if(c.mid&&!c.au&&SONGS.some(x=>x.id===c.mid))liGet(c.last);liDraw()},1000)}
+function lvLeave(notify,note){const c=LIVE;if(!c)return;LIVE=null;liStop(c);clearInterval(c.jt);clearInterval(LVT);
   if(c.mine){try{c.ch.send({type:'broadcast',event:'end',payload:{}})}catch(e){}try{if(LVP)LVP.untrack()}catch(e){}}
   else if(notify)sig(c.host,'lvleave',null,c.cid);
   Object.keys(c.peers||{}).forEach(x=>{try{c.peers[x].pc.close()}catch(e){}});try{if(c.pc)c.pc.close()}catch(e){}
@@ -1179,11 +1240,12 @@ function lvLeave(notify,note){const c=LIVE;if(!c)return;LIVE=null;clearInterval(
 async function lvSig(p){const c=LIVE,t=p.type;if(!c||c.cid!==p.cid)return;
   if(c.mine){
     if(t==='lvjoin'){let e=c.peers[p.from];
+      const rn=p.d&&p.d.re;if(e&&e.pc&&rn&&e.rn!==rn){try{e.pc.close()}catch(_){}delete c.peers[p.from];e=null}
       if(e&&e.pc){if(e.pc.connectionState==='connected')return;if(e.off)sig(p.from,'lvoffer',e.off,c.cid);(e.sent||[]).forEach(x=>sig(p.from,'lvice',x,c.cid));return}
       if(Object.keys(c.peers).length>=LVMAX){sig(p.from,'lvfull',null,c.cid);return}
-      e=c.peers[p.from]={ice:[],sent:[]};const pc=e.pc=new RTCPeerConnection(ICE);c.ms.getTracks().forEach(tr=>pc.addTrack(tr,c.ms));
+      e=c.peers[p.from]={ice:[],sent:[],rn};const pc=e.pc=new RTCPeerConnection(ICE);c.ms.getTracks().forEach(tr=>pc.addTrack(tr,c.ms));
       pc.onicecandidate=ev=>{if(ev.candidate){e.sent.push(ev.candidate);sig(p.from,'lvice',ev.candidate,c.cid)}};
-      pc.onconnectionstatechange=()=>{if(LIVE!==c)return;const s2=pc.connectionState;if(s2==='failed'||s2==='closed'||s2==='disconnected'){try{pc.close()}catch(_){}if(c.peers[p.from]&&c.peers[p.from].pc===pc)delete c.peers[p.from]}};
+      pc.onconnectionstatechange=()=>{if(LIVE!==c)return;const s2=pc.connectionState;const drop=()=>{try{pc.close()}catch(_){}if(c.peers[p.from]&&c.peers[p.from].pc===pc)delete c.peers[p.from]};clearTimeout(e.dt);if(s2==='failed'||s2==='closed')drop();else if(s2==='disconnected')e.dt=setTimeout(()=>{if(pc.connectionState!=='connected')drop()},15000)};
       const o=await pc.createOffer();await pc.setLocalDescription(o);e.off=o;sig(p.from,'lvoffer',o,c.cid)}
     else if(t==='lvanswer'){const e=c.peers[p.from];if(e&&e.pc&&e.pc.signalingState==='have-local-offer'){try{await e.pc.setRemoteDescription(p.d);for(const x of e.ice)e.pc.addIceCandidate(x).catch(()=>{});e.ice=[]}catch(err){console.warn(err)}}}
     else if(t==='lvice'){const e=c.peers[p.from];if(!e)return;if(e.pc.remoteDescription)e.pc.addIceCandidate(p.d).catch(()=>{});else e.ice.push(p.d)}
@@ -1195,7 +1257,7 @@ async function lvSig(p){const c=LIVE,t=p.type;if(!c||c.cid!==p.cid)return;
       const pc=c.pc=new RTCPeerConnection(ICE);
       pc.ontrack=ev=>{const v=$('#lvv');if(v){v.srcObject=ev.streams[0];v.play().catch(()=>{})}const w=$('#lvw');if(w)w.remove()};
       pc.onicecandidate=ev=>{if(ev.candidate)sig(c.host,'lvice',ev.candidate,c.cid)};
-      pc.onconnectionstatechange=()=>{if(LIVE!==c)return;if(pc.connectionState==='connected'){c.on=true;const w=$('#lvw');if(w)w.remove()}else if(pc.connectionState==='failed')lvLeave(true,'A conexão com a live caiu.')};
+      pc.onconnectionstatechange=()=>{if(LIVE!==c||c.pc!==pc)return;const st=pc.connectionState;clearTimeout(c.dt);if(st==='connected'){c.on=true;const w=$('#lvw');if(w)w.remove()}else if(st==='failed')lvRe(c);else if(st==='disconnected')c.dt=setTimeout(()=>{if(LIVE===c&&c.pc===pc&&pc.connectionState!=='connected')lvRe(c)},6000)};
       try{await pc.setRemoteDescription(p.d);for(const x of c.ice)pc.addIceCandidate(x).catch(()=>{});c.ice=[];const a=await pc.createAnswer();await pc.setLocalDescription(a);c.ans=a;sig(c.host,'lvanswer',a,c.cid)}catch(err){console.warn(err)}}
     else if(t==='lvice'){if(c.pc&&c.pc.remoteDescription)c.pc.addIceCandidate(p.d).catch(()=>{});else c.ice.push(p.d)}
     else if(t==='lvfull')lvLeave(false,'A live está lotada.')}}
@@ -1811,8 +1873,8 @@ document.addEventListener('click',e=>{
   else if(a==='pushoff')pushOff().then(pushUI);
   else if(a==='theme'){lset('theme',id);applyTheme();settings('look')}
   else if(a==='themeauto'){lset('theme',t.checked?'auto':themeCur());applyTheme();settings('look')}
-  else if(a==='lvstart')lvStart();
-  else if(a==='lvstart2'){closeM();lvStart()}
+  else if(a==='lvstart'||a==='lvnova')lvNova();else if(a==='licfg')liCfg();else if(a==='liop')liOp(id);else if(a==='limus')liMus();else if(a==='lienq')liEnq();else if(a==='lisom')liSom(id);else if(a==='licria')liCria();else if(a==='livote')liVote(id);else if(a==='liplay')liPlay();else if(a==='lifecha')liPan();else if(a==='lvja')lvJa();else if(a==='lvprog')lvProg();else if(a==='lvagx')lvAgDel(id);else if(a==='lvagja')lvAgJa(id);else if(a==='lvver'){closeM();lvWatch(id)}
+  else if(a==='lvstart2')lvNova();
   else if(a==='lvopen')lvOpen();else if(a==='rklv')rkOpen();else if(a==='natal')natalOpen();else if(a==='anonovo')anoOpen();else if(a==='rkhide')rkHide();else if(a==='rkpg')rkPg(+id);else if(a==='rkttset')rkTtSet(id);
   else if(a==='lvchat')lvChatTog();
   else if(a==='lvgift')lvGift();
@@ -2386,7 +2448,7 @@ function aPlay(t){
 function lbx(u){const o=document.createElement('div');o.className='lbx';o.innerHTML=`<img loading="lazy" src="${esc(u)}" alt="">`;o.onclick=()=>o.remove();document.body.append(o)}
 document.addEventListener('change',e=>{if(e.target.id==='cfc'||e.target.id==='cfg'){sendImg(e.target.files[0]);e.target.value=''}});
 PA.phone='<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>';PA.micx='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/>';
-const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},...(typeof TURN_SERVERS!=='undefined'?TURN_SERVERS:[])]};
 let CALL=null,SIG=null;const OUT={};
 let PUSHON=false;const ENDED=new Set();
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='call'){try{sb.realtime.connect()}catch(_){}}if(e.data&&e.data.t==='decline'&&CALL&&CALL.st==='in')callEnd(true,'');});
