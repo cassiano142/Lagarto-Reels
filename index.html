@@ -735,7 +735,7 @@ nav.bar .dsk{display:none}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><span class="logo"><img class="lg" src="logo.png" alt=""><span class="lt">Lagarto Reels</span></span><span style="display:flex;align-items:center"><span class="mut" id="who"></span><button class="ic" id="dmb" data-a="dm" aria-label="Mensagens"></button><button class="ic" id="mnb" aria-label="Menu" aria-expanded="false"></button></span><div id="mnp" hidden><div class="mit" data-a="notif"><button class="ic" id="ntb" tabindex="-1" aria-label="Notificações"></button><span>Notificações</span></div><div class="mit" id="mnmus"><button class="ic" tabindex="-1" aria-label="Músicas da turma">🎵</button><span>Músicas da turma</span></div><div class="mit" data-a="lvopen"><button class="ic" id="lvb" tabindex="-1" aria-label="Lives"></button><span>Lives</span></div><div class="mit" data-a="rklv"><button class="ic" id="rkb" tabindex="-1" aria-label="Lagarto Levels">🏆</button><span>Lagarto Levels</span></div><div class="mit" data-a="natal"><button class="ic" tabindex="-1" aria-label="Evento de Natal">🎄</button><span>Evento de Natal</span></div><div class="mit" data-a="anonovo"><button class="ic" tabindex="-1" aria-label="Evento de Ano Novo">🎆</button><span>Evento de Ano Novo</span></div><div class="mit" data-a="settings"><button class="ic" id="stb" tabindex="-1" aria-label="Configurações"></button><span>Configurações</span></div></div></header>
+<header class="top"><span class="logo"><img class="lg" src="logo.png" alt=""><span class="lt">Lagarto Reels</span></span><span style="display:flex;align-items:center"><span class="mut" id="who"></span><button class="ic" id="dmb" data-a="dm" aria-label="Mensagens"></button><button class="ic" id="mnb" aria-label="Menu" aria-expanded="false"></button></span><div id="mnp" hidden><div class="mit" data-a="notif"><button class="ic" id="ntb" tabindex="-1" aria-label="Notificações"></button><span>Notificações</span></div><div class="mit" id="mnmus"><button class="ic" tabindex="-1" aria-label="Músicas da turma">🎵</button><span>Músicas da turma</span></div><div class="mit" data-a="lvopen"><button class="ic" id="lvb" tabindex="-1" aria-label="Lives"></button><span>Lives</span></div><div class="mit" data-a="rklv"><button class="ic" id="rkb" tabindex="-1" aria-label="Lagarto Levels">🏆</button><span>Lagarto Levels</span></div><div class="mit" data-a="natal"><button class="ic" tabindex="-1" aria-label="Evento de Natal">🎄</button><span>Evento de Natal</span></div><div class="mit" data-aw="abrir"><button class="ic" tabindex="-1" aria-label="The Reel Awards">🏅</button><span>The Reel Awards</span></div><div class="mit" data-a="anonovo"><button class="ic" tabindex="-1" aria-label="Evento de Ano Novo">🎆</button><span>Evento de Ano Novo</span></div><div class="mit" data-a="settings"><button class="ic" id="stb" tabindex="-1" aria-label="Configurações"></button><span>Configurações</span></div></div></header>
 <main id="app"><div class="splash"><img src="logo.png" alt=""><b>Lagarto Reels</b><div class="lbar"><i></i></div></div></main>
 </div>
 <nav class="bar"></nav>
@@ -1307,7 +1307,7 @@ function toast(t){let e=document.createElement('div');e.className='toast';e.text
 const w=p=>Promise.resolve(p).catch(e=>{console.error(e);toast('Não foi possível salvar. Verifique sua conexão.')});
 function need(){if(!db||!me){toast('Entre na sua conta para participar.');return false}if(!P[me]){editProf(true);return false}return true}
 
-async function up(f,max){const CL=(typeof CLOUDINARY_CLOUD!=='undefined'&&CLOUDINARY_CLOUD)||'ytbvkyzr',CP=(typeof CLOUDINARY_PRESET!=='undefined'&&CLOUDINARY_PRESET)||'Lagartotv';if(f&&f.type==='image/jpeg')f=await shrink(f,max||1280);const fd=new FormData();fd.append('file',f);fd.append('upload_preset',CP);fd.append('folder','lagarto/'+me);const r=await fetch('https://api.cloudinary.com/v1_1/'+CL+'/auto/upload',{method:'POST',body:fd}),j=await r.json().catch(()=>({}));if(!r.ok||!j.secure_url)throw new Error((j.error&&j.error.message)||'Falha ao enviar para o Cloudinary.');return j.secure_url}
+async function up(f,max,prog){const CL=(typeof CLOUDINARY_CLOUD!=='undefined'&&CLOUDINARY_CLOUD)||'ytbvkyzr',CP=(typeof CLOUDINARY_PRESET!=='undefined'&&CLOUDINARY_PRESET)||'Lagartotv';if(f&&f.type==='image/jpeg')f=await shrink(f,max||1280);const fd=new FormData();fd.append('file',f);fd.append('upload_preset',CP);fd.append('folder','lagarto/'+me);const url='https://api.cloudinary.com/v1_1/'+CL+'/auto/upload';let r,j;if(prog){[r,j]=await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',url);x.upload.onprogress=e=>{if(e.lengthComputable)prog(e.loaded/e.total)};x.onload=()=>{let b={};try{b=JSON.parse(x.responseText)}catch(e){}ok([{ok:x.status>=200&&x.status<300},b])};x.onerror=()=>no(new Error('Sem conexão. Tente de novo.'));x.send(fd)});prog(1)}else{r=await fetch(url,{method:'POST',body:fd});j=await r.json().catch(()=>({}))}if(!r.ok||!j.secure_url)throw new Error((j.error&&j.error.message)||'Falha ao enviar para o Cloudinary.');return j.secure_url}
 function small(f,max=640){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.7);u.length>190000?no(new Error('Imagem grande demais.')):ok(u)};i.onerror=()=>no(new Error('Imagem inválida.'));i.src=URL.createObjectURL(f)})}
 
 /* ===== Enquetes ===== */
@@ -1513,23 +1513,41 @@ function camPrev(V){const d=document.createElement('div');d.id='cmo';d.innerHTML
 function camCover(){const d=document.createElement('div');d.id='cmo';d.innerHTML=`<video src="${CAM.u}#t=0.1" muted playsinline preload="auto"></video><input type="range" min="0" max="100" value="0"><p class="mut">Arraste para escolher a capa</p><button class="btn" style="max-width:200px">Usar esta capa</button>`;document.body.appendChild(d);
   const v=d.querySelector('video'),r=d.querySelector('input');r.oninput=()=>{if(v.duration)v.currentTime=v.duration*r.value/100};
   d.querySelector('button').onclick=()=>{if(v.videoWidth){const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext('2d').drawImage(v,0,0);cv.toBlob(b=>{if(!b){d.remove();return}CAM.cover=new File([b],'capa.jpg',{type:'image/jpeg'});const u=URL.createObjectURL(b),pv=$('#cmpv video');if(pv){pv.poster=u;pv.removeAttribute('src');pv.src=CAM.u;}d.remove();toast('Capa escolhida')},'image/jpeg',.85)}else d.remove()}}
+/* Painel de envio: passos + barra verde. passos = [[nome, peso]] */
+function envUI(passos){const d=document.createElement('div'),tot=passos.reduce((t,x)=>t+x[1],0);let at=0,pc=0;
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px';
+  d.innerHTML='<div style="width:100%;max-width:340px;background:#17181c;color:#fff;border-radius:16px;padding:18px"><b>Publicando</b><div data-l style="margin:10px 0"></div><div style="height:10px;border-radius:9px;background:#333;overflow:hidden"><div data-b style="height:100%;width:0;background:#22c55e;transition:width .2s"></div></div><div data-p style="text-align:right;margin-top:6px;font-weight:700">0%</div></div>';
+  document.body.appendChild(d);const q=k=>d.querySelector(k);
+  const desenha=()=>{q('[data-l]').innerHTML=passos.map((x,i)=>'<div style="padding:3px 0;opacity:'+(i>at?.45:1)+'">'+(i<at?'✅':i===at?'⏳':'⚪')+' '+x[0]+'</div>').join('')};
+  const barra=v=>{pc=Math.max(pc,Math.min(100,Math.round(v)));q('[data-b]').style.width=pc+'%';q('[data-p]').textContent=pc+'%'};
+  desenha();
+  return{passo(nome,f){const i=passos.findIndex(x=>x[0]===nome);if(i<0)return;if(i!==at){at=i;desenha()}barra((passos.slice(0,i).reduce((t,x)=>t+x[1],0)+passos[i][1]*(f||0))/tot*99)},
+    fim(){at=passos.length;desenha();barra(100);setTimeout(()=>d.remove(),700)},erro(){d.remove()}}}
 async function camPub(V){const c=CAM,f=c.f,st=$('#cmps'),b=$('#cmpb');if(f.size>50*1048576){st.textContent='Arquivo acima de 50 MB.';return}
   const PLR=pollRead();if(PLR.err){st.textContent=PLR.err;return}
-  b.disabled=true;st.textContent='Enviando…';
-  try{const L=(!V&&c.list&&c.list.length>1)?c.list:null;let us=null;if(L){us=[];for(let i=0;i<L.length;i++){st.textContent='Enviando foto '+(i+1)+'/'+L.length+'…';us.push(await up(L[i]))}}const d={uid:me,url:us?us[0]:await up(f),type:V?'video':'image',cap:$('#pc').value.trim(),ts:Date.now()};if(us)d.urls=us;if(PLR.poll)d.poll=PLR.poll;
-    if(V&&c.cover)d.cover=await up(c.cover);
-    if(c.mf&&c.mf.ex){d.mu=c.mu;d.ms=Math.round(c.ms*10)/10;d.me=Math.round(c.me*10)/10;d.mn=(c.mn||'').trim()||'Música';d.mv=Math.round(c.mv);if(V)d.vv=Math.round(c.vv)}
-    else if(c.mf){st.textContent='Preparando música…';const tr=await mxTrim(c).catch(()=>null);st.textContent='Enviando música…';
-      if(tr){d.mu=await up(tr.file);d.ms=0;d.me=Math.floor(tr.dur*10)/10}else{d.mu=await up(c.mf);d.ms=Math.round(c.ms*10)/10;d.me=Math.round(c.me*10)/10}
-      d.mn=(c.mn||'').trim()||'Música';d.mv=Math.round(c.mv);if(V)d.vv=Math.round(c.vv);st.textContent='Enviando…'}const au=(($('#cmau')||{}).value||'').trim();if(V&&au)d.au=au;
-    await db.collection('posts').add(d);camEnd();tab=V?'reels':'home';render();toast('Publicado! 🦎')}
-  catch(e){console.error(e);st.textContent=(e&&e.message)||'Falha ao enviar.';b.disabled=false}}
+  b.disabled=true;st.textContent='';
+  const L=(!V&&c.list&&c.list.length>1)?c.list:null,temMu=c.mf||(c.mf&&c.mf.ex);
+  const N=V?'Enviando vídeo':L?'Enviando fotos':'Enviando foto',passos=[];
+  if(PLR.poll)passos.push(['Preparando enquete',3]);passos.push([N,70]);if(V&&c.cover)passos.push(['Enviando capa',5]);if(temMu)passos.push(['Adicionando música',22]);passos.push(['Publicando',5]);
+  const ui=envUI(passos);
+  try{if(PLR.poll)ui.passo('Preparando enquete',.5);
+    let us=null;if(L){us=[];for(let i=0;i<L.length;i++)us.push(await up(L[i],0,x=>ui.passo(N,(i+x)/L.length)))}
+    const d={uid:me,url:us?us[0]:await up(f,0,x=>ui.passo(N,x)),type:V?'video':'image',cap:$('#pc').value.trim(),ts:Date.now()};if(us)d.urls=us;if(PLR.poll)d.poll=PLR.poll;
+    if(V&&c.cover){ui.passo('Enviando capa',0);d.cover=await up(c.cover,0,x=>ui.passo('Enviando capa',x))}
+    if(c.mf&&c.mf.ex){ui.passo('Adicionando música',.5);d.mu=c.mu;d.ms=Math.round(c.ms*10)/10;d.me=Math.round(c.me*10)/10;d.mn=(c.mn||'').trim()||'Música';d.mv=Math.round(c.mv);if(V)d.vv=Math.round(c.vv)}
+    else if(c.mf){ui.passo('Adicionando música',.1);const tr=await mxTrim(c).catch(()=>null),mp=x=>ui.passo('Adicionando música',.3+x*.7);mp(0);
+      if(tr){d.mu=await up(tr.file,0,mp);d.ms=0;d.me=Math.floor(tr.dur*10)/10}else{d.mu=await up(c.mf,0,mp);d.ms=Math.round(c.ms*10)/10;d.me=Math.round(c.me*10)/10}
+      d.mn=(c.mn||'').trim()||'Música';d.mv=Math.round(c.mv);if(V)d.vv=Math.round(c.vv)}
+    const au=(($('#cmau')||{}).value||'').trim();if(V&&au)d.au=au;
+    ui.passo('Publicando',.3);await db.collection('posts').add(d);ui.fim();camEnd();tab=V?'reels':'home';render();toast('Publicado! 🦎')}
+  catch(e){console.error(e);ui.erro();st.textContent=(e&&e.message)||'Falha ao enviar.';b.disabled=false}}
 async function publish(){
   const f=pfile,st=$('#ps');if(!f){st.textContent='Tire uma foto, grave um vídeo ou escolha da galeria.';return}
   if(f.size>50*1048576){st.textContent='Arquivo acima de 50 MB.';return}
-  $('#pg').disabled=true;st.textContent='Enviando…';
-  try{const url=await up(f),isV=f.type.startsWith('video/');await db.collection('posts').add({uid:me,url,type:isV?'video':'image',cap:$('#pc').value.trim(),ts:Date.now()});closeM();tab=isV?'reels':'home';render();toast('Publicado! 🦎')}
-  catch(e){console.error(e);st.textContent=(e&&e.message)||'Falha ao enviar.';$('#pg').disabled=false}
+  $('#pg').disabled=true;st.textContent='';
+  const isV=f.type.startsWith('video/'),N=isV?'Enviando vídeo':'Enviando foto',ui=envUI([[N,95],['Publicando',5]]);
+  try{const url=await up(f,0,x=>ui.passo(N,x));ui.passo('Publicando',.3);await db.collection('posts').add({uid:me,url,type:isV?'video':'image',cap:$('#pc').value.trim(),ts:Date.now()});ui.fim();closeM();tab=isV?'reels':'home';render();toast('Publicado! 🦎')}
+  catch(e){console.error(e);ui.erro();st.textContent=(e&&e.message)||'Falha ao enviar.';$('#pg').disabled=false}
 }
 const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
 const lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -1881,6 +1899,31 @@ db={
 /* garantia sem tempo real: ao abrir o Início ou os Reels, busca posts novos (no máximo a cada 30 s) */
 let abaAnt='',buscaEm=Date.now();
 setInterval(()=>{if(typeof tab==='undefined'||tab===abaAnt)return;abaAnt=tab;if((tab==='home'||tab==='reels')&&Date.now()-buscaEm>30000&&RL.posts){buscaEm=Date.now();RL.posts()}},700);
+/* ===== The Reel Awards 2026: votação até 03/01, resultado a partir de 04/01 ===== */
+var AWC=[['video','🎬 Vídeo do ano','Diretor do Ano'],['foto','📸 Foto do ano','Fotógrafo do Ano'],['coment','😂 Comentário mais engraçado','Comediante do Ano'],['criador','🌟 Criador do ano','Criador do Ano'],['amigo','💚 Mais gente boa','Gente Boa do Ano']];
+var AWFIM=Date.UTC(2027,0,4,3),AW=[],awSub=0;
+function awNow(){return typeof nowS==='function'?nowS():Date.now()}
+function awInit(){if(awSub||typeof db==='undefined'||!db||!me)return;awSub=1;db.collection('awards').onSnapshot(function(q){AW=q.docs.map(function(d){return d.data()}).filter(function(v){return v.ts<AWFIM})})}
+setInterval(awInit,3000);
+function awRank(k){var n={};AW.forEach(function(v){if(v.cat===k&&v.u!==v.w)n[v.w]=(n[v.w]||0)+1});return n}
+function awTop(k){var n=awRank(k),m=Math.max.apply(null,[0].concat(Object.keys(n).map(function(u){return n[u]})));return m?Object.keys(n).filter(function(u){return n[u]===m}):[]}
+function awWon(u){return awNow()<AWFIM?[]:AWC.filter(function(c){return awTop(c[0]).indexOf(u)>=0}).map(function(c){return c[0]})}
+function awNome(u){return esc((P[u]&&P[u].name)||'alguém')}
+function awOpcoes(k){var T=Date.UTC(2026,0,1);
+  if(k==='video'||k==='foto')return POSTS.filter(function(x){return x.ts>=T&&x.uid!==me&&x.type===(k==='video'?'video':'image')}).sort(function(a,b){return b.ts-a.ts}).map(function(x){var img=x.cover||(k==='foto'?x.url:String(x.url).replace(/\/upload\//,'/upload/so_0,w_200/').replace(/\.\w+$/,'.jpg'));return{t:x.id,w:x.uid,h:'<img src="'+esc(img)+'" loading="lazy" style="width:52px;height:52px;object-fit:cover;border-radius:8px"> <span><b>'+awNome(x.uid)+'</b><br><small>'+esc(String(x.cap||'sem legenda').slice(0,40))+'</small></span>'}});
+  if(k==='coment')return CM.filter(function(c){return c.ts>=T&&c.uid!==me&&!figCm(c.text)}).sort(function(a,b){return b.ts-a.ts}).slice(0,80).map(function(c){return{t:c.uid+'_'+c.ts,w:c.uid,h:'<span><b>'+awNome(c.uid)+'</b>: '+esc(String(c.text).slice(0,90))+'</span>'}});
+  return Object.keys(P).filter(function(u){return u!==me&&P[u]&&P[u].name}).map(function(u){return{t:u,w:u,h:'<span><b>'+awNome(u)+'</b></span>'}})}
+function awTela(){var fim=awNow()>=AWFIM;
+  var h='<h3 style="text-align:center">🏅 The Reel Awards 2026</h3><div class="mut" style="text-align:center;font-size:12px">'+(fim?'E os vencedores são…':'Vote até 03/01. Resultado em 04/01. Dá para trocar o voto.')+'<br>Quem vencer ganha um título e a moldura The Reel Awards.</div>';
+  AWC.forEach(function(c){var v=AW.filter(function(x){return x.u===me&&x.cat===c[0]})[0],top=awTop(c[0]);
+    h+='<div style="border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:10px;margin:8px 0"><b>'+c[1]+'</b><div class="mut" style="font-size:12px">Título: '+c[2]+'</div>'+(fim?'<div style="margin-top:6px">🏆 '+(top.length?top.map(awNome).join(' e '):'ninguém recebeu votos')+'</div>':'<div style="font-size:12px;margin:6px 0">'+(v?'✅ Seu voto: '+awNome(v.w):'Você ainda não votou')+'</div><button data-aw="cat" data-k="'+c[0]+'" style="padding:6px 14px;border-radius:999px;border:0;background:var(--ac);color:#fff">'+(v?'Trocar voto':'Votar')+'</button>')+'</div>'});
+  modal(h)}
+function awEscolher(k){var c=AWC.filter(function(x){return x[0]===k})[0],L=awOpcoes(k);
+  modal('<h3>'+c[1]+'</h3><button data-aw="abrir" style="margin-bottom:6px">‹ Voltar</button>'+(L.length?L.map(function(o){return '<div data-aw="voto" data-k="'+k+'" data-t="'+esc(o.t)+'" data-w="'+esc(o.w)+'" style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.25);cursor:pointer">'+o.h+'</div>'}).join(''):'<p class="mut">Ainda não há opções nesta categoria.</p>'))}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-aw]');if(!b||!me)return;var a=b.dataset.aw;awInit();
+  if(a==='abrir')awTela();else if(a==='cat')awEscolher(b.dataset.k);
+  else if(a==='voto'&&awNow()<AWFIM){var k=b.dataset.k,v={u:me,cat:k,t:b.dataset.t,w:b.dataset.w,ts:awNow()};AW=AW.filter(function(x){return!(x.u===me&&x.cat===k)}).concat([v]);
+    db.doc('awards/'+me+'_'+k).set(v).catch(function(){toast('Não consegui salvar o voto. Tente de novo.')});toast('Voto salvo! 🏅');awTela()}});
 /* ===== Música nos posts (trecho + volumes) ===== */
 const mxT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const camP=c=>({mu:c.mu,mn:c.mn,ms:c.ms,me:c.me,mv:c.mv,vv:c.vv});
@@ -2851,8 +2894,8 @@ function rkOf(u){return u===me?RKN():((P[u]&&P[u].s===2&&+P[u].rk)||0)}
 function rkHid(u){return !!(P[u]&&P[u].rkh)}
 function rkIc(u){var n=rkOf(u);return n&&!rkHid(u)?'<span class="rki">'+rkIcon(RK[n-1],'p'+n)+'</span>':''}
 var TOPD=null,TOP1=null,TOPR=0,rkCl=0;
-function ttAll(){return RK.map(function(r,i){return{id:r.id,t:r.t,c:r.c,rk:i+1,n:r.n}}).concat([{id:'top1',t:'Top 1° Global',c:'#ffd700',top:1},{id:'top1s2',t:'Top 1° Global · T2',c:'#ffd700',top:2},{id:'ano27',t:'Ano Novo 2027',c:'#c98a00',ev:1},{id:'ev_emb',t:'Embrulhado',c:'#d62828',ev:'t_emb'},{id:'ev_sort',t:'Sortudo do Natal',c:'#2bb673',ev:'t_sortudo'},{id:'ev_pm',t:'Presente misterioso',c:'#c77dff',ev:'t_pm'},{id:'ev_ct',t:'Querido Papai Noel...',c:'#d62828',ev:'t_cartinha'}])}
-function ttHas(u,x){return x.id==='ano27'?Date.now()>=ANO_T:x.ev?(u===me?evHas(x.ev):true):x.top?!!((x.top===1?TOP1:TOPD)&&(x.top===1?TOP1:TOPD).u===u):x.rk<=rkOf(u)||(x.rk<=8&&x.rk<=(u===me?s1of():((P[u]&&(P[u].s===2?+P[u].s1:+P[u].rk))||0)))}
+function ttAll(){return RK.map(function(r,i){return{id:r.id,t:r.t,c:r.c,rk:i+1,n:r.n}}).concat([{id:'top1',t:'Top 1° Global',c:'#ffd700',top:1}].concat(AWC.map(function(c){return{id:'aw_'+c[0],t:c[2],c:'#e0a800',aw:c[0]}}),[{id:'top1s2',t:'Top 1° Global · T2',c:'#ffd700',top:2},{id:'ano27',t:'Ano Novo 2027',c:'#c98a00',ev:1},{id:'ev_emb',t:'Embrulhado',c:'#d62828',ev:'t_emb'},{id:'ev_sort',t:'Sortudo do Natal',c:'#2bb673',ev:'t_sortudo'},{id:'ev_pm',t:'Presente misterioso',c:'#c77dff',ev:'t_pm'},{id:'ev_ct',t:'Querido Papai Noel...',c:'#d62828',ev:'t_cartinha'}]))}
+function ttHas(u,x){if(x.aw)return awWon(u).indexOf(x.aw)>=0;return x.id==='ano27'?Date.now()>=ANO_T:x.ev?(u===me?evHas(x.ev):true):x.top?!!((x.top===1?TOP1:TOPD)&&(x.top===1?TOP1:TOPD).u===u):x.rk<=rkOf(u)||(x.rk<=8&&x.rk<=(u===me?s1of():((P[u]&&(P[u].s===2?+P[u].s1:+P[u].rk))||0)))}
 function ttOf(u){var a=ttAll(),n=rkOf(u),id=P[u]&&P[u].tt,x=null;if(id){x=a.filter(function(z){return z.id===id})[0]||null;if(x&&!ttHas(u,x))x=null}if(!x&&n)x=a[n-1];return x}
 function ttChip(x){return '<span class="rkt" style="--c:'+x.c+(x.top?';color:#2b1f00':'')+'">'+x.t+'</span>'}
 function rkTt(u){var n=rkOf(u),x=n&&!rkHid(u)?ttOf(u):null;return x?ttChip(x):''}
@@ -2934,11 +2977,22 @@ setInterval(rkNotify,4000);
 FRM.list.push.apply(FRM.list,RK.map(function(r,i){return{id:r.id,n:'Rank '+r.n,an:1,rk:i+1,h:function(){return rkFr(r,i)}}}));
 [4,5,6,7].forEach(function(i){var r=RK1[i];FRM.list.push({id:'v1_'+r.id,n:'Rank '+r.n+' (antiga)',an:1,old:i+1,h:function(){return rkFr1(r,i)}})});
 /* Escolha entre a moldura nova e a antiga do mesmo rank */
-function frOk(f){return f.old?f.old<=Math.max(s1of(),RKN()):f.rk?f.rk<=RKN()||(f.rk<=4&&f.rk<=s1of()):true}
+function frOk(f){if(f.aw)return awWon(me).length>0;return f.old?f.old<=Math.max(s1of(),RKN()):f.rk?f.rk<=RKN()||(f.rk<=4&&f.rk<=s1of()):true}
 function frShow(f){if(f.old)return false;if(frOk(f))return true;return FRM.list.some(function(o){return o.id==='v1_'+f.id&&frOk(o)})}
 function frVer(id){var box=document.getElementById('frver');if(!box)return;var base=String(id).replace('v1_',''),a=FRM.list.find(function(f){return f.id===base}),o=FRM.list.find(function(f){return f.id==='v1_'+base});
   if(!a||!o){box.innerHTML='';return}
   box.innerHTML='<div class="mut" style="font-size:12px;margin:8px 0 4px">Qual versão da moldura?</div>'+[[a,'Nova'],[o,'Antiga']].map(function(x){var ok=frOk(x[0]);return '<button type="button" class="ttb'+(pfr===x[0].id?' on':'')+(ok?'':' lk')+'" '+(ok?'data-a="frm" data-id="'+x[0].id+'"':'disabled')+'>'+(ok?'':'🔒 ')+x[1]+'</button>'}).join(' ')}
+FRM.list.push({id:'awards',n:'The Reel Awards',an:1,aw:1,h:function(){var R='repeatCount="indefinite"',o='',i,a,x,y;
+function an(n,v,d,b){return '<animate attributeName="'+n+'" values="'+v+'" dur="'+d+'s" begin="-'+(b||0)+'s" '+R+'/>'}
+function gira(d,v,c){return '<animateTransform attributeName="transform" type="rotate" from="'+(v?360:0)+' 60 60" to="'+(v?0:360)+' 60 60" dur="'+d+'s" '+R+'/>'}
+o+='<g>'+gira(14)+'<circle cx="60" cy="60" r="55" fill="none" stroke="#ffd35a" stroke-width="1.5" stroke-dasharray="2 9"/></g>';
+o+='<circle cx="60" cy="60" r="48" fill="none" stroke="#ffd35a" stroke-width="4">'+an('stroke','#ffd35a;#fff3b0;#ff9f1c;#ffd35a',3)+an('stroke-width','4;6;4',1.5)+'</circle>';
+for(i=0;i<22;i++){a=(35+i*13.8)*Math.PI/180;x=60+50*Math.sin(a);y=60-50*Math.cos(a);o+='<ellipse cx="'+x+'" cy="'+y+'" rx="3.5" ry="8" fill="#c98a00" transform="rotate('+(a*180/Math.PI+(i%2?45:135))+' '+x+' '+y+')">'+an('fill','#c98a00;#fff3b0;#c98a00;#c98a00',2.2,2.2-i*.1)+'</ellipse>'}
+o+='<g>'+gira(3)+'<path d="M60 12A48 48 0 0 1 101.6 36" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/></g>';
+o+='<g>'+gira(7,1)+'<g transform="translate(60 115)"><circle r="7" fill="#2b2b33" stroke="#ffd35a" stroke-width="1.5"/><circle cy="-3.5" r="1.8" fill="#ffd35a"/><circle cx="3" cy="2" r="1.8" fill="#ffd35a"/><circle cx="-3" cy="2" r="1.8" fill="#ffd35a"/></g></g>';
+[[10,22,0],[110,26,.6],[6,84,1.2],[113,88,.3],[30,4,.9],[92,3,1.5]].forEach(function(p){o+='<g transform="translate('+p[0]+' '+p[1]+')"><path d="M0-6Q1-1 6 0Q1 1 0 6Q-1 1-6 0Q-1-1 0-6Z" fill="#fff3b0">'+an('opacity','0;1;0',1.8,p[2])+'<animateTransform attributeName="transform" type="scale" values=".3;1.2;.3" dur="1.8s" begin="-'+p[2]+'s" '+R+'/></path></g>'});
+o+='<g transform="translate(60 10)"><g><animateTransform attributeName="transform" type="scale" values="1;1.3;1" dur="1.2s" '+R+'/><polygon points="0,-11 3.5,-3 12,-2 5.5,4 8,13 0,8 -8,13 -5.5,4 -12,-2 -3.5,-3" fill="#ffd35a" stroke="#8a5a00">'+an('fill','#ffd35a;#fff;#ffd35a',1.2)+'</polygon></g></g>';
+return '<svg viewBox="0 0 120 120" style="overflow:visible">'+o+'</svg>'}});
 /* ===== Moldura do Evento de Natal: Presente misterioso (presente gigante) ===== */
 const EVF=(()=>{const D=Math.PI/180;
 function an(t,v,d,b,x){return'<animateTransform attributeName="transform" type="'+t+'" values="'+v+'" dur="'+d+'s" '+(b?'begin="-'+b+'s" ':'')+'repeatCount="indefinite"'+(x||'')+'/>'}
