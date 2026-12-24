@@ -1122,6 +1122,7 @@ function lvChan(){const c=LIVE;
     .on('broadcast',{event:'emo'},m=>{if(LIVE===c)lvEmo(m.payload)})
     .on('broadcast',{event:'emote'},m=>{if(LIVE===c)lvEmote(m.payload)})
     .on('broadcast',{event:'end'},()=>{if(LIVE===c&&!c.mine){const h=c.host;lvLeave(false,'A live acabou.');const nx=Object.keys(LVS).filter(x=>x!==h&&P[x])[0];if(nx)setTimeout(()=>lvWatch(nx),500)}})
+    .on('presence',{event:'join'},e=>{if(LIVE===c&&c.mine&&e.key!==c.host)lvEntrou(e.key)})
     .on('presence',{event:'sync'},()=>{if(LIVE!==c)return;const st=ch.presenceState();c.viewers=Object.keys(st).filter(k=>k!==c.host).length;const n=$('#lvn');if(n)n.textContent=c.viewers;if(c.mine)setTimeout(liSend,1000)})
     .subscribe(s2=>{if(s2==='SUBSCRIBED')try{ch.track({uid:me,t:Date.now()})}catch(e){}})}
 function lvUI(){let o=$('#live');const c=LIVE;if(!c){if(o)o.remove();return}
@@ -1219,6 +1220,10 @@ function lrMini(v){const o=$('#live');if(!o)return;const m=v===true||!o.classLis
   if(m)setTimeout(()=>o.addEventListener('click',e=>{e.stopPropagation();o.classList.remove('mini')},{once:true,capture:true}),50)}
 function lvChatTog(){const o=$('#live');if(!o)return;o.classList.toggle('lvmin');const b=o.querySelector('.lvch');if(b)b.classList.remove('dot')}
 function lvBanner(u){return `<div class="lvb"><span><a class="mn" data-a="prof" data-id="${esc(u)}">@${esc(P[u].name)}</a> está em live</span><button class="lvgo" data-a="lvwatch" data-id="${esc(u)}"><i></i>AO VIVO</button></div>`}
+function lvEntrou(u){const c=LIVE;if(!c)return;c.entrou=c.entrou||{};if(c.entrou[u])return;c.entrou[u]=1;
+  const txt=(nm(u)||'Alguém')+' entrou na live';if(window.LRTela&&LRTela.msg)LRTela.msg('👋 '+txt);
+  const o=$('#live');if(!o)return;let box=$('#lventrou');if(!box){box=document.createElement('div');box.id='lventrou';box.style.cssText='position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:20;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none';o.append(box)}
+  const d=document.createElement('div');d.setAttribute('role','status');d.textContent='👋 '+txt;d.style.cssText='background:#000b;color:#fff;border-radius:20px;padding:8px 14px;font-size:14px;font-weight:700';box.append(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),4000)}
 function lvMsg(m){const c=LIVE;if(!c||!m||!m.text)return;c.msgs.push({uid:m.uid,text:String(m.text).slice(0,150)});if(c.msgs.length>40)c.msgs.shift();
   if(c.mine&&window.LRTela&&LRTela.msg)LRTela.msg(nm(m.uid)+': '+String(m.text).slice(0,150));
   const lo=$('#live');if(lo&&lo.classList.contains('lvmin')){const lb=lo.querySelector('.lvch');if(lb)lb.classList.add('dot')}const el=$('#lvmsgs');if(el)el.innerHTML=c.msgs.slice(-7).map(x=>`<div><b>${esc(nm(x.uid))}${vb(x.uid)}</b>${esc(x.text)}</div>`).join('')}
