@@ -1279,11 +1279,14 @@ function lvRe(c){if(LIVE!==c||c.mine)return;try{c.pc&&c.pc.close()}catch(_){}c.p
   c.jt=setInterval(go,3000);go()}
 /* música e enquete na live: o dono manda o estado, o público manda os votos */
 function liSend(){const c=LIVE;if(!c||!c.mine)return;const p=c.poll;
-  c.ch.send({type:'broadcast',event:'st',payload:{mus:c.mus||null,poll:p?{id:p.id,q:p.q,o:p.o,n:p.o.map((_,i)=>Object.values(p.v).filter(x=>x===i).length),left:Math.max(0,Math.ceil((p.end-Date.now())/1000))}:null}})}
-function liGet(st){const c=LIVE;if(!c||!st)return;c.last=st;const id=st.mus||null;
+  c.ch.send({type:'broadcast',event:'st',payload:{mus:c.mus||null,pos:c.mus?(Date.now()-c.mt)/1000:0,poll:p?{id:p.id,q:p.q,o:p.o,n:p.o.map((_,i)=>Object.values(p.v).filter(x=>x===i).length),left:Math.max(0,Math.ceil((p.end-Date.now())/1000))}:null}})}
+function liGet(st){const c=LIVE;if(!c||!st)return;c.last=st;const id=st.mus||null,ini=Date.now()-(+st.pos||0)*1000,mudou=id!==c.mid||Math.abs(ini-(c.ini||0))>2000;if(mudou)c.ini=ini;
   if(id!==c.mid||(id&&!c.au)){c.mid=id;if(c.au){c.au.pause();c.au=null}const m=id&&SONGS.find(x=>x.id===id);if(m){c.au=new Audio(m.url);c.au.volume=c.vol??.6;c.au.muted=!!c.som0;liPlay()}}
+  else if(mudou&&c.au)liPlay();
   const p=st.poll;c.pv=p?{...p,end:Date.now()+p.left*1000}:null;liDraw()}
-function liPlay(){const c=LIVE;if(!c||!c.au)return;c.au.play().then(()=>{c.blq=0;liDraw()}).catch(()=>{c.blq=1;liDraw()})}
+function liPlay(){const c=LIVE;if(!c||!c.au)return;const a=c.au;
+  if(a.readyState<1){if(!a._esp){a._esp=1;a.addEventListener('loadedmetadata',()=>{a._esp=0;if(LIVE===c&&c.au===a)liPlay()},{once:true});a.load()}return}
+  const s=(Date.now()-c.ini)/1000;if(a.duration&&s>=a.duration){a.pause();return}a.currentTime=Math.max(0,s);a.play().then(()=>{c.blq=0;liDraw()}).catch(()=>{c.blq=1;liDraw()})}
 function liDraw(){const c=LIVE,el=$('#libox');if(!c||!el)return;const p=c.semEnq&&!c.mine?null:c.pv,m=c.mid&&SONGS.find(x=>x.id===c.mid);let h='';
   if(m)h+=`<div>🎵 ${esc(m.name)}${c.blq?' <button data-a="liplay">Ouvir</button>':''}</div>`;
   if(p){const left=Math.max(0,Math.ceil((p.end-Date.now())/1000)),tot=p.n.reduce((a,b)=>a+b,0);
@@ -1293,7 +1296,7 @@ function liVote(i){const c=LIVE;if(!c||!c.pv||c.mine)return;c.voted=c.pv.id;c.ch
 function liCount(v){const c=LIVE,p=c&&c.mine&&c.poll;if(!p||!v||v.id!==p.id||Date.now()>p.end||v.uid in p.v||!p.o[v.i])return;p.v[v.uid]=v.i;liSend()}
 function liPan(h){const e=$('#lipan');e.innerHTML=h?h+'<button data-a="lifecha">Fechar</button>':'';e.hidden=!h}
 function liMus(){liPan('<b>Músicas</b>'+(LIVE.mus?'<button data-a="lisom" data-id="">⏹ Parar música</button>':'')+(SONGS.map(x=>`<button data-a="lisom" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')||'<p>A biblioteca está vazia.</p>'))}
-function liSom(id){const c=LIVE;if(!c||!c.mine)return;c.mus=id||null;liPan();liSend()}
+function liSom(id){const c=LIVE;if(!c||!c.mine)return;c.mus=id||null;c.mt=Date.now();liPan();liSend()}
 function liEnq(){liPan('<b>Nova enquete</b><input id="liq" placeholder="Pergunta" maxlength="80">'+[1,2,3,4].map(i=>`<input class="lio" placeholder="Opção ${i}${i>2?' (se quiser)':''}" maxlength="30">`).join('')+'<select id="lit"><option value="30">30 segundos</option><option value="60" selected>1 minuto</option><option value="120">2 minutos</option><option value="300">5 minutos</option></select><button data-a="licria">Criar enquete</button>')}
 function liCria(){const c=LIVE;if(!c||!c.mine)return;const q=$('#liq').value.trim(),o=[...document.querySelectorAll('.lio')].map(x=>x.value.trim()).filter(Boolean);
   if(!q||o.length<2){toast('Escreva a pergunta e pelo menos 2 opções.');return}
@@ -1746,7 +1749,7 @@ function settings(cat){
 }
 function editProf(first){
   const p=P[me]||{};pav=p.av||'🦎';pfr=p.frame||'';
-  (EPH||modal)(`<h3>${first?'Crie seu perfil 🦎':'Editar perfil'}</h3><div class="emo">${EM.map(e=>`<button class="ic ${e===pav?'on':''}" data-a="emo" data-id="${e}">${e}</button>`).join('')}</div><label class="drop s">${I('image',22)}<span>Ou envie uma foto</span><input type="file" id="af" accept="image/*"></label>${'<div class="mut" style="margin:8px 0 2px;font-size:12px">Moldura do perfil</div><div class="fpk"><button type="button" class="ft '+(pfr?'':'on')+'" data-a="frm" data-id="0"><span style="display:block;height:60px;line-height:60px;font-size:24px">🚫</span>Nenhuma</button>'+FRM.list.filter(f=>frShow(f)&&(!f.at||Date.now()>=f.at)&&(!f.ev||evHas(f.ev))&&(!f.sq||f.sq===30)).map(f=>'<button type="button" class="ft '+(f.id===pfr?'on':'')+'" data-a="'+(f.sq?'sqopen':'frm')+'" data-id="'+(f.sq?'sqt':f.id)+'"><span style="display:block;width:60px;height:60px;margin:0 auto;position:relative"><span style="position:absolute;left:0;top:0;width:120px;height:120px;transform:scale(.5);transform-origin:0 0"><span class="frl" style="left:0;top:0">'+f.h()+'</span><span style="position:absolute;left:18px;top:18px;width:84px;height:84px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:46px">🦎</span></span></span>'+(f.sq?'🔥 Sequência':f.n)+'</button>').join('')+'</div>'}${first?'':ttPicker()}${first?'':sqChk()}<input type="text" id="pn" maxlength="24" placeholder="Nome de usuário" value="${esc(p.name||'')}"><textarea id="pbio" rows="2" maxlength="150" placeholder="Bio">${esc(p.bio||'')}</textarea><button class="btn" id="sp" data-a="saveprof">Salvar</button>${first?'':'<button class="btn g" style="margin-top:8px" data-a="logout">Sair da conta</button>'}<div id="ps" class="mut"></div>`);
+  (EPH||modal)(`<h3>${first?'Crie seu perfil 🦎':'Editar perfil'}</h3><div class="emo">${EM.map(e=>`<button class="ic ${e===pav?'on':''}" data-a="emo" data-id="${e}">${e}</button>`).join('')}</div><label class="drop s">${I('image',22)}<span>Ou envie uma foto</span><input type="file" id="af" accept="image/*"></label>${'<div class="mut" style="margin:8px 0 2px;font-size:12px">Moldura do perfil</div><div class="fpk"><button type="button" class="ft '+(pfr?'':'on')+'" data-a="frm" data-id="0"><span style="display:block;height:60px;line-height:60px;font-size:24px">🚫</span>Nenhuma</button>'+FRM.list.filter(f=>(f.rk?f.rk===rkTop():frShow(f))&&(!f.at||Date.now()>=f.at)&&(!f.ev||evHas(f.ev))&&(!f.sq||f.sq===30)).map(f=>'<button type="button" class="ft '+(f.id===pfr?'on':'')+'" data-a="'+(f.sq?'sqopen':f.rk?'rkopen':'frm')+'" data-id="'+(f.sq?'sqt':f.rk?'rkt':f.id)+'"><span style="display:block;width:60px;height:60px;margin:0 auto;position:relative"><span style="position:absolute;left:0;top:0;width:120px;height:120px;transform:scale(.5);transform-origin:0 0"><span class="frl" style="left:0;top:0">'+f.h()+'</span><span style="position:absolute;left:18px;top:18px;width:84px;height:84px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:46px">🦎</span></span></span>'+(f.sq?'🔥 Sequência':f.rk?'🏆 Lagarto Levels':f.n)+'</button>').join('')+'</div>'}${first?'':ttPicker()}${first?'':sqChk()}<input type="text" id="pn" maxlength="24" placeholder="Nome de usuário" value="${esc(p.name||'')}"><textarea id="pbio" rows="2" maxlength="150" placeholder="Bio">${esc(p.bio||'')}</textarea><button class="btn" id="sp" data-a="saveprof">Salvar</button>${first?'':'<button class="btn g" style="margin-top:8px" data-a="logout">Sair da conta</button>'}<div id="ps" class="mut"></div>`);
   setTimeout(()=>{frVer(pfr);const b=document.querySelector('.fpk .ft[data-id="'+pfr.replace('v1_','')+'"]');if(b)b.classList.add('on');const k=document.querySelector('.fpk');if(k&&!document.getElementById('frver'))k.insertAdjacentHTML('afterend','<div id="frver"></div>');frVer(pfr)},0);
 }
 var EPH=null;
@@ -3063,7 +3066,26 @@ function rkBase(s){var r=LVL[me]||{},b=null;try{b=JSON.parse(ls('rk2base_'+me,'n
 function s1of(){var r=LVL[me]||{},p=P[me]||{};rkMig();return Math.max(+p.s1||0,+r.mx||0,+ls('rkmax_'+me,0),p.s===2?0:+p.rk||0)}
 function mxp(){var p=P[me]||{};return p.s===2?+p.xp||0:0}
 var RKSHOP=[['lv100',100,200],['lv300',300,500],['lv600',600,900]];
-function rkShopXp(){var a=rkArr('rk2shop_'+me);return RKSHOP.reduce(function(t,x){return t+(a.indexOf(x[0])>=0?x[1]:0)},0)}
+function rkShopXp(){var a=rkArr('rk2shop_'+me);return RKSHOP.reduce(function(t,x){return t+(a.indexOf(x[0])>=0?x[1]:0)},0)+rkRepN()*100}
+/* doação de XP de Natal: vai como mensagem no chat e o amigo recebe sozinho */
+function doarTela(){var am=FL.filter(function(f){return f.from===me&&fst(f.to)==='ok'&&P[f.to]});
+  if(!am.length){toast('Siga alguém para poder doar.');return}
+  modal('<h3>🎁 Doar XP de Natal</h3><p class="mut">Você tem '+gXp()+' XP de Natal.</p><select id="doarq" style="width:100%;margin-bottom:8px">'+am.map(function(f){return'<option value="'+esc(f.to)+'">'+esc(P[f.to].name)+'</option>'}).join('')+'</select><input id="doarv" type="number" inputmode="numeric" min="10" step="10" placeholder="Quanto XP? (mínimo 10)" style="width:100%;margin-bottom:8px"><button data-doarok style="padding:8px 14px;border-radius:999px;border:0;background:var(--ac);color:#fff">Enviar</button>')}
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('[data-doar],[data-doarok]');if(!c||!me)return;
+  if(EVL!==me){evLoad();toast('Carregando seu XP, tente de novo.');return}
+  if(c.hasAttribute('data-doar')){doarTela();return}
+  if(c.disabled)return;var to=$('#doarq').value,v=Math.floor(+$('#doarv').value);
+  if(!(v>=10)){toast('O mínimo é 10 XP.');return}if(v>gXp()){toast('XP de Natal insuficiente');return}
+  c.disabled=true;gXpSet(gXp()-v);
+  db.collection('messages').add({from:me,to:to,text:'🎁 Doei '+v+' XP de Natal pra você!',xpn:v,ts:Date.now()}).then(function(){toast('Doação enviada! 🎁');natalOpen()}).catch(function(){gXpSet(gXp()+v);c.disabled=false;toast('Não foi possível doar. Seu XP foi devolvido.')})});
+setInterval(function(){if(!me||!MS.some(function(m){return m.to===me&&m.xpn}))return;if(EVL!==me){evLoad();return}if(!LVL[me]){rkPush();return}
+  var a=rkArr('rk2shop_'+me),ja=a.concat(LVL[me].sh||[]),total=0;
+  MS.forEach(function(m){var k='don:'+m.id,v=Math.floor(+m.xpn);if(m.to===me&&m.from!==me&&v>0&&ja.indexOf(k)<0){a.push(k);total+=v}});
+  if(!total)return;lset('rk2shop_'+me,JSON.stringify(a));gXpSet(gXp()+total);rkPush();toast('🎁 Você recebeu '+total+' XP de Natal!')},5000);
+/* compra repetível: +100 pontos, 100 XP de Natal mais cara a cada compra */
+function rkRepN(){return rkArr('rk2shop_'+me).filter(function(k){return /^rep\d+$/.test(k)}).length}
+function rkRepPreco(){return 300+rkRepN()*100}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lvrep]');if(!b||!me||+b.dataset.lvrep!==rkRepPreco())return;var v=rkRepPreco();if(gXp()<v){toast('XP de Natal insuficiente');return}var a=rkArr('rk2shop_'+me);a.push('rep'+(rkRepN()+1));lset('rk2shop_'+me,JSON.stringify(a));gXpSet(gXp()-v);rkPush();toast('+100 pontos no Lagarto Levels! 🦎');natalOpen()});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lvx]');if(!b||!me)return;var x=RKSHOP.filter(function(z){return z[0]===b.dataset.lvx})[0],a=rkArr('rk2shop_'+me);if(!x||a.indexOf(x[0])>=0)return;if(gXp()<x[2]){toast('XP de Natal insuficiente');return}a.push(x[0]);lset('rk2shop_'+me,JSON.stringify(a));gXpSet(gXp()-x[2]);rkPush();toast('+'+x[1]+' pontos no Lagarto Levels! 🦎');natalOpen()});
 /* ===== Mega Missões semanais: 4 por semana, trocam na segunda (horário de Brasília), iguais para todos, só 1 de live ===== */
 var WKLIVE=[['le',500,'Mandar 500 reações em lives'],['le',1000,'Mandar 1.000 reações em lives'],['lc',100,'Mandar 100 mensagens no chat das lives']];
@@ -3290,7 +3312,8 @@ function gSec(){var a=gAvail(),o=gSt(),h='<h3 style="margin-top:18px">🎁 Caça
   h+='<div style="border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:12px;margin:8px 0"><b>✨ '+gXp()+' XP de Natal</b><div class="mut" style="font-size:12px">Presentes abertos hoje: '+o.n+' de 5'+(a?' · tem um presente escondido esperando você!':'')+'</div></div>';
   SHOP.forEach(function(x){h+='<div style="display:flex;align-items:center;gap:8px;padding:6px 0"><span style="flex:1">'+x[1]+'<div class="mut" style="font-size:12px">'+x[3]+'</div></span>'+(evHas(x[0])?'<span class="mut">Você tem</span>':'<button data-ev="'+x[0]+'" style="padding:6px 12px;border-radius:999px;border:0;background:var(--ac);color:#fff">'+x[2]+' XP</button>')+'</div>'});
   var bought=rkArr('rk2shop_'+me);RKSHOP.forEach(function(x){h+='<div style="display:flex;align-items:center;gap:8px;padding:6px 0"><span style="flex:1">+'+x[1]+' pontos<div class="mut" style="font-size:12px">Lagarto Levels</div></span>'+(bought.indexOf(x[0])>=0?'<span class="mut">Comprado</span>':'<button data-lvx="'+x[0]+'" style="padding:6px 12px;border-radius:999px;border:0;background:var(--ac);color:#fff">'+x[2]+' XP</button>')+'</div>'});
-  return h+'<div class="mut" style="font-size:12px;margin-top:4px">A moldura e o título Presente misterioso só caem nos presentes místicos.</div>'}
+  h+='<div style="display:flex;align-items:center;gap:8px;padding:6px 0"><span style="flex:1">+100 pontos (sem limite)<div class="mut" style="font-size:12px">Lagarto Levels · comprado '+rkRepN()+'x · o preço sobe 100 XP a cada compra</div></span><button data-lvrep="'+rkRepPreco()+'" style="padding:6px 12px;border-radius:999px;border:0;background:var(--ac);color:#fff">'+rkRepPreco()+' XP</button></div>';
+  return h+'<div class="mut" style="font-size:12px;margin-top:4px">A moldura e o título Presente misterioso só caem nos presentes místicos.</div><button data-doar style="margin-top:8px;padding:8px 14px;border-radius:999px;border:0;background:var(--ac);color:#fff">🎁 Doar XP de Natal</button>'}
 
 /* ===== Concurso "Casa mais enfeitada": inscrição 10/12 a 14/12, votação 15/12, resultado 16/12 ===== */
 const EVP=(()=>{const C=['#ff4d4d','#ffd23f','#3ddc6a','#4da6ff','#ff7ad9'],N=16,D=Math.PI/180,pt=(a,r)=>[60+r*Math.cos(a*D),60+r*Math.sin(a*D)];
@@ -3435,6 +3458,16 @@ var sqVer0=frVer;frVer=function(id){sqVer0(id);var box=document.getElementById('
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a="sqopen"]');if(!b)return;var box=document.getElementById('frver');if(!box)return;box.dataset.sqo=1;sqBox();box.scrollIntoView({block:'nearest'})},true);
 function sqSync(){var p=P[me];if(!p)return;var d=sqData();if(p.sqs&&(p.sqn!==d.sqn||p.sqd!==d.sqd)){Object.assign(p,d);rkSave().catch(function(){})}}
 document.addEventListener('change',function(e){if(!e.target.matches('[data-sqshow]')||!P[me])return;P[me].sqs=e.target.checked?1:0;Object.assign(P[me],sqData());rkSave().catch(function(){toast('Não foi possível salvar.')})});
+/* ===== Lagarto Levels: um quadro só, que abre todos os ranks ===== */
+function rkOk(f){var o=FRM.list.find(function(x){return x.id==='v1_'+f.id});return frOk(f)?f.id:o&&frOk(o)?o.id:''}
+function rkTop(){return FRM.list.filter(function(f){return f.rk&&rkOk(f)}).reduce(function(m,f){return Math.max(m,f.rk)},1)}
+function rkBox(){var v=document.getElementById('frver'),tile=document.querySelector('.fpk .ft[data-id="rkt"]');if(!v||!tile)return;var base=String(pfr).replace('v1_','');tile.classList.toggle('on',/^rk\d/.test(base));var box=document.getElementById('rkbox');if(!box)return;
+box.innerHTML='<div class="mut" style="font-size:12px;margin:8px 0">Escolha a moldura do Lagarto Levels</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">'+FRM.list.filter(function(f){return f.rk}).map(function(f){var id=rkOk(f);return '<button type="button" class="ttb'+(base===f.id?' on':'')+(id?'':' lk')+'" '+(id?'data-a="frm" data-id="'+id+'"':'disabled')+' style="padding:6px 0"><span style="display:block;width:60px;height:60px;margin:0 auto;position:relative;pointer-events:none"><span style="position:absolute;left:0;top:0;width:120px;height:120px;transform:scale(.5);transform-origin:0 0"><span class="frl" style="left:0;top:0">'+f.h()+'</span></span></span>'+(id?'':'🔒 ')+f.n.replace('Rank ','')+'</button>'}).join('')+'</div>'}
+var rkVer0=frVer;frVer=function(id){rkVer0(id);if(!/^(v1_)?rk\d/.test(id)){var b=document.getElementById('rkbox');if(b)b.remove()}rkBox()};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a="rkopen"],[data-a="sqopen"]');if(!b)return;var v=document.getElementById('frver'),box=document.getElementById('rkbox');if(!v)return;
+if(b.dataset.a==='sqopen'){if(box)box.remove();return}
+delete v.dataset.sqo;v.innerHTML='';rkVer0(pfr);if(!box){box=document.createElement('div');box.id='rkbox';v.before(box)}rkBox();box.scrollIntoView({block:'nearest'})},true);
+
 /* aviso diário da sequência */
 setInterval(function(){if(!me)return;rkDay();sqSync();var n=rkStreak(),d=new Date().toDateString();if(n&&ls('sqav_'+me,'')!==d){try{localStorage.setItem('sqav_'+me,d)}catch(e){}toast('🔥 Sequência: '+n+(n>1?' dias':' dia'))}},8000);
 </script>
