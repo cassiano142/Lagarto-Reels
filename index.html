@@ -1429,7 +1429,7 @@ async function figFind(){const n=++FIG.n,q=FIG.q;figGrid([],'Carregando…');
     if(n!==FIG.n)return;
     const l=((j.data&&j.data.data)||[]).map(i=>{const f=i.file||{},z=f.sm||f.md||f.hd||{},v=z.webp||z.gif||z.png;return v&&v.url}).filter(Boolean);
     figGrid(l,'Nada encontrado.')}catch(e){console.error(e);if(n===FIG.n)figGrid([],'Não foi possível buscar agora.')}}
-function figSend(u){if(!figOk(u)||!need())return;const F=FIG;figClose();
+function figSend(u){if(!figOk(u)||!need())return;const F=FIG;toast('Figurinha enviada');
   if(F.k==='chat')w(db.collection('messages').add({from:me,to:F.to,text:'',k:'i',url:u.split('#')[0]+'#fig',ts:Date.now()}));
   else w(db.collection('comments').add({pid:F.to,uid:me,text:'[fig]'+u,ts:Date.now()}))}
 async function figUp(f){if(!f)return;toast('Criando figurinha…');
@@ -1483,15 +1483,21 @@ function pollRead(){const pl=$('#cmpl');if(!pl||pl.hidden)return{};
   const q=(($('#cmpq')||{}).value||'').trim().slice(0,80),o=[...pl.querySelectorAll('.cmpo')].map(i=>i.value.trim().slice(0,40)).filter(Boolean);
   if(o.length<2)return{err:'A enquete precisa de pelo menos 2 opções.'};return{poll:{q,o}}}
 
+/* vídeo posts: vídeo deitado de até 1 minuto, aparece junto dos posts */
+const ehReel=p=>p.type==='video'&&!p.mini;
+document.head.insertAdjacentHTML('beforeend','<style>video.mini{width:100%!important;height:auto!important;aspect-ratio:16/9;object-fit:contain!important;background:#000}</style>');
+function ehMini(f){return new Promise(res=>{const v=document.createElement('video'),u=URL.createObjectURL(f);let ok=0;
+  const fim=r=>{if(ok)return;ok=1;URL.revokeObjectURL(u);res(r)},ver=()=>{if(isFinite(v.duration))fim(v.videoWidth>v.videoHeight&&v.duration<=61)};
+  v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>{if(isFinite(v.duration))ver();else{v.ondurationchange=ver;v.currentTime=1e9}};v.onerror=()=>fim(false);setTimeout(()=>fim(false),8000);v.src=u})}
 function card(p){
-  const m=p.type==='video'?`<video src="${esc(p.url)}" data-pid="${p.id}"${xo(p)} controls loop playsinline preload="metadata"></video>`:(p.urls&&p.urls.length>1?`<div class="cs"><div class="cstr">${p.urls.map(u=>`<img loading="lazy" src="${esc(u)}" alt="" loading="lazy">`).join('')}</div><span class="cc">1/${p.urls.length}</span><div class="cdt">${p.urls.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`:`<img loading="lazy" src="${esc(p.url)}" alt="">`);
+  const m=p.type==='video'?`<video ${p.mini?'class="mini" ':''}src="${esc(p.url)}" data-pid="${p.id}"${xo(p)} controls loop playsinline preload="metadata"></video>${p.mini?'<div class="mut" style="font-size:12px;font-weight:700;padding:4px 12px">🎬 Vídeo post</div>':''}`:(p.urls&&p.urls.length>1?`<div class="cs"><div class="cstr">${p.urls.map(u=>`<img loading="lazy" src="${esc(u)}" alt="" loading="lazy">`).join('')}</div><span class="cc">1/${p.urls.length}</span><div class="cdt">${p.urls.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`:`<img loading="lazy" src="${esc(p.url)}" alt="">`);
   const n=ncm(p.id),sv=SV.some(s=>s.pid===p.id&&s.uid===me);
   return `<article class="post"><div class="ph"><a data-a="prof" data-id="${esc(p.uid)}">${av(p.uid,'s')}<b>${esc(nm(p.uid))}${vb(p.uid)}</b></a><span class="mut">· ${ago(p.ts)}</span>${p.uid===me?`<button class="ic" data-a="pmenu" data-id="${p.id}" aria-label="Opções">${I('more',20)}</button>`:''}</div>
   <div class="md" data-a="dbl" data-id="${p.id}"${p.mu?` data-mx="${p.id}"`:''}>${m}${mxTag(p)}</div>${pollHtml(p)}
   <div class="ac"><button class="ic ${liked(p.id)?'lk':''}" data-a="like" data-id="${p.id}">${I('heart',26)}</button><button class="ic" data-a="open" data-id="${p.id}">${I('comment',26)}</button><button class="ic" data-a="share" data-id="${p.id}">${I('share',26)}</button><button class="ic r ${sv?'sv':''}" data-a="save" data-id="${p.id}">${I('bookmark',26)}</button></div>
   <div class="pb"><b>${likes(p.id)} curtidas</b>${p.cap?`<div><b>${esc(nm(p.uid))}${vb(p.uid)}</b> ${mnText(p.cap)}${p.ed?' <span class="mut" style="font-size:12px">(editado)</span>':''}</div>${mnLine(p.cap)}`:''}<a class="mut" data-a="open" data-id="${p.id}">${n?`Ver ${n} comentário${n>1?'s':''}`:'Comentar'}</a></div></article>`;
 }
-const gi=p=>`<a class="gi" data-a="open" data-id="${p.id}">${p.type==='video'?`<video src="${esc(p.url)}#t=0.1" preload="metadata" muted playsinline></video><i>▶</i>`:`<img loading="lazy" src="${esc(p.url)}" alt="">${p.urls&&p.urls.length>1?'<i>❐</i>':''}`}</a>`;
+const gi=p=>`<a class="gi" data-a="open" data-id="${p.id}">${p.type==='video'?`<video src="${esc(p.url)}#t=0.1" preload="metadata" muted playsinline></video><i>${p.mini?'🎬':'▶'}</i>`:`<img loading="lazy" src="${esc(p.url)}" alt="">${p.urls&&p.urls.length>1?'<i>❐</i>':''}`}</a>`;
 
 function render(){
   if(!ready)return;
@@ -1503,7 +1509,7 @@ function render(){
   let h='';
   if(tab==='home'){
     const st=`<a class="st" data-a="lvstart"><span class="ring"><span class="av" style="font-size:26px">🔴</span></span><small>Ao vivo</small></a>`+Object.keys(LVS).filter(u=>!hid(u)).map(u=>`<a class="st lvl" data-a="prof" data-id="${esc(u)}"><span class="ring">${av(u)}</span><small>${esc(P[u].name)}</small></a>`).join('')+Object.keys(P).filter(u=>!hid(u)).map(u=>`<a class="st" data-a="prof" data-id="${esc(u)}"><span class="ring">${av(u)}</span><small>${esc(P[u].name)}</small></a>`).join('');
-    const list=POSTS.filter(p=>p.type!=='video'&&(filt==='all'||p.uid===me||amF(p.uid)));
+    const list=POSTS.filter(p=>!ehReel(p)&&(filt==='all'||p.uid===me||amF(p.uid)));
     h=`${st?`<div class="stories">${st}</div>`:''}<div class="chips"><button class="chip ${filt==='all'?'on':''}" data-a="chip" data-id="all">Todos</button><button class="chip ${filt==='fol'?'on':''}" data-a="chip" data-id="fol">Seguindo</button></div>`+Object.keys(LVS).filter(u=>!hid(u)&&LVS[u].cover&&canSee(u)).map(u=>`<div class="lvb" style="display:block">${lvImg(LVS[u].cover)}${lvBanner(u)}</div>`).join('')+lvAgBox()+(list.length?list.map(card).join(''):`<div class="empty">Nenhuma foto ainda.<br>Toque em ➕ e seja o primeiro lagarto a postar! 🦎<br><span class="mut">Os vídeos ficam na aba 🎬 Reels.</span></div>`);
   }else if(tab==='explore'){
     h=`<input class="sr" id="sq" placeholder="Buscar no Lagarto Reels…" value="${esc(q)}"><div id="exr"></div>`;
@@ -1517,14 +1523,14 @@ function render(){
   }else if(tab==='music'){
     h=muPage();
   }else if(tab==='reels'){
-    const vs=POSTS.filter(p=>p.type==='video');
+    const vs=POSTS.filter(ehReel);
     h=vs.length?`<div class="rt"><b>Reels</b><span><button class="ic" id="mb" data-a="rmute">${I(rmute?'mute':'vol',22)}</button><button class="ic" data-a="newreel">${I('camera',22)}</button></span></div><div class="rl">${vs.map(p=>`<section class="rs"><video src="${esc(p.url)}"${p.cover?` poster="${esc(p.cover)}"`:''} data-a="rtap" data-id="${p.id}" data-pid="${p.id}"${xo(p)} loop playsinline ${rmute?'muted':''} preload="metadata"></video><input type="range" class="vbar" min="0" max="1000" value="0" aria-label="Avançar ou voltar o vídeo"><span class="vtm"></span><div class="ov"><div class="bl"><div style="display:flex;align-items:center;gap:8px;pointer-events:auto"><a data-a="prof" data-id="${esc(p.uid)}" style="display:flex;align-items:center;gap:8px">${av(p.uid,'s')}<b>${esc(nm(p.uid))}${vb(p.uid)}</b></a>${p.uid!==me&&!amF(p.uid)?`<button class="fb" data-a="follow" data-id="${esc(p.uid)}">Seguir</button>`:''}</div><div>${mnText(p.cap||'')}</div>${mnLine(p.cap)}${pollHtml(p)}<div class="au">🎵 ${p.mn?esc(p.mn):esc(nm(p.uid))+' · '+esc(p.au||'Áudio original')}${p.mu?`<button class="musea" data-a="usemu" data-id="${p.id}">Usar áudio</button>`:''}</div></div><div class="sd"><button class="${liked(p.id)?'lk':''}" data-a="like" data-id="${p.id}">${I('heart',28)}<small>${likes(p.id)}</small></button><button data-a="open" data-id="${p.id}">${I('comment',28)}<small>${ncm(p.id)}</small></button><button data-a="share" data-id="${p.id}">${I('share',28)}</button><button data-a="more" data-id="${p.id}">${I('more',28)}</button><a data-rsq="${p.id}" data-a="prof" data-id="${esc(p.uid)}">${av(p.uid,'sq')}</a></div></div></section>`).join('')}</div>`:`<div class="empty">Ainda não há reels.<br><br><button class="btn" data-a="newreel">${I('camera',18)} Postar um reel</button></div>`;
   }else{
     const u=vu||me;
     if(!u||!P[u]){h=`<div class="empty">${me?'Crie seu perfil para aparecer aqui.':'Entre na sua conta para criar seu perfil.'}<br><br>${me?'<button class="btn" data-a="editprof">Criar perfil</button>':''}</div>`}
     else{
       const mine=u===me,ps=POSTS.filter(p=>p.uid===u),sv=POSTS.filter(p=>SV.some(s=>s.pid===p.id&&s.uid===me));
-      const list=pt==='saved'&&mine?sv:pt==='reels'?ps.filter(p=>p.type==='video'):ps.filter(p=>p.type!=='video');
+      const list=pt==='saved'&&mine?sv:pt==='reels'?ps.filter(ehReel):ps.filter(p=>!ehReel(p));
       const zc=czHead(u);
       h=`${zc.s?`<div class="pfw ${zc.c.split(' ')[1]}"><div class="pfbg" style="${esc(zc.s)}"></div>`:'<div>'}<div class="pr ${zc.c.split(' ').pop()}"><div class="row"><button class="avb" data-a="avview" data-id="${esc(u)}" aria-label="Ver foto de perfil">${avF(u)}</button><div class="stat"><div><b>${ps.length}</b>posts</div><div data-a="fols" data-id="${esc(u)}" role="button" style="cursor:pointer"><b>${folls('to',u)}</b>seguidores</div><div data-a="folg" data-id="${esc(u)}" role="button" style="cursor:pointer"><b>${folls('from',u)}</b>seguindo</div></div></div>
       <p><b class="${LVS[u]?'lvred':''}">${esc(P[u].name)}${vb(u)}${isPriv(u)?' '+I('lock',14):''}</b>${typeof rkLine==='function'?rkLine(u):'<br>'}${typeof sqLine==='function'?sqLine(u):''}${esc(P[u].bio||'')}</p>${czChip(u)}
@@ -1541,7 +1547,7 @@ function render(){
   a.innerHTML=h;
   if(tab==='reels')muPatch();
   {const n=a.querySelector('.rl');if(n)n.scrollTop=st}
-  document.body.classList.toggle('rv',tab==='reels'&&POSTS.some(p=>p.type==='video'));
+  document.body.classList.toggle('rv',tab==='reels'&&POSTS.some(ehReel));
   document.body.classList.toggle('chat',tab==='chat');document.body.classList.toggle('nh',tab==='dm'||tab==='chat'||tab==='notif');
   ctApply();
   if(tab!=='chat'&&SELM.size){SELM.clear();SELH=''}
@@ -1714,7 +1720,7 @@ async function publish(){
   if(f.size>50*1048576){st.textContent='Arquivo acima de 50 MB.';return}
   $('#pg').disabled=true;st.textContent='';
   const isV=f.type.startsWith('video/'),N=isV?'Enviando vídeo':'Enviando foto',ui=envUI([[N,95],['Publicando',5]]);
-  try{const url=await up(f,0,x=>ui.passo(N,x));ui.passo('Publicando',.3);await db.collection('posts').add({uid:me,url,type:isV?'video':'image',cap:$('#pc').value.trim(),ts:Date.now()});ui.fim();closeM();tab=isV?'reels':'home';render();toast('Publicado! 🦎')}
+  try{const mini=isV&&await ehMini(f),url=await up(f,0,x=>ui.passo(N,x));ui.passo('Publicando',.3);await db.collection('posts').add({uid:me,url,type:isV?'video':'image',cap:$('#pc').value.trim(),ts:Date.now(),...(mini?{mini:1}:{})});ui.fim();closeM();tab=isV&&!mini?'reels':'home';render();toast('Publicado! 🦎')}
   catch(e){console.error(e);ui.erro();st.textContent=(e&&e.message)||'Falha ao enviar.';$('#pg').disabled=false}
 }
 const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
