@@ -735,6 +735,8 @@ nav.bar .dsk{display:none}
 /* um reel por deslize */
 .rl{scroll-snap-type:y mandatory!important;overscroll-behavior-y:contain}
 .rl>.rs{scroll-snap-align:start!important;scroll-snap-stop:always!important}
+.rs .vbar{position:absolute;left:0;right:0;bottom:0;width:100%;height:22px;margin:0;padding:0;z-index:6;touch-action:none;accent-color:#19d96b;background:transparent}
+.rs .vtm{position:absolute;left:0;right:0;bottom:28px;text-align:center;color:#fff;font-weight:700;text-shadow:0 0 6px #000;z-index:6;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1446,6 +1448,9 @@ const likes=p=>LK.filter(l=>l.pid===p).length;
 const liked=p=>LK.some(l=>l.pid===p&&l.uid===me);
 const ncm=p=>CM.filter(c=>c.pid===p).length;
 const folls=(k,u)=>FL.filter(f=>f[k]===u).length;
+function folLista(u,seg){if(u!==me&&!canSee(u)){toast('Conta privada: siga para ver a lista.');return}
+  const ids=[...new Set(FL.filter(f=>f[seg?'to':'from']===u).map(f=>f[seg?'from':'to']))].filter(x=>P[x]);
+  modal(`<h3>${seg?'Seguidores':'Seguindo'} (${ids.length})</h3><div style="max-height:60vh;overflow:auto">`+(ids.map(x=>`<a data-a="prof" data-id="${esc(x)}" style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer">${av(x,'s')}<b>${esc(nm(x))}${vb(x)}</b></a>`).join('')||'<p class="mut">Ninguém por aqui ainda.</p>')+'</div>')}
 const amF=u=>FL.some(f=>f.from===me&&f.to===u);
 function toast(t){let e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
 const w=p=>Promise.resolve(p).catch(e=>{console.error(e);toast('Não foi possível salvar. Verifique sua conexão.')});
@@ -1505,7 +1510,7 @@ function render(){
     h=muPage();
   }else if(tab==='reels'){
     const vs=POSTS.filter(p=>p.type==='video');
-    h=vs.length?`<div class="rt"><b>Reels</b><span><button class="ic" id="mb" data-a="rmute">${I(rmute?'mute':'vol',22)}</button><button class="ic" data-a="newreel">${I('camera',22)}</button></span></div><div class="rl">${vs.map(p=>`<section class="rs"><video src="${esc(p.url)}"${p.cover?` poster="${esc(p.cover)}"`:''} data-a="rtap" data-id="${p.id}" data-pid="${p.id}"${xo(p)} loop playsinline ${rmute?'muted':''} preload="metadata"></video><div class="ov"><div class="bl"><div style="display:flex;align-items:center;gap:8px;pointer-events:auto"><a data-a="prof" data-id="${esc(p.uid)}" style="display:flex;align-items:center;gap:8px">${av(p.uid,'s')}<b>${esc(nm(p.uid))}${vb(p.uid)}</b></a>${p.uid!==me&&!amF(p.uid)?`<button class="fb" data-a="follow" data-id="${esc(p.uid)}">Seguir</button>`:''}</div><div>${mnText(p.cap||'')}</div>${mnLine(p.cap)}${pollHtml(p)}<div class="au">🎵 ${p.mn?esc(p.mn):esc(nm(p.uid))+' · '+esc(p.au||'Áudio original')}${p.mu?`<button class="musea" data-a="usemu" data-id="${p.id}">Usar áudio</button>`:''}</div></div><div class="sd"><button class="${liked(p.id)?'lk':''}" data-a="like" data-id="${p.id}">${I('heart',28)}<small>${likes(p.id)}</small></button><button data-a="open" data-id="${p.id}">${I('comment',28)}<small>${ncm(p.id)}</small></button><button data-a="share" data-id="${p.id}">${I('share',28)}</button><button data-a="more" data-id="${p.id}">${I('more',28)}</button><a data-rsq="${p.id}" data-a="prof" data-id="${esc(p.uid)}">${av(p.uid,'sq')}</a></div></div></section>`).join('')}</div>`:`<div class="empty">Ainda não há reels.<br><br><button class="btn" data-a="newreel">${I('camera',18)} Postar um reel</button></div>`;
+    h=vs.length?`<div class="rt"><b>Reels</b><span><button class="ic" id="mb" data-a="rmute">${I(rmute?'mute':'vol',22)}</button><button class="ic" data-a="newreel">${I('camera',22)}</button></span></div><div class="rl">${vs.map(p=>`<section class="rs"><video src="${esc(p.url)}"${p.cover?` poster="${esc(p.cover)}"`:''} data-a="rtap" data-id="${p.id}" data-pid="${p.id}"${xo(p)} loop playsinline ${rmute?'muted':''} preload="metadata"></video><input type="range" class="vbar" min="0" max="1000" value="0" aria-label="Avançar ou voltar o vídeo"><span class="vtm"></span><div class="ov"><div class="bl"><div style="display:flex;align-items:center;gap:8px;pointer-events:auto"><a data-a="prof" data-id="${esc(p.uid)}" style="display:flex;align-items:center;gap:8px">${av(p.uid,'s')}<b>${esc(nm(p.uid))}${vb(p.uid)}</b></a>${p.uid!==me&&!amF(p.uid)?`<button class="fb" data-a="follow" data-id="${esc(p.uid)}">Seguir</button>`:''}</div><div>${mnText(p.cap||'')}</div>${mnLine(p.cap)}${pollHtml(p)}<div class="au">🎵 ${p.mn?esc(p.mn):esc(nm(p.uid))+' · '+esc(p.au||'Áudio original')}${p.mu?`<button class="musea" data-a="usemu" data-id="${p.id}">Usar áudio</button>`:''}</div></div><div class="sd"><button class="${liked(p.id)?'lk':''}" data-a="like" data-id="${p.id}">${I('heart',28)}<small>${likes(p.id)}</small></button><button data-a="open" data-id="${p.id}">${I('comment',28)}<small>${ncm(p.id)}</small></button><button data-a="share" data-id="${p.id}">${I('share',28)}</button><button data-a="more" data-id="${p.id}">${I('more',28)}</button><a data-rsq="${p.id}" data-a="prof" data-id="${esc(p.uid)}">${av(p.uid,'sq')}</a></div></div></section>`).join('')}</div>`:`<div class="empty">Ainda não há reels.<br><br><button class="btn" data-a="newreel">${I('camera',18)} Postar um reel</button></div>`;
   }else{
     const u=vu||me;
     if(!u||!P[u]){h=`<div class="empty">${me?'Crie seu perfil para aparecer aqui.':'Entre na sua conta para criar seu perfil.'}<br><br>${me?'<button class="btn" data-a="editprof">Criar perfil</button>':''}</div>`}
@@ -1513,7 +1518,7 @@ function render(){
       const mine=u===me,ps=POSTS.filter(p=>p.uid===u),sv=POSTS.filter(p=>SV.some(s=>s.pid===p.id&&s.uid===me));
       const list=pt==='saved'&&mine?sv:pt==='reels'?ps.filter(p=>p.type==='video'):ps.filter(p=>p.type!=='video');
       const zc=czHead(u);
-      h=`${zc.s?`<div class="pfw ${zc.c.split(' ')[1]}"><div class="pfbg" style="${esc(zc.s)}"></div>`:'<div>'}<div class="pr ${zc.c.split(' ').pop()}"><div class="row"><button class="avb" data-a="avview" data-id="${esc(u)}" aria-label="Ver foto de perfil">${avF(u)}</button><div class="stat"><div><b>${ps.length}</b>posts</div><div><b>${folls('to',u)}</b>seguidores</div><div><b>${folls('from',u)}</b>seguindo</div></div></div>
+      h=`${zc.s?`<div class="pfw ${zc.c.split(' ')[1]}"><div class="pfbg" style="${esc(zc.s)}"></div>`:'<div>'}<div class="pr ${zc.c.split(' ').pop()}"><div class="row"><button class="avb" data-a="avview" data-id="${esc(u)}" aria-label="Ver foto de perfil">${avF(u)}</button><div class="stat"><div><b>${ps.length}</b>posts</div><div data-a="fols" data-id="${esc(u)}" role="button" style="cursor:pointer"><b>${folls('to',u)}</b>seguidores</div><div data-a="folg" data-id="${esc(u)}" role="button" style="cursor:pointer"><b>${folls('from',u)}</b>seguindo</div></div></div>
       <p><b class="${LVS[u]?'lvred':''}">${esc(P[u].name)}${vb(u)}${isPriv(u)?' '+I('lock',14):''}</b>${typeof rkLine==='function'?rkLine(u):'<br>'}${esc(P[u].bio||'')}</p>${czChip(u)}
       ${mine?`<div style="display:flex;gap:8px"><button class="btn g" data-a="editprof">Editar perfil</button><button class="btn g" data-a="settings">${I('gear',18)} Configurações</button></div><button class="btn g" data-a="czopen" style="margin-top:8px">🎨 Personalizar perfil</button>`:`<div style="display:flex;gap:8px"><button class="btn ${fst(u)!=='none'?'g':''}" data-a="follow" data-id="${esc(u)}">${{ok:'Seguindo',pending:'Solicitado',none:'Seguir'}[fst(u)]}</button>${fst(u)==='ok'?`<button class="btn" data-a="chat" data-id="${esc(u)}">Mensagem</button>`:''}</div>`}
       ${LVS[u]&&!mine?lvImg(LVS[u].cover)+lvBanner(u):''}
@@ -1900,6 +1905,7 @@ document.addEventListener('click',e=>{
   if(a==='mupl'){muTog();return}
   if(a==='muuse'){muStop();muBtn();ML.br=true;mlUse(MUID);return}
   if(a==='nav'){closeM();tab=id;vu=null;render();scrollTo(0,0)}
+  else if(a==='fols'||a==='folg')folLista(id,a==='fols');
   else if(a==='prof'){closeM();tab='profile';vu=id;pt='posts';render();scrollTo(0,0)}
   else if(a==='chip'){filt=id;render()}
   else if(a==='exf'){ef=id;fillEx()}
@@ -1963,7 +1969,7 @@ document.addEventListener('click',e=>{
   else if(a==='newpost')newPost();
   else if(a==='publish')publish();
   else if(a==='editprof'){if(db&&me)editProf(!P[me])}
-  else if(a==='saveprof')saveProf();else if(a==='frm'){if(id==='apk'&&!window.LRTela){if(confirm('Essa moldura é exclusiva de quem usa o APK do Lagarto Reels. Baixar o APK agora?'))window.open('Lagarto_Reels.apk','_blank');return}pfr=id==='0'?'':id;document.querySelectorAll('.fpk .ft').forEach(b=>b.classList.toggle('on',(b.dataset.id==='0'?'':b.dataset.id)===pfr.replace('v1_','')));
+  else if(a==='saveprof')saveProf();else if(a==='frm'){if(/^sq\d/.test(id)&&sqBest()<+id.slice(2)){toast('🔒 Precisa de '+id.slice(2)+' dias seguidos. Agora: '+rkStreak());return}if(id==='apk'&&!window.LRTela){if(confirm('Essa moldura é exclusiva de quem usa o APK do Lagarto Reels. Baixar o APK agora?'))window.open('Lagarto_Reels.apk','_blank');return}pfr=id==='0'?'':id;document.querySelectorAll('.fpk .ft').forEach(b=>b.classList.toggle('on',(b.dataset.id==='0'?'':b.dataset.id)===pfr.replace('v1_','')));
     const bt=document.querySelector('.fpk .ft[data-id="'+pfr.replace('v1_','')+'"]');if(bt&&!frOk(FRM.list.find(f=>f.id===bt.dataset.id))&&!pfr.startsWith('v1_')){pfr='v1_'+pfr}frVer(pfr)}
   else if(a==='settings')settings();
   else if(a==='scat')settings(id);
@@ -3169,7 +3175,7 @@ setInterval(rkNotify,4000);
 FRM.list.push.apply(FRM.list,RK.map(function(r,i){return{id:r.id,n:'Rank '+r.n,an:1,rk:i+1,h:function(){return rkFr(r,i)}}}));
 [4,5,6,7].forEach(function(i){var r=RK1[i];FRM.list.push({id:'v1_'+r.id,n:'Rank '+r.n+' (antiga)',an:1,old:i+1,h:function(){return rkFr1(r,i)}})});
 /* Escolha entre a moldura nova e a antiga do mesmo rank */
-function frOk(f){if(f.vf)return isV(me);if(f.aw)return awWon(me).length>0;return f.old?f.old<=Math.max(s1of(),RKN()):f.rk?f.rk<=RKN()||(f.rk<=4&&f.rk<=s1of()):true}
+function frOk(f){if(f.sq)return sqBest()>=f.sq;if(f.vf)return isV(me);if(f.aw)return awWon(me).length>0;return f.old?f.old<=Math.max(s1of(),RKN()):f.rk?f.rk<=RKN()||(f.rk<=4&&f.rk<=s1of()):true}
 /* moldura exclusiva de quem usa o app (APK): lagarto-robô */
 FRM.list.push({id:'apk',n:'Download (APK)',an:1,h:function(){var R=' repeatCount="indefinite"',C=' cx="60" cy="60"',o='<svg viewBox="0 0 120 120" overflow="visible"><defs><linearGradient id="apg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6ff5c"/><stop offset=".5" stop-color="#14e06a"/><stop offset="1" stop-color="#00b3ff"/></linearGradient></defs>';
   o+='<circle'+C+' r="47" fill="none" stroke="#14e06a" stroke-width="12" opacity=".25"><animate attributeName="opacity" values=".1;.45;.1" dur="1.8s"'+R+'/></circle><circle'+C+' r="46" fill="none" stroke="url(#apg)" stroke-width="6"/>';
@@ -3193,7 +3199,7 @@ FRM.list.push({id:'selo',n:'Verificado',an:1,vf:1,h:function(){var R=' repeatCou
   /* selo com confere */
   o+='<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -2.5;0 0" dur="1.6s"'+R+'/><circle cx="93" cy="93" r="17" fill="url(#vfg)" stroke="#fff" stroke-width="3"/><path d="M85 93l6 6 11-12" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>';
   return o+'</svg>'}});
-function frShow(f){if(f.id==='apk')return true;if(f.old)return false;if(frOk(f))return true;return FRM.list.some(function(o){return o.id==='v1_'+f.id&&frOk(o)})}
+function frShow(f){if(f.sq)return true;if(f.id==='apk')return true;if(f.old)return false;if(frOk(f))return true;return FRM.list.some(function(o){return o.id==='v1_'+f.id&&frOk(o)})}
 function frVer(id){var box=document.getElementById('frver');if(!box)return;var base=String(id).replace('v1_',''),a=FRM.list.find(function(f){return f.id===base}),o=FRM.list.find(function(f){return f.id==='v1_'+base});
   if(!a||!o){box.innerHTML='';return}
   box.innerHTML='<div class="mut" style="font-size:12px;margin:8px 0 4px">Qual versão da moldura?</div>'+[[a,'Nova'],[o,'Antiga']].map(function(x){var ok=frOk(x[0]);return '<button type="button" class="ttb'+(pfr===x[0].id?' on':'')+(ok?'':' lk')+'" '+(ok?'data-a="frm" data-id="'+x[0].id+'"':'disabled')+'>'+(ok?'':'🔒 ')+x[1]+'</button>'}).join(' ')}
@@ -3375,6 +3381,43 @@ function eosShow(){var k='aviso_vivo';try{if(localStorage.getItem(k))return}catc
   o.innerHTML='<div class="eosb"><div class="eose">🦎</div><h3>O app continuará vivo!!!</h3><p>Pensamos bem e vamos continuar trazendo cada vez mais atualizações para o app depois do dia <b>10</b>.</p><p>Vimos que a comunidade está viva de novo e queremos agradar a todos.</p><button class="btn" id="eosok">Bora! 🎉</button></div>';
   document.body.appendChild(o);document.getElementById('eosok').onclick=function(){try{localStorage.setItem(k,'1')}catch(e){}o.remove()}}
 (function eosWait(n){var au=document.getElementById('auth'),on=(typeof ready!=='undefined'&&ready)||(au&&au.style.display==='flex');if(on)setTimeout(eosShow,500);else if(n<60)setTimeout(function(){eosWait(n+1)},500)})(0);
+
+/* barra dos reels e "continuar de onde parou" */
+(function(){const pos={},mm=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+  const reel=e=>e.target instanceof HTMLVideoElement&&e.target.closest('.rs')?e.target:null;
+  document.addEventListener('timeupdate',e=>{const v=reel(e);if(!v||!v.duration)return;if(v.currentTime>.5)pos[v.dataset.pid]=v.currentTime;
+    const b=v.parentNode.querySelector('.vbar');if(b&&!b.dataset.d)b.value=Math.round(v.currentTime/v.duration*1000)},true);
+  document.addEventListener('loadedmetadata',e=>{const v=reel(e);if(!v)return;const t=pos[v.dataset.pid];if(t&&t<v.duration-1&&v.currentTime<.5)v.currentTime=t},true);
+  document.addEventListener('input',e=>{const b=e.target;if(!b.classList||!b.classList.contains('vbar'))return;const v=b.parentNode.querySelector('video');if(!v||!v.duration)return;
+    b.dataset.d=1;v.currentTime=b.value/1000*v.duration;pos[v.dataset.pid]=v.currentTime;b.nextElementSibling.textContent=mm(v.currentTime)+' / '+mm(v.duration)},true);
+  document.addEventListener('change',e=>{const b=e.target;if(b.classList&&b.classList.contains('vbar')){delete b.dataset.d;b.nextElementSibling.textContent=''}},true)})();
+
+/* ===== Sequência de dias e molduras de sequência ===== */
+function sqBest(){var a=[];try{a=JSON.parse(ls('rkd_'+me,'[]'))}catch(e){}var t=a.map(function(x){var p=x.split('-');return Date.UTC(p[0],p[1]-1,p[2])/864e5}).sort(function(x,y){return x-y}),b=0,n=0;t.forEach(function(d,i){n=i&&d-t[i-1]===1?n+1:1;b=Math.max(b,n)});return b}
+var SQN=0;
+function sqSvg(d,a,b,c,f,x){
+var i='sq'+(++SQN),R=' repeatCount="indefinite"';
+var an=function(at,v,du,bg){return '<animate attributeName="'+at+'" values="'+v+'" dur="'+du+'s" begin="-'+(bg||0)+'s"'+R+'/>'};
+var rot=function(f0,t,du){return '<animateTransform attributeName="transform" type="rotate" from="'+f0+' 100 108" to="'+t+' 100 108" dur="'+du+'s"'+R+'/>'};
+var ci=function(r,at){return '<circle cx="100" cy="108" r="'+r+'" fill="none" '+at};
+var sym={bolha:'<circle r="5" fill="none" stroke="'+b+'" stroke-width="2"/>',coracao:'<path d="M0 6C-12-2-5-11 0-4C5-11 12-2 0 6Z" fill="'+b+'"/>',estrela:'<path d="M0-8L2-2L8 0L2 2L0 8L-2 2L-8 0L-2-2Z" fill="'+b+'"/>',cristal:'<path d="M0-8V8M-7-4L7 4M-7 4L7-4" stroke="'+b+'" stroke-width="2"/>'};
+var o='<svg viewBox="0 0 120 120" overflow="visible"><defs><linearGradient id="'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset=".55" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient></defs><g transform="translate(60 60) scale(.74) translate(-100 -108)">',k,h,X,Y,u='url(#'+i+')';
+o+=ci(70,'stroke="'+b+'" stroke-width="20" opacity=".25">')+an('opacity','.12;.45;.12',2)+'</circle>';
+if(d>=10)for(k=0;k<2;k++)o+=ci(66,'stroke="'+b+'" stroke-width="3">')+an('r','66;96',2,k)+an('opacity','.8;0',2,k)+'</circle>';
+if(f){o+='<g>';for(k=0;k<f;k++){h=d<5?.7:.9+(k%3)*.14;o+='<g transform="rotate('+k*360/f+' 100 108) translate(100 40)"><path d="M-12 6C-12-10 2-12 0-28C6-15 17-14 12 6Z" fill="'+u+'"><animateTransform attributeName="transform" type="scale" values="'+h+' '+h+';'+h*.8+' '+h*1.4+';'+h+' '+h+'" dur="'+(.6+(k%4)*.13)+'s"'+R+'/></path></g>'}o+=rot(0,360,d>=20?14:22)+'</g>'}
+o+=ci(64,'stroke="'+u+'" stroke-width="12"/>')+ci(57,'stroke="'+a+'" stroke-width="2"/>');
+o+=ci(64,'stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="30 372" opacity=".8">')+rot(0,360,d>=15?1.6:2.6)+'</circle>';
+if(d==1)o+='<g>'+rot(0,360,2.5)+'<circle cx="100" cy="44" r="6" fill="#fff" stroke="'+b+'" stroke-width="3"/></g>';
+if(d>=5)o+='<g>'+rot(360,0,3)+'<circle cx="100" cy="30" r="5" fill="'+a+'"/><circle cx="111" cy="31" r="3.5" fill="'+b+'"/><circle cx="120" cy="33" r="2" fill="'+b+'"/></g>';
+for(k=0;k<9;k++){X=30+(k*47)%140;h=1.8+k%3*.4;o+='<circle cx="'+X+'" cy="175" r="'+(2+k%3)+'" fill="'+(k%2?a:b)+'" opacity="0">'+an('cy','175;25',h,k*.31)+an('opacity','0;1;0',h,k*.31)+'</circle>'}
+if(sym[x])for(k=0;k<5;k++){X=[22,42,178,162,182][k];Y=[120,52,95,48,160][k];o+='<g transform="translate('+X+' '+Y+')"><g opacity="0">'+sym[x]+'<animateTransform attributeName="transform" type="translate" values="0 10;0 -18" dur="2.4s" begin="-'+k*.5+'s"'+R+'/>'+an('opacity','0;1;0',2.4,k*.5)+'</g></g>'}
+if(d>=20)['M26 70L40 88L32 92L48 112','M176 128L160 144L170 148L152 170'].forEach(function(p,j){o+='<path d="'+p+'" fill="none" stroke="'+a+'" stroke-width="3" opacity="0">'+an('opacity','0;0;1;0;1;0;0',2.2,j*1.1)+'</path>'});
+if(x==='coroa')o+='<g><path d="M68 50L60 14L84 30L100 4L116 30L140 14L132 50Z" fill="'+u+'" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="100" cy="35" r="5" fill="#fff"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="1.8s"'+R+'/></g>';
+o+='<rect x="64" y="157" width="72" height="32" rx="16" fill="#170b14" stroke="'+u+'" stroke-width="4"/><path transform="translate(83 173)" d="M1-10C9-4 11 2 7 7C3 11-5 10-7 5C-9 1-7-3-6-4C-5-1-4 0-2 0C-4-4-2-8 1-10Z" fill="'+b+'"/><text x="110" y="180" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">'+d+'</text>';
+return o+'</g></svg>'}
+[[1,'Faísca','#ffe98a','#ffc21a','#f59e0b',0,''],[3,'Brasa','#ffb199','#ff5a3c','#b91c1c',7,''],[5,'Fogo Verde','#d9ff8a','#35d04a','#067a46',10,'bolha'],[7,'Em Chamas','#ffe04a','#ff7a00','#e31b1b',11,''],[10,'Fogo Rosa','#ffd1ec','#ff4fb0','#c0166f',12,'coracao'],[15,'Fogo Roxo','#e9c2ff','#a43cff','#4c12a8',13,'estrela'],[20,'Gelo','#ffffff','#7de3ff','#2684c7',14,'cristal'],[30,'Fogo Azul','#8ff0ff','#2a62ff','#7a2cf5',16,'coroa']].forEach(function(q){FRM.list.push({id:'sq'+q[0],sq:q[0],an:1,get n(){return (sqBest()>=q[0]?'':'🔒 ')+q[1]+' · '+q[0]+(q[0]>1?' dias':' dia')},h:function(){return sqSvg(q[0],q[2],q[3],q[4],q[5],q[6])}})});
+/* aviso diário da sequência */
+setInterval(function(){if(!me)return;rkDay();var n=rkStreak(),d=new Date().toDateString();if(n&&ls('sqav_'+me,'')!==d){try{localStorage.setItem('sqav_'+me,d)}catch(e){}toast('🔥 Sequência: '+n+(n>1?' dias':' dia'))}},8000);
 </script>
 </body>
 </html>
