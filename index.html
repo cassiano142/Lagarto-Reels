@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lagarto Reels</title>
 <meta name="theme-color" content="#2e9e4f">
-<script>try{var _t=localStorage.getItem("theme");if(/^(light|dark|forest|midnight|neon|coffee|vice|gift)$/.test(_t))document.documentElement.dataset.theme=_t;if(localStorage.getItem("bw")==="1")document.documentElement.classList.add("bw");if(localStorage.getItem("palm")==="0")document.documentElement.classList.add("nopalm")}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("theme");if(/^(light|dark|forest|midnight|neon|coffee|vice|gift|oceano|lava|coco)$/.test(_t))document.documentElement.dataset.theme=_t;if(localStorage.getItem("bw")==="1")document.documentElement.classList.add("bw");if(localStorage.getItem("palm")==="0")document.documentElement.classList.add("nopalm")}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -741,7 +741,7 @@ nav.bar .dsk{display:none}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><span class="logo"><img class="lg" src="logo.png" alt=""><span class="lt">Lagarto Reels</span></span><span style="display:flex;align-items:center"><span class="mut" id="who"></span><button class="ic" id="dmb" data-a="dm" aria-label="Mensagens"></button><button class="ic" id="mnb" aria-label="Menu" aria-expanded="false"></button></span><div id="mnp" hidden><div class="mit" data-a="notif"><button class="ic" id="ntb" tabindex="-1" aria-label="Notificações"></button><span>Notificações</span></div><div class="mit" id="mnmus"><button class="ic" tabindex="-1" aria-label="Músicas da turma">🎵</button><span>Músicas da turma</span></div><div class="mit" data-a="lvopen"><button class="ic" id="lvb" tabindex="-1" aria-label="Lives"></button><span>Lives</span></div><div class="mit" data-a="rklv"><button class="ic" id="rkb" tabindex="-1" aria-label="Lagarto Levels">🏆</button><span>Lagarto Levels</span></div><div class="mit" data-a="natal"><button class="ic" tabindex="-1" aria-label="Evento de Natal">🎄</button><span>Evento de Natal</span></div><div class="mit" data-aw="abrir"><button class="ic" tabindex="-1" aria-label="The Reel Awards">🏅</button><span>The Reel Awards</span></div><div class="mit" data-a="anonovo"><button class="ic" tabindex="-1" aria-label="Evento de Ano Novo">🎆</button><span>Evento de Ano Novo</span></div><div class="mit" data-a="settings"><button class="ic" id="stb" tabindex="-1" aria-label="Configurações"></button><span>Configurações</span></div></div></header>
+<header class="top"><span class="logo"><img class="lg" src="logo.png" alt=""><span class="lt">Lagarto Reels</span></span><span style="display:flex;align-items:center"><span class="mut" id="who"></span><button class="ic" id="dmb" data-a="dm" aria-label="Mensagens"></button><button class="ic" id="mnb" aria-label="Menu" aria-expanded="false"></button></span><div id="mnp" hidden><div class="mit" data-a="notif"><button class="ic" id="ntb" tabindex="-1" aria-label="Notificações"></button><span>Notificações</span></div><div class="mit" id="mnmus"><button class="ic" tabindex="-1" aria-label="Músicas da turma">🎵</button><span>Músicas da turma</span></div><div class="mit" data-a="lvopen"><button class="ic" id="lvb" tabindex="-1" aria-label="Lives"></button><span>Lives</span></div><div class="mit" data-a="rklv"><button class="ic" id="rkb" tabindex="-1" aria-label="Lagarto Levels">🏆</button><span>Lagarto Levels</span></div><div class="mit" data-a="moedas" id="mitlc" style="display:none"><button class="ic" tabindex="-1" aria-label="Lagarto Coins">🪙</button><span>Lagarto Coins</span></div><div class="mit" data-a="natal"><button class="ic" tabindex="-1" aria-label="Evento de Natal">🎄</button><span>Evento de Natal</span></div><div class="mit" data-aw="abrir"><button class="ic" tabindex="-1" aria-label="The Reel Awards">🏅</button><span>The Reel Awards</span></div><div class="mit" data-a="anonovo"><button class="ic" tabindex="-1" aria-label="Evento de Ano Novo">🎆</button><span>Evento de Ano Novo</span></div><div class="mit" data-a="settings"><button class="ic" id="stb" tabindex="-1" aria-label="Configurações"></button><span>Configurações</span></div></div></header>
 <main id="app"><div class="splash"><img src="logo.png" alt=""><b>Lagarto Reels</b><div class="lbar"><i></i></div></div></main>
 </div>
 <nav class="bar"></nav>
@@ -938,7 +938,10 @@ function msgEdit(){const ms=selMsgs();if(ms.length!==1)return;const m=ms[0];if(m
   modal(`<h3 style="margin:0 0 10px">Editar mensagem</h3><input class="sr" id="mei" maxlength="500" value="${esc(m.text)}" autocomplete="off" style="width:100%;margin:0 0 10px"><button class="btn" data-a="mesave" data-id="${esc(String(m.id))}">Salvar</button>`);
   const i=$('#mei');i.addEventListener('keydown',e=>{if(e.key==='Enter')msgSave(m.id)});setTimeout(()=>{i.focus();i.setSelectionRange(i.value.length,i.value.length)},50)}
 function postMenu(id){const p=POSTS.find(x=>x.id===id);if(!p||p.uid!==me)return;
-  modal(`<h3 style="margin:0 0 12px">Opções da publicação</h3><div style="display:grid;gap:8px"><button class="btn" data-a="pedit" data-id="${esc(id)}">Editar publicação</button><button class="btn g" style="color:#ed4956" data-a="pdelask" data-id="${esc(id)}">Excluir</button></div>`)}
+  modal(`<h3 style="margin:0 0 12px">Opções da publicação</h3><div style="display:grid;gap:8px"><button class="btn" data-a="pedit" data-id="${esc(id)}">Editar publicação</button>${p.type==='video'?`<button class="btn g" data-a="pmini" data-id="${esc(id)}">${p.mini?'Mover para Reels':'Transformar em vídeo post'}</button>`:''}<button class="btn g" style="color:#ed4956" data-a="pdelask" data-id="${esc(id)}">Excluir</button></div>`)}
+function postMini(id){const p=POSTS.find(x=>x.id===id);if(!p||p.uid!==me||p.type!=='video')return;
+  const d=Object.assign({},p);delete d.id;if(p.mini){delete d.mini;delete p.mini}else{d.mini=1;p.mini=1}
+  closeM();render();w(db.doc('posts/'+id).set(d));toast(p.mini?'Agora é um vídeo post':'Movido para Reels')}
 function postEdit(id){const p=POSTS.find(x=>x.id===id);if(!p||p.uid!==me)return;closeM();
   const V=p.type==='video',c=CAM={m:V?'reel':'post',edit:id,f:{type:V?'video/mp4':'image/jpeg'},u:p.url,er:0,cover:null};
   if(p.mu){c.mf={ex:1};c.mu=p.mu;c.mn=p.mn||'Música';c.ms=p.ms||0;c.me=p.me||30;c.md=Math.max(c.me,1);c.mv=p.mv==null?70:p.mv;c.vv=p.vv==null?100:p.vv;
@@ -1610,9 +1613,9 @@ function camUI(){const c=CAM,o=$('#cam'),bt=(a,v,t)=>`<button data-c="${a}" data
 <div class="cmsd"><button class="cmb" data-c="flip">${I('flip',22)}</button><button class="cmb ${c.tm?'on':''}" data-c="tm">${c.tm?c.tm+'s':I('clock',22)}</button><button class="cmb ${c.gr?'on':''}" data-c="gr">${I('grid',22)}</button></div>
 <div class="cmpn" id="cmpn" hidden><div><b>Proporção</b>${Object.keys(CMR).map(k=>`<button data-c="rt" data-v="${k}" class="${c.rt===k?'on':''}">${k}</button>`).join('')}</div><div><b>Qualidade</b>${Object.keys(LVQ).map(k=>`<button data-c="q" data-v="${k}" class="${c.q===k?'on':''}">${k}</button>`).join('')}</div><div><b>Tela</b><button data-c="ct" data-v="1" class="${c.ct?'on':''}">Inteira</button><button data-c="ct" data-v="0" class="${c.ct?'':'on'}">Preencher</button></div></div>
 <div class="cmnat" id="cmnat" hidden><b>Câmera do celular</b>${c.m==='reel'?'':`<label>${I('camera',20)} Tirar foto<input type="file" accept="image/*" capture="environment" hidden></label>`}<label>${I('reels',20)} Gravar vídeo<input type="file" accept="video/*" capture="environment" hidden></label><button data-c="nat">Cancelar</button></div><div class="cmzm" id="cmzm" hidden><input type="range" id="cmz" data-c="zm"></div></div>
-<div class="cmbt">${c.m==='reel'?`<div class="cmdu">${[15,30,60,90].map(s=>`<button data-c="dur" data-v="${s}" class="${c.dur===s?'on':''}">${s}s</button>`).join('')}</div>`:''}
+<div class="cmbt">${c.m==='reel'?`<div class="cmdu">${(c.vp?[15,30,60]:[15,30,60,90]).map(s=>`<button data-c="dur" data-v="${s}" class="${c.dur===s?'on':''}">${s}s</button>`).join('')}</div>`:''}
 <div class="cmsh"><label class="cmgl">${I('image',22)}<input type="file" id="cmg" accept="${c.m==='reel'?'video/*':'image/*,video/*'}"${c.m==='reel'?'':' multiple'} hidden></label><button class="cmsb" data-c="go"><i></i></button><button class="cmb" data-c="flip">${I('flip',22)}</button></div>
-<div class="cmmd"><button data-c="mode" data-v="post" class="${c.m==='post'?'on':''}">PUBLICAR</button><button data-c="mode" data-v="reel" class="${c.m==='reel'?'on':''}">REELS</button></div></div>`;camBar();camFit()}
+<div class="cmmd"><button data-c="mode" data-v="post" class="${c.m==='post'?'on':''}">PUBLICAR</button><button data-c="mode" data-v="video" class="${c.vp?'on':''}">VÍDEO POST</button><button data-c="mode" data-v="reel" class="${c.m==='reel'&&!c.vp?'on':''}">REELS</button></div></div>`;camBar();camFit()}
 function camFit(){const s=$('#cmst'),f=$('#cmfr'),c=CAM;if(!s||!f||!c)return;f.style.background='#000';
   if(c.ct){f.style.width='100%';f.style.height='100%';f.style.borderRadius='0'}
   else{const W=s.clientWidth,H=s.clientHeight,r=camR();let w=W,h=W/r;if(h>H){h=H;w=H*r}f.style.width=Math.round(w)+'px';f.style.height=Math.round(h)+'px';f.style.borderRadius='14px'}
@@ -1637,7 +1640,7 @@ function camClick(e){const t=e.target.closest('[data-c]');if(!t||!CAM)return;con
   else if(a==='ct'){c.ct=+v;camUI();camStart()}
   else if(a==='rt'||a==='q'){if(c.rec)return;c[a]=v;camUI();camStart()}
   else if(a==='dur'){c.dur=+v;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))}
-  else if(a==='mode'){if(c.rec||c.m===v)return;c.m=v;c.rt='9:16';camUI();camStart()}
+  else if(a==='mode'){if(c.rec||(c.vp?'video':c.m)===v)return;c.vp=v==='video';c.m=c.vp?'reel':v;c.rt=c.vp?'16:9':'9:16';if(c.vp&&c.dur>60)c.dur=60;camUI();camStart()}
   else if(a==='go')camGo()}
 addEventListener('scroll',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('cstr'))return;const n=t.children.length,i=Math.min(n-1,Math.max(0,Math.round(t.scrollLeft/(t.clientWidth||1)))),w=t.parentNode,c=w.querySelector('.cc');if(c)c.textContent=(i+1)+'/'+n;w.querySelectorAll('.cdt i').forEach((d,k)=>d.classList.toggle('on',k===i))},true);
 function camStrip(){const c=CAM,b=$('#cmks');if(!c||!b)return;const L=c.list||[];c.lu=c.lu||new Map();
@@ -1661,8 +1664,9 @@ function camRec(){const c=CAM,mt=['video/mp4','video/webm;codecs=vp9,opus','vide
 function camEnd(){MX.stop();if(CAM&&CAM.mu)URL.revokeObjectURL(CAM.mu);camStop();const o=$('#cam');if(o)o.hidden=true;const r=$('#cmr');if(r)r.remove();if(CAM&&CAM.u)URL.revokeObjectURL(CAM.u);CAM=null}
 function camReview(f){const c=CAM,er=c.str?((c.ct&&c.vr)?c.vr:camR()):0;camStop();$('#cam').hidden=true;if(f.type.startsWith('video/')){c.list=[]}else if(c.add){c.list=(c.list||[]).concat(c.pre||[f]).slice(0,10);c.add=0}else c.list=c.pre||[f];c.pre=null;c.f=c.list[0]||f;f=c.f;c.cover=null;c.er=er;c.u=URL.createObjectURL(f);const V=f.type.startsWith('video/');
   let o=$('#cmr');if(o)o.remove();o=document.createElement('div');o.id='cmr';document.body.appendChild(o);
-  o.innerHTML=`<div class="cmh"><button class="ic" data-r="back" aria-label="Voltar">${I('back',24)}</button><b>${V?'Novo reel':'Nova publicação'}</b></div>
+  o.innerHTML=`<div class="cmh"><button class="ic" data-r="back" aria-label="Voltar">${I('back',24)}</button><b>${V?'Novo vídeo':'Nova publicação'}</b></div>
 <div class="cmpv" id="cmpv" style="${c.er?`aspect-ratio:${c.er};width:${c.er>1?'min(300px,80%)':'150px'}`:''}">${V?`<video src="${c.u}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${c.u}" alt="">`}<button data-r="prev" style="top:10px">Ver prévia</button>${V?'<button data-r="cover" style="bottom:10px">Editar capa</button>':''}</div>${V?'':'<div class="cmks" id="cmks"></div>'}
+${V?'<div class="mut" style="padding:8px 14px 0">Publicar como:</div><div class="chips" id="cmas"><button class="chip" data-r="as" data-v="video">🎬 Vídeo post</button><button class="chip" data-r="as" data-v="reel">Reel</button></div>':''}
 <textarea id="pc" rows="3" maxlength="300" placeholder="Escreva uma legenda…"></textarea>
 <button class="cmrw" data-r="tag">${I('user',22)}<span style="flex:1">Marcar pessoas</span>›</button>
 ${V?`<div class="cmrw" style="cursor:default">${I('mic',22)}<span>Renomear áudio</span></div><input class="cmau" id="cmau" maxlength="40" placeholder="Áudio original" autocomplete="off">`:''}
@@ -1671,6 +1675,7 @@ ${V?`<div class="cmrw" style="cursor:default">${I('mic',22)}<span>Renomear áudi
 <div class="cmrw" style="cursor:default">${I('vol',22)}<span>Música</span></div><div class="cmmu" id="cmmu"></div>
 <div id="cmps" class="mut" style="padding:6px 14px"></div>
 <div class="cmft"><button class="btn g" data-r="drop">Descartar</button><button class="btn" id="cmpb" data-r="pub">Compartilhar</button></div>`;
+  if(V){c.as=null;const sel=x=>{c.as=x;o.querySelectorAll('#cmas .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===x))};if(c.vp)sel('video');else ehMini(f).then(m=>{if(CAM===c&&c.f===f&&!c.as)sel(m?'video':'reel')});o.addEventListener('click',e=>{const b=e.target.closest('[data-r="as"]');if(b)sel(b.dataset.v)})}
   mxPend(c);camMusUI();camStrip();o.onchange=e=>{if(e.target.id==='cmadd'){const fs=[...e.target.files].filter(x=>/^image\//.test(x.type));e.target.value='';c.list=(c.list||[]).concat(fs).slice(0,10);camStrip()}};
   o.onclick=e=>{const t=e.target.closest('[data-r]');if(!t)return;const a=t.dataset.r;
     if(a==='more'){c.add=1;o.remove();$('#cam').hidden=false;camUI();camStart();return}
@@ -1713,7 +1718,7 @@ async function camPub(V){const c=CAM,f=c.f,st=$('#cmps'),b=$('#cmpb');if(f.size>
       if(tr){d.mu=await up(tr.file,0,mp);d.ms=0;d.me=Math.floor(tr.dur*10)/10}else{d.mu=await up(c.mf,0,mp);d.ms=Math.round(c.ms*10)/10;d.me=Math.round(c.me*10)/10}
       d.mn=(c.mn||'').trim()||'Música';d.mv=Math.round(c.mv);if(V)d.vv=Math.round(c.vv)}
     const au=(($('#cmau')||{}).value||'').trim();if(V&&au)d.au=au;
-    ui.passo('Publicando',.3);await db.collection('posts').add(d);ui.fim();camEnd();tab=V?'reels':'home';render();toast('Publicado! 🦎')}
+    ui.passo('Publicando',.3);if(V&&(c.as?c.as==='video':await ehMini(f)))d.mini=1;await db.collection('posts').add(d);ui.fim();camEnd();tab=V&&!d.mini?'reels':'home';render();toast('Publicado! 🦎')}
   catch(e){console.error(e);ui.erro();st.textContent=(e&&e.message)||'Falha ao enviar.';b.disabled=false}}
 async function publish(){
   const f=pfile,st=$('#ps');if(!f){st.textContent='Tire uma foto, grave um vídeo ou escolha da galeria.';return}
@@ -1734,7 +1739,7 @@ const APPT=[
   {id:'coffee',n:'Café',bg:'#17110d',card:'#261c16',ac:'#e0a25c',mut:'#6b4d3a',tx:'#f6ece2'},
   {id:'vice',n:'Vice City',bg:'#14041f',card:'#261040',ac:'#ff4fa3',mut:'#7a3d8f',tx:'#fff0f8'},
   {id:'gift',n:'Caixa de presente 🎁',ev:'th_gift',bg:'#3b0c15',card:'#5a1424',ac:'#ffd35a',mut:'#a8404c',tx:'#fff3e6'}];
-const THEME_RE=/^(light|dark|forest|midnight|neon|coffee|vice|gift)$/;
+const THEME_RE=/^(light|dark|forest|midnight|neon|coffee|vice|gift|oceano|lava|coco)$/;
 const themeCur=()=>{const t=ls('theme','auto');return THEME_RE.test(t)?t:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')};
 function applyTheme(){const t=ls('theme','auto'),r=document.documentElement;if(THEME_RE.test(t))r.dataset.theme=t;else delete r.dataset.theme;r.classList.toggle('bw',ls('bw','0')==='1');r.classList.toggle('nopalm',ls('palm','1')==='0')}
 function settings(cat){
@@ -1954,6 +1959,7 @@ document.addEventListener('click',e=>{
   else if(a==='mesave')msgSave(id);
   else if(a==='pmenu')postMenu(id);
   else if(a==='pedit')postEdit(id);
+  else if(a==='pmini')postMini(id);
   else if(a==='pesave')postSave(id);
   else if(a==='pdelask')postDelAsk(id);
   else if(a==='pdelok'){closeM();w(db.doc('posts/'+id).delete());toast('Publicação excluída')}
@@ -3476,6 +3482,85 @@ delete v.dataset.sqo;v.innerHTML='';rkVer0(pfr);if(!box){box=document.createElem
 
 /* aviso diário da sequência */
 setInterval(function(){if(!me)return;rkDay();sqSync();var n=rkStreak(),d=new Date().toDateString();if(n&&ls('sqav_'+me,'')!==d){try{localStorage.setItem('sqav_'+me,d)}catch(e){}toast('🔥 Sequência: '+n+(n>1?' dias':' dia'))}},8000);
+</script>
+<script>
+/* ===== Lagarto Coins e Lagarto Shop: a partir de 26/12 ===== */
+(function(){
+const INI=new Date(2026,11,26).getTime(),FIM=new Date(2027,0,6).getTime(),TAXA=2;
+/* return days: coloque aqui datas 'AAAA-MM-DD' para os itens limitados voltarem */
+const RETORNO=[];
+const hoje=()=>new Date().toLocaleDateString('sv');
+const aberto=x=>!x.lim||(Date.now()>=INI&&Date.now()<FIM)||(x.lim===2&&Date.now()>=new Date(2027,11,26).getTime()&&Date.now()<new Date(2028,0,6).getTime())||RETORNO.includes(hoje());
+const ITENS=[
+ {id:'sh_mar',n:'Fundo do Mar',t:'fundo',p:250},{id:'sh_pantano',n:'Pântano do Lagarto',t:'fundo',p:300},
+ {id:'sh_oceano',n:'Oceano Ciano',t:'tema',p:400,th:'oceano'},{id:'sh_lava',n:'Lava',t:'tema',p:400,th:'lava'},
+ {id:'sh_gelo',n:'Moldura Gelo',t:'moldura',p:600},{id:'sh_abraco',n:'Lagarto Abraço',t:'moldura',p:800},
+ {id:'sh_oculos',n:'Lagarto de Óculos',t:'ícone',p:500},
+ {id:'sh_praia',n:'Praia ao Pôr do Sol',t:'fundo',p:350,lim:1},{id:'sh_coco',n:'Água de Coco',t:'tema',p:450,th:'coco',lim:1},
+ {id:'sh_verao',n:'Moldura Verão',t:'moldura',p:700,lim:1},{id:'sh_ferias',n:'Lagarto de Férias',t:'título',p:150,lim:1},
+ {id:'sh_reveillon',n:'Lagarto Réveillon',t:'ícone',p:500,lim:2}];
+const uri=x=>'data:image/svg+xml,'+encodeURIComponent(x);
+const S=(vb,c,e='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" ${e}>${c}</svg>`;
+const liz=(x,y,c,k)=>`<g transform="translate(${x} ${y}) scale(${k})" stroke="${c}" stroke-linecap="round" fill="none"><path d="M0 12C0 30 22 34 24 20" stroke-width="5"/><path d="M-14-8L-4-2M14-8L4-2M-14 16L-4 8M14 16L4 8" stroke-width="4"/><ellipse cy="3" rx="7" ry="14" fill="${c}" stroke="none"/><circle cy="-13" r="8" fill="${c}" stroke="none"/></g>`;
+const anim='<style>.a{animation:s 5s linear infinite}.v{animation:p 1.6s ease-in-out infinite alternate}@keyframes s{from{transform:translateY(60px)}to{transform:translateY(-220px);opacity:0}}@keyframes p{to{opacity:.15}}</style>';
+const fundo=c=>uri(S('0 0 400 700',anim+c,'preserveAspectRatio="xMidYMid slice"'));
+const FUNDOS={
+ sh_mar:fundo('<rect width="400" height="700" fill="#06406b"/>'+[[40,620,9],[90,480,5],[320,560,12],[350,380,6],[200,660,7],[150,300,4]].map(([x,y,r],i)=>`<circle class="a" style="animation-delay:${-i}s" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#bff4ff" stroke-width="2"/>`).join('')+'<path d="M40 700C80 620 10 590 50 520M350 700C310 630 390 600 345 540" fill="none" stroke="#1f9e66" stroke-width="14" stroke-linecap="round"/>'),
+ sh_pantano:fundo('<rect width="400" height="700" fill="#0e2a1b"/><circle cx="320" cy="90" r="40" fill="#f4f1c1"/><rect y="580" width="400" height="120" fill="#081a11"/>'+liz(200,560,'#5bd06a',2.5)+[[50,200],[300,260],[120,420],[350,470],[210,150],[80,520]].map(([x,y],i)=>`<circle class="v" style="animation-delay:${-i*.4}s" cx="${x}" cy="${y}" r="5" fill="#eaff6b"/>`).join('')),
+ sh_praia:fundo('<rect width="400" height="700" fill="#d9603a"/><circle cx="200" cy="420" r="90" fill="#ffd23f"/><rect y="420" width="400" height="180" fill="#155a8a"/><rect y="580" width="400" height="120" fill="#c9a870"/><path d="M60 640Q30 470 90 360" fill="none" stroke="#3a2010" stroke-width="14"/><path d="M90 360Q40 320 5 370M90 360Q130 310 180 350M90 360Q90 300 50 280" fill="none" stroke="#0f6b3c" stroke-width="16" stroke-linecap="round"/>')};
+const ICOS={sh_oculos:uri(S('0 0 512 512','<rect width="512" height="512" rx="112" fill="#123d2a"/><ellipse cx="256" cy="280" rx="170" ry="140" fill="#3ddc6e"/><rect x="110" y="200" width="130" height="90" rx="30"/><rect x="272" y="200" width="130" height="90" rx="30"/><path d="M230 225H282M180 340Q256 400 332 340" fill="none" stroke="#07102e" stroke-width="18" stroke-linecap="round"/>')),
+ sh_reveillon:uri(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Ícone Lagarto Reels de Ano Novo: claquete amarela com cauda de lagarto, chapéu de festa e fogos"><rect width="512" height="512" rx="112" fill="#000"/><g stroke="#ffd60a" stroke-width="8" stroke-linecap="round"><path d="M104 84.6V56" transform="rotate(0 104 108)"/><path d="M104 84.6V56" transform="rotate(45 104 108)"/><path d="M104 84.6V56" transform="rotate(90 104 108)"/><path d="M104 84.6V56" transform="rotate(135 104 108)"/><path d="M104 84.6V56" transform="rotate(180 104 108)"/><path d="M104 84.6V56" transform="rotate(225 104 108)"/><path d="M104 84.6V56" transform="rotate(270 104 108)"/><path d="M104 84.6V56" transform="rotate(315 104 108)"/></g><g stroke="#ff9f1c" stroke-width="8" stroke-linecap="round"><path d="M412 85.0V52" transform="rotate(0 412 112)"/><path d="M412 85.0V52" transform="rotate(45 412 112)"/><path d="M412 85.0V52" transform="rotate(90 412 112)"/><path d="M412 85.0V52" transform="rotate(135 412 112)"/><path d="M412 85.0V52" transform="rotate(180 412 112)"/><path d="M412 85.0V52" transform="rotate(225 412 112)"/><path d="M412 85.0V52" transform="rotate(270 412 112)"/><path d="M412 85.0V52" transform="rotate(315 412 112)"/></g><rect x="70" y="250" width="12" height="22" rx="3" fill="#ffd60a" transform="rotate(30 70 250)"/><rect x="438" y="262" width="12" height="22" rx="3" fill="#fff0a0" transform="rotate(-35 438 262)"/><rect x="92" y="388" width="12" height="22" rx="3" fill="#ff9f1c" transform="rotate(-40 92 388)"/><rect x="420" y="400" width="12" height="22" rx="3" fill="#ffd60a" transform="rotate(25 420 400)"/><rect x="196" y="66" width="12" height="22" rx="3" fill="#fff0a0" transform="rotate(45 196 66)"/><rect x="408" y="208" width="12" height="22" rx="3" fill="#ff9f1c" transform="rotate(60 408 208)"/><path d="M234 232L240 195L275 164L269 138L320 92L310 138L314 164L276 196L280 232Z" fill="#ffc61a"/><path d="M320 92L292 117L312 130Z" fill="#fff0a0"/><rect x="150" y="230" width="212" height="60" rx="12" fill="#ffc61a"/><ellipse cx="338" cy="240" rx="0" ry="0"/><path d="M196 230L232 290M254 230L290 290M312 230L348 290" stroke="#000" stroke-width="11"/><rect x="150" y="300" width="212" height="142" rx="40" fill="#ffc61a"/><rect x="150" y="300" width="212" height="50" fill="#ffc61a"/><path d="M232 336L292 371L232 406Z" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round"/><path d="M362 402Q318 408 322 442Q362 442 362 402Z" fill="#fff0a0"/><circle cx="330" cy="248" r="0"/><g transform="rotate(-22 178 230)"><path d="M178 122L218 234H138Z" fill="#ffe45c"/><path d="M164 161L197 176M151 197L209 217" stroke="#ff9f1c" stroke-width="12"/><circle cx="178" cy="122" r="18" fill="#fff"/></g></svg>`)};
+/* temas */
+[['oceano','sh_oceano','Oceano Ciano','#04102e','#0e2257','#22e0f5','#3a5a9a','#e6fbff'],['lava','sh_lava','Lava','#0c0605','#22110c','#ff6a13','#7a3a20','#fff1e8'],['coco','sh_coco','Água de Coco','#10301f','#1b4a32','#e8d8ad','#4f8a68','#fbf6e6']].forEach(([id,ev,n,bg,card,ac,mut,tx])=>{
+ APPT.push({id,ev,n,bg,card,ac,mut,tx});document.head.insertAdjacentHTML('beforeend',`<style>:root[data-theme="${id}"]{--bg:${bg};--fg:${tx};--mut:#a9b4bd;--bd:${mut};--card:${card};--ac:${ac}}</style>`)});
+/* molduras e título */
+const anel=(c,w)=>`<circle cx="60" cy="60" r="47" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+const gira=(c,d)=>c.map((h,i)=>`<g transform="rotate(${i*360/c.length} 60 60)">${h}</g>`).join('');
+FRM.list.push(
+ {id:'sh_gelo',n:'Gelo',an:1,ev:'sh_gelo',h:()=>S('0 0 120 120',anel('#9fe8ff',6)+gira(Array(8).fill('<path class="qtw" d="M60 4l5 10l-5 10l-5-10z" fill="#fff" stroke="#5ac8f0"/>'))) },
+ {id:'sh_abraco',n:'Lagarto Abraço',an:1,ev:'sh_abraco',h:()=>S('0 0 120 120','<g class="qsp"><path d="M60 13A47 47 0 1 1 20 35" fill="none" stroke="#4fd66a" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="13" r="10" fill="#4fd66a"/><circle cx="57" cy="9" r="2.5"/><circle cx="57" cy="17" r="2.5"/><path d="M95 29l10-7M103 80l11 5M62 107l1 12M17 80l-11 6" stroke="#4fd66a" stroke-width="5" stroke-linecap="round"/></g>')},
+ {id:'sh_verao',n:'Verão',an:1,ev:'sh_verao',h:()=>S('0 0 120 120',anel('#1fb6e8',8)+'<g class="qsp"><circle cx="60" cy="60" r="47" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 14"/>'+liz(60,13,'#4fd66a',.45)+'</g>')});
+const tt0=ttAll;window.ttAll=()=>tt0().concat({id:'sh_ferias',t:'Lagarto de Férias',c:'#ff9f1c',ev:'sh_ferias'});
+/* posse e equipados */
+let D={conv:0,itens:[],bg:'',ico:''},BG={},ocupado=false,carregou='';
+const meus=()=>{try{return JSON.parse(localStorage.getItem('lc_'+me))||[]}catch(e){return[]}};
+const has0=evHas,show0=frShow,head0=czHead;
+window.evHas=k=>String(k).startsWith('sh_')?meus().includes(k):has0(k);
+window.frShow=f=>String(f.id).startsWith('sh_')?true:show0(f);
+window.czHead=u=>{const h=head0(u),f=FUNDOS[BG[u]];return f?{c:'pcz dk '+h.c.split(' ').pop(),s:`background:url('${f}') center/cover`}:h};
+function icone(){try{if(window.LRTela&&LRTela.icone)LRTela.icone(D.ico==='sh_oculos'?'Oculos':D.ico==='sh_reveillon'?'Reveillon':'Padrao')}catch(e){}const u=ICOS[D.ico];if(!u)return;document.querySelectorAll('img.lg,.splash img,link[rel=icon]').forEach(e=>{if(e.tagName==='LINK')e.href=u;else e.src=u})}
+async function ler(){const r=chk(await sb.from('docs').select('data').eq('col','moedas').eq('id',me).maybeSingle());D=Object.assign({conv:0,itens:[],bg:'',ico:''},(r.data&&r.data.data)||{});BG[me]=D.bg;try{localStorage.setItem('lc_'+me,JSON.stringify(D.itens))}catch(e){}}
+async function gravar(n){chk(await sb.from('docs').upsert({col:'moedas',id:me,data:n}));D=n;BG[me]=n.bg;try{localStorage.setItem('lc_'+me,JSON.stringify(n.itens))}catch(e){}}
+async function iniciar(){if(!me||carregou===me||Date.now()<INI||typeof sb==='undefined'||!sb)return;carregou=me;
+ try{await ler();const r=chk(await sb.from('docs').select('id,data').eq('col','moedas'));(r.data||[]).forEach(x=>BG[x.id]=(x.data||{}).bg);icone();render()}catch(e){console.warn('moedas',e);carregou=''}}
+const mostra=()=>{const m=document.getElementById('mitlc');if(m&&Date.now()>=INI)m.style.display='';iniciar()};
+mostra();setInterval(mostra,4000);
+/* ganhos só de posts feitos a partir de 26/12 */
+function ganhos(){const dia={},ids=new Set();let post=0;
+ POSTS.filter(p=>p.uid===me&&p.ts>=INI).sort((a,b)=>a.ts-b.ts).forEach(p=>{ids.add(p.id);const k=new Date(p.ts).toDateString();dia[k]=(dia[k]||0)+1;if(dia[k]<=3)post+=10});
+ const uniq=l=>new Set(l.filter(x=>x.uid!==me&&ids.has(x.pid)).map(x=>x.pid+'|'+x.uid)).size;
+ return post+uniq(LK)*2+uniq(CM)*3}
+const saldo=()=>Math.max(0,D.conv+ganhos()-ITENS.filter(x=>D.itens.includes(x.id)).reduce((a,x)=>a+x.p,0));
+const ic=n=>`<svg width="${n}" height="${n}" viewBox="0 0 200 200" style="vertical-align:middle"><path d="M118 10H82A72 90 0 0 0 82 190H118Z" fill="#1746b0" stroke="#07102e" stroke-width="9" stroke-linejoin="round"/><g stroke="#07102e" stroke-width="6" stroke-linecap="round"><path d="M16 62l22 6M11 92l23 3M12 122l23-3M20 150l22-8M42 172l19-13M42 30l19 12"/></g><ellipse cx="118" cy="100" rx="72" ry="90" fill="#22e0f5" stroke="#07102e" stroke-width="9"/><path d="M180 70C200 130 165 190 118 186C90 184 68 165 56 140C80 185 180 185 180 70Z" fill="#0fa8cc"/><ellipse cx="118" cy="100" rx="52" ry="68" fill="#14338c" stroke="#07102e" stroke-width="7"/><path d="M94 50Q94 44 100 44H122Q128 44 128 50V118H150Q156 118 156 124V148Q156 154 150 154H100Q94 154 94 148Z" fill="#07102e" stroke="#07102e" stroke-width="12" stroke-linejoin="round" transform="translate(-9 6)"/><path d="M94 50Q94 44 100 44H122Q128 44 128 50V118H150Q156 118 156 124V148Q156 154 150 154H100Q94 154 94 148Z" fill="#7df3ff" stroke="#07102e" stroke-width="7" stroke-linejoin="round"/><path d="M103 56V110" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M62 70Q72 34 100 20" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="58" cy="88" r="5" fill="#fff"/><path d="M178 4Q178 26 200 26Q178 26 178 48Q178 26 156 26Q178 26 178 4Z" fill="#fff" stroke="#07102e" stroke-width="3" stroke-linejoin="round"/><path d="M188 158Q188 172 202 172Q188 172 188 186Q188 172 174 172Q188 172 188 158Z" fill="#fff" stroke="#07102e" stroke-width="3" stroke-linejoin="round"/></svg>`;
+function previa(x){const f=x.t==='fundo'?FUNDOS[x.id]:x.t==='ícone'?ICOS[x.id]:'';
+ if(f)return `<img src="${f}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px">`;
+ if(x.t==='moldura')return `<span style="width:64px;height:64px">${FRM.get(x.id)}</span>`;
+ const th=APPT.find(a=>a.id===x.th);return `<span style="width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;background:${th?th.card:'#ff9f1c'};color:${th?th.ac:'#000'}">${th?'●':'🏷️'}</span>`}
+function tela(){const pode=Math.floor(gXp()/TAXA);
+ const linhas=ITENS.filter(x=>aberto(x)||D.itens.includes(x.id)).map(x=>{const tem=D.itens.includes(x.id),eq=D.bg===x.id||D.ico===x.id,usa=x.t==='fundo'||x.t==='ícone';
+  return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0">${previa(x)}<span style="flex:1"><b>${x.n}</b><div class="mut" style="font-size:12px">${x.t}${x.lim?' · limitado':''}</div></span>${!tem?`<button class="btn" data-lcb="${x.id}">${x.p}</button>`:usa?`<button class="btn g" data-lcu="${x.id}">${eq?'Tirar':'Usar'}</button>`:'<span class="mut">Você tem</span>'}</div>`}).join('');
+ modal(`<div style="text-align:center">${ic(90)}<h3 style="margin:6px 0">${saldo()} Lagarto Coins</h3></div>
+ <p class="mut">Post ou reel: 10 (até 3 por dia) · curtida: 2 · comentário: 3</p>
+ ${pode?`<button class="btn" data-lcx="1">Trocar ${pode*TAXA} XP de Natal por ${pode} coins</button>`:''}
+ <h3>Lagarto Shop</h3>${linhas}
+ <p class="mut" style="font-size:12px">Temas: Configurações > Aparência. Molduras e título: Editar perfil. Ícone: na tela inicial só muda no APK 1.5 ou mais novo; no navegador muda só dentro do app.</p>`)}
+async function acao(fn){if(ocupado)return;ocupado=true;try{await ler();await fn();tela()}catch(e){console.error(e);toast('Não foi possível concluir. Tente de novo.')}ocupado=false}
+document.addEventListener('click',e=>{if(!me||Date.now()<INI)return;const q=a=>e.target.closest(a);let t;
+ if(q('[data-a="moedas"]')){if(EVL!==me){evLoad();toast('Carregando seu XP, tente de novo.');return}acao(()=>{})}
+ else if(q('[data-lcx]')){if(confirm('Trocar seu XP de Natal por coins? Não dá para desfazer.'))acao(async()=>{const n=Math.floor(gXp()/TAXA);if(!n)return;await gravar({...D,conv:D.conv+n});gXpSet(gXp()-n*TAXA);toast('+'+n+' coins!')})}
+ else if(t=q('[data-lcb]')){const x=ITENS.find(i=>i.id===t.dataset.lcb);if(confirm('Comprar '+x.n+' por '+x.p+' coins?'))acao(async()=>{if(D.itens.includes(x.id)||!aberto(x))return;if(saldo()<x.p){toast('Coins insuficientes');return}await gravar({...D,itens:[...D.itens,x.id]});toast('Comprado!')})}
+ else if(t=q('[data-lcu]')){const id=t.dataset.lcu;acao(async()=>{const k=FUNDOS[id]?'bg':'ico';await gravar({...D,[k]:D[k]===id?'':id});if(k==='ico'){icone();if(!D.ico)location.reload()}render()})}});
+})();
 </script>
 </body>
 </html>
