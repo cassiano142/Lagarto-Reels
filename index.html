@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lagarto Reels</title>
 <meta name="theme-color" content="#2e9e4f">
-<script>try{var _t=localStorage.getItem("theme");if(/^(light|dark|forest|midnight|neon|coffee|vice|gift|oceano|lava|coco)$/.test(_t))document.documentElement.dataset.theme=_t;if(localStorage.getItem("bw")==="1")document.documentElement.classList.add("bw");if(localStorage.getItem("palm")==="0")document.documentElement.classList.add("nopalm")}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("theme");if(/^(light|dark|forest|midnight|neon|coffee|vice|gift|oceano|lava|coco|virada)$/.test(_t))document.documentElement.dataset.theme=_t;if(localStorage.getItem("bw")==="1")document.documentElement.classList.add("bw");if(localStorage.getItem("palm")==="0")document.documentElement.classList.add("nopalm")}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -1739,7 +1739,7 @@ const APPT=[
   {id:'coffee',n:'Café',bg:'#17110d',card:'#261c16',ac:'#e0a25c',mut:'#6b4d3a',tx:'#f6ece2'},
   {id:'vice',n:'Vice City',bg:'#14041f',card:'#261040',ac:'#ff4fa3',mut:'#7a3d8f',tx:'#fff0f8'},
   {id:'gift',n:'Caixa de presente 🎁',ev:'th_gift',bg:'#3b0c15',card:'#5a1424',ac:'#ffd35a',mut:'#a8404c',tx:'#fff3e6'}];
-const THEME_RE=/^(light|dark|forest|midnight|neon|coffee|vice|gift|oceano|lava|coco)$/;
+const THEME_RE=/^(light|dark|forest|midnight|neon|coffee|vice|gift|oceano|lava|coco|virada)$/;
 const themeCur=()=>{const t=ls('theme','auto');return THEME_RE.test(t)?t:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')};
 function applyTheme(){const t=ls('theme','auto'),r=document.documentElement;if(THEME_RE.test(t))r.dataset.theme=t;else delete r.dataset.theme;r.classList.toggle('bw',ls('bw','0')==='1');r.classList.toggle('nopalm',ls('palm','1')==='0')}
 function settings(cat){
@@ -3078,7 +3078,7 @@ function rkBase(s){var r=LVL[me]||{},b=null;try{b=JSON.parse(ls('rk2base_'+me,'n
 function s1of(){var r=LVL[me]||{},p=P[me]||{};rkMig();return Math.max(+p.s1||0,+r.mx||0,+ls('rkmax_'+me,0),p.s===2?0:+p.rk||0)}
 function mxp(){var p=P[me]||{};return p.s===2?+p.xp||0:0}
 var RKSHOP=[['lv100',100,200],['lv300',300,500],['lv600',600,900]];
-function rkShopXp(){var a=rkArr('rk2shop_'+me);return RKSHOP.reduce(function(t,x){return t+(a.indexOf(x[0])>=0?x[1]:0)},0)+rkRepN()*100}
+function rkShopXp(){var a=rkArr('rk2shop_'+me);return RKSHOP.reduce(function(t,x){return t+(a.indexOf(x[0])>=0?x[1]:0)},0)+rkRepN()*100+a.reduce(function(t,k){return t+(/^ano:/.test(k)?+k.split(':')[2]||0:0)},0)}
 /* doação de XP de Natal: vai como mensagem no chat e o amigo recebe sozinho */
 function doarTela(){var am=FL.filter(function(f){return f.from===me&&fst(f.to)==='ok'&&P[f.to]});
   if(!am.length){toast('Siga alguém para poder doar.');return}
@@ -3408,13 +3408,30 @@ setInterval(repNatal,5000);
 var ANO_T=new Date(2026,11,26).getTime();
 function anoPts(r,n,f){var o='';for(var i=0;i<n;i++){var d=i*360/n,a=d*Math.PI/180;o+=f(60+r*Math.sin(a),60-r*Math.cos(a),i,d)}return o}
 var ANO_G='<defs><linearGradient id="anog" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#e0a800"/><stop offset="1" stop-color="#8a5a00"/></linearGradient></defs>';
+var anoBr=function(x,y,s,c,d){return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><path transform="scale('+s+')" d="M0-8L1.8-1.8L8 0L1.8 1.8L0 8L-1.8 1.8L-8 0L-1.8-1.8Z" fill="'+c+'"><animate attributeName="opacity" values="1;.2;1" dur="1.6s" begin="'+d+'s" repeatCount="indefinite"/></path></g>'};
+var anoAn=function(r,c,w,e){return '<circle cx="60" cy="60" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" '+(e||'')+'/>'};
+var anoGi=function(s,h){return '<g>'+h+'<animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="'+s+'s" repeatCount="indefinite"/></g>'};
+var anoFg=function(x,y,c,d){return '<g transform="translate('+x+' '+y+')"><g>'+anoPts(0,1,function(){var o='';for(var i=0;i<10;i++)o+='<g transform="rotate('+i*36+')"><path d="M0-6V-13" stroke="'+c+'" stroke-width="2.2" stroke-linecap="round"/><circle cy="-16" r="1.4" fill="#fff"/></g>';return o})+'<animateTransform attributeName="transform" type="scale" values=".2;1;1.1" dur="1.8s" begin="'+d+'s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0" dur="1.8s" begin="'+d+'s" repeatCount="indefinite"/></g></g>'};
+var ANO_S={
+fogos:function(){return '<svg viewBox="0 0 120 120" overflow="visible">'+anoAn(47,'#140d36',10)+anoAn(52,'#7b5cff',2)+anoAn(42,'#ffd60a',1.5)+anoGi(14,anoPts(47,14,function(x,y,i){return anoBr(x,y,i%2?.3:.5,['#fff','#ffd60a','#19e6ff'][i%3],i*.11)}))+anoFg(20,22,'#ff4fa3',0)+anoFg(101,30,'#19e6ff',.6)+anoFg(90,100,'#ffd60a',1.2)+'</svg>'},
+ouro:function(){return '<svg viewBox="0 0 120 120" overflow="visible">'+ANO_G+anoAn(47,'url(#anog)',9)+anoAn(52.5,'#fff2a8',1.2)+anoAn(41.5,'#fff2a8',1)+anoPts(47,28,function(x,y){return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.1" fill="#fff8d0"/>'})+anoGi(6,anoAn(47,'#fff',3,'stroke-dasharray="26 270" opacity=".7"'))+anoBr(25,24,.9,'#fff',0)+anoBr(96,24,.6,'#fff',.5)+anoBr(108,70,.7,'#ffe98a',1)+'<rect x="33" y="96" width="54" height="19" rx="9.5" fill="#1b1147" stroke="url(#anog)" stroke-width="2.5"/><text x="60" y="110" font-size="13" font-weight="900" text-anchor="middle" fill="#ffe98a">2027</text></svg>'},
+brinde:function(){var t=function(x,r){return '<g transform="translate('+x+' 98) rotate('+r+')"><path d="M-8-13H8Q8 2 0 3Q-8 2-8-13Z" fill="#ffd966" stroke="#fff" stroke-width="1.8"/><path d="M0 3V14M-6 15H6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>'},b='';[[14,70,3,0],[106,62,4,.7],[20,40,2,1.3],[100,38,2.5,.3],[60,9,3,1]].forEach(function(p){b+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="none" stroke="#ffe9a8" stroke-width="1.4"><animate attributeName="cy" values="'+p[1]+';'+(p[1]-16)+'" dur="2s" begin="'+p[3]+'s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" begin="'+p[3]+'s" repeatCount="indefinite"/></circle>'});return '<svg viewBox="0 0 120 120" overflow="visible">'+ANO_G+anoAn(47,'url(#anog)',7)+anoAn(47,'#fff6cf',3,'stroke-dasharray="2 8" stroke-linecap="round"')+b+t(47,18)+t(73,-18)+anoBr(60,84,.8,'#fff',.2)+'</svg>'},
+relogio:function(){return '<svg viewBox="0 0 120 120" overflow="visible">'+ANO_G+anoAn(48,'#0b1437',11)+anoAn(54,'url(#anog)',2.5)+anoAn(42,'url(#anog)',2)+anoPts(48,12,function(x,y,i){return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(i%3?1.4:2.6)+'" fill="#ffe98a"/>'})+anoGi(4,'<path d="M60 17V4" stroke="#19e6ff" stroke-width="3.5" stroke-linecap="round"/>')+anoBr(60,8,1,'#fff',0)+'</svg>'},
+aurora:function(){var R=' repeatCount="indefinite"';
+var onda=function(r,a,n,f){var d='';for(var i=0;i<=90;i++){var t=i*Math.PI/45,q=r+a*Math.sin(n*t+f);d+=(i?'L':'M')+(60+q*Math.sin(t)).toFixed(1)+' '+(60-q*Math.cos(t)).toFixed(1)}return d+'Z'};
+var fita=function(d,c,w,o,s,v){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" opacity="'+o+'" stroke-linejoin="round"><animateTransform attributeName="transform" type="rotate" from="'+(v?360:0)+' 60 60" to="'+(v?0:360)+' 60 60" dur="'+s+'s"'+R+'/></path>'};
+var cor=['#3dffb0','#2ee6ff','#7b8cff','#c261ff','#ff6fd8','#c261ff','#7b8cff','#2ee6ff'];
+var raios=anoPts(48,40,function(x,y,i,g){var h=4+9*Math.abs(Math.sin(i*.63))*(.6+.4*Math.abs(Math.cos(i*1.9)));return '<path transform="rotate('+g+' 60 60)" d="M60 12v-'+h.toFixed(1)+'" stroke="'+cor[Math.floor(i/5)]+'" stroke-width="2.6" stroke-linecap="round"><animate attributeName="opacity" values=".9;.15;.9" dur="2.8s" begin="-'+(i%10*.28).toFixed(2)+'s"'+R+'/></path>'});
+return '<svg viewBox="0 0 120 120" overflow="visible">'+anoAn(47,'#2ee6ff',15,'opacity=".14"')+'<g>'+raios+'<animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="24s"'+R+'/></g>'+anoAn(46.5,'#08143a',8)+fita(onda(47,2.4,5,0),'#3dffb0',3.6,.95,9,0)+fita(onda(47,2.8,4,2),'#c261ff',3,.85,13,1)+fita(onda(46.5,2,7,4),'#2ee6ff',1.8,.9,7,0)+anoAn(43,'#d8fff4',1.2,'opacity=".8"')+anoBr(94,22,1,'#fff',0)+anoBr(20,92,.7,'#d8fff4',.5)+anoBr(106,76,.5,'#fff',1)+'</svg>'}};
 FRM.list.push(
-{id:'ano_fogos',n:'Fogos de Ano Novo',an:1,at:ANO_T,h:function(){var C=['#ffd60a','#ff4fa3','#19e6ff','#ffffff'];return '<svg viewBox="0 0 120 120">'+ANO_G+'<circle cx="60" cy="60" r="46" fill="none" stroke="#1b1147" stroke-width="7"/><circle cx="60" cy="60" r="46" fill="none" stroke="url(#anog)" stroke-width="2.5"/>'+anoPts(46,6,function(x,y,i){var c=C[i%4],g='';for(var k=0;k<8;k++){var a=k*45*Math.PI/180;g+='<line x1="'+(Math.sin(a)*3).toFixed(1)+'" y1="'+(-Math.cos(a)*3).toFixed(1)+'" x2="'+(Math.sin(a)*9).toFixed(1)+'" y2="'+(-Math.cos(a)*9).toFixed(1)+'" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/>'}return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><g class="zfw" style="animation-delay:'+(i*.3).toFixed(1)+'s">'+g+'<circle r="2" fill="'+c+'"/></g></g>'})+'</svg>'}},
-{id:'ano_2027',n:'Ouro 2027',an:0,at:ANO_T,h:function(){var C=['#ff4fa3','#19e6ff','#ffd60a','#7be08f'];return '<svg viewBox="0 0 120 120">'+ANO_G+'<circle cx="60" cy="60" r="46" fill="none" stroke="url(#anog)" stroke-width="6"/><circle cx="60" cy="60" r="40.5" fill="none" stroke="url(#anog)" stroke-width="1.2"/>'+anoPts(46,18,function(x,y,i){return i===0?'':'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.9" fill="'+C[i%4]+'"/>'})+'<rect x="39" y="3" width="42" height="16" rx="8" fill="#1b1147" stroke="url(#anog)" stroke-width="1.5"/><text x="60" y="15" font-size="11.5" font-weight="900" text-anchor="middle" fill="#ffd60a">2027</text></svg>'}},
-{id:'ano_champ',n:'Brinde',an:1,at:ANO_T,h:function(){return '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#f6e7b4" stroke-width="6"/><circle cx="60" cy="60" r="46" fill="none" stroke="#e0a800" stroke-width="6" stroke-dasharray="3 9"/>'+anoPts(44,12,function(x,y,i){return '<circle class="zbu" style="animation-delay:'+((i%6)*.35).toFixed(2)+'s" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(i%2?2.2:3)+'" fill="#fff8d6" stroke="#e0a800" stroke-width=".8"/>'})+'<text x="96" y="28" font-size="22" text-anchor="middle" transform="rotate(20 96 28)">🥂</text></svg>'}}
+{id:'ano_fogos',n:'Fogos de Ano Novo',an:1,at:ANO_T,ev:'sh_fogos',h:function(){return ANO_S.fogos()}},
+{id:'ano_2027',n:'Ouro 2027',an:1,at:ANO_T,ev:'sh_ouro',h:function(){return ANO_S.ouro()}},
+{id:'ano_champ',n:'Brinde',an:1,at:ANO_T,ev:'sh_champ',h:function(){return ANO_S.brinde()}},
+{id:'sh_meianoite',n:'Meia-Noite',an:1,at:ANO_T,ev:'sh_meianoite',h:function(){return ANO_S.relogio()}},
+{id:'sh_aurora',n:'Aurora',an:1,at:ANO_T,ev:'sh_aurora',h:function(){return ANO_S.aurora()}}
 );
 function anoOpen(){var on=Date.now()>=ANO_T,it=FRM.list.filter(function(f){return f.at}).map(function(f){return '<div class="anoi'+(on?'':' lk')+'"><span class="anov"><span class="anos"><span class="frl" style="left:0;top:0">'+f.h()+'</span><span class="anoa">🦎</span></span></span><b>'+f.n+'</b><small>'+(on?'Moldura':'🔒 Moldura')+'</small></div>'}).join('')+'<div class="anoi'+(on?'':' lk')+'"><span class="anov" style="display:flex;align-items:center;justify-content:center">'+ttChip({t:'Ano Novo 2027',c:'#c98a00'})+'</span><b>Título</b><small>'+(on?'Título do perfil':'🔒 Título')+'</small></div>';
-  modal('<h3>🎆 Evento de Ano Novo</h3>'+cdBanner('an')+'<b style="display:block;margin:4px 0 8px">Itens do evento</b><div class="anog">'+it+'</div><p class="mut" style="font-size:13px;margin:0 0 10px">'+(on?'O Evento de Ano Novo do Lagarto Reels já começou! 🎉 Equipe seus itens exclusivos no perfil.':'O Evento de Ano Novo do Lagarto Reels começa no dia 26/12 e libera molduras e um título exclusivos. Fique de olho!')+'</p>'+(on?'<button class="btn" data-a="editprof">Equipar moldura e título</button>':''))}
+  modal('<h3>🎆 Evento de Ano Novo</h3>'+cdBanner('an')+'<div id="anox"></div><b style="display:block;margin:4px 0 8px">Itens do evento</b><div class="anog">'+it+'</div><p class="mut" style="font-size:13px;margin:0 0 10px">'+(on?'O Evento de Ano Novo do Lagarto Reels já começou! 🎉 Complete as missões para liberar os itens.':'O Evento de Ano Novo do Lagarto Reels começa no dia 26/12 e libera molduras, títulos, fundo e tema exclusivos. Fique de olho!')+'</p>'+(on?'<button class="btn" data-a="editprof">Equipar moldura e título</button>':''));if(window.anoExtra)anoExtra()}
 /* ===== Aviso "continua vivo" (aparece só uma vez) ===== */
 function eosShow(){var k='aviso_vivo';try{if(localStorage.getItem(k))return}catch(e){}if(eosShow.d||document.getElementById('eos'))return;eosShow.d=1;
   var o=document.createElement('div');o.id='eos';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
@@ -3486,7 +3503,7 @@ setInterval(function(){if(!me)return;rkDay();sqSync();var n=rkStreak(),d=new Dat
 <script>
 /* ===== Lagarto Coins e Lagarto Shop: a partir de 26/12 ===== */
 (function(){
-const INI=new Date(2026,11,26).getTime(),FIM=new Date(2027,0,6).getTime(),TAXA=2;
+const INI=new Date(2026,11,26).getTime(),FIM=new Date(2027,0,6).getTime(),TAXA=2,TROCA=new Date(2026,11,27).getTime(); /* loja aberta já; troca de XP só a partir de 27/12 */
 /* return days: coloque aqui datas 'AAAA-MM-DD' para os itens limitados voltarem */
 const RETORNO=[];
 const hoje=()=>new Date().toLocaleDateString('sv');
@@ -3498,7 +3515,8 @@ const ITENS=[
  {id:'sh_oculos',n:'Lagarto de Óculos',t:'ícone',p:500},
  {id:'sh_praia',n:'Praia ao Pôr do Sol',t:'fundo',p:350,lim:1},{id:'sh_coco',n:'Água de Coco',t:'tema',p:450,th:'coco',lim:1},
  {id:'sh_verao',n:'Moldura Verão',t:'moldura',p:700,lim:1},{id:'sh_ferias',n:'Lagarto de Férias',t:'título',p:150,lim:1},
- {id:'sh_reveillon',n:'Lagarto Réveillon',t:'ícone',p:500,lim:2}];
+ {id:'sh_reveillon',n:'Lagarto Réveillon',t:'ícone',p:500,lim:2},
+ {id:'sh_ceu',n:'Céu de Fogos',t:'fundo',p:0,premio:1}];
 const uri=x=>'data:image/svg+xml,'+encodeURIComponent(x);
 const S=(vb,c,e='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" ${e}>${c}</svg>`;
 const liz=(x,y,c,k)=>`<g transform="translate(${x} ${y}) scale(${k})" stroke="${c}" stroke-linecap="round" fill="none"><path d="M0 12C0 30 22 34 24 20" stroke-width="5"/><path d="M-14-8L-4-2M14-8L4-2M-14 16L-4 8M14 16L4 8" stroke-width="4"/><ellipse cy="3" rx="7" ry="14" fill="${c}" stroke="none"/><circle cy="-13" r="8" fill="${c}" stroke="none"/></g>`;
@@ -3510,8 +3528,13 @@ const FUNDOS={
  sh_praia:fundo('<rect width="400" height="700" fill="#d9603a"/><circle cx="200" cy="420" r="90" fill="#ffd23f"/><rect y="420" width="400" height="180" fill="#155a8a"/><rect y="580" width="400" height="120" fill="#c9a870"/><path d="M60 640Q30 470 90 360" fill="none" stroke="#3a2010" stroke-width="14"/><path d="M90 360Q40 320 5 370M90 360Q130 310 180 350M90 360Q90 300 50 280" fill="none" stroke="#0f6b3c" stroke-width="16" stroke-linecap="round"/>')};
 const ICOS={sh_oculos:uri(S('0 0 512 512','<rect width="512" height="512" rx="112" fill="#123d2a"/><ellipse cx="256" cy="280" rx="170" ry="140" fill="#3ddc6e"/><rect x="110" y="200" width="130" height="90" rx="30"/><rect x="272" y="200" width="130" height="90" rx="30"/><path d="M230 225H282M180 340Q256 400 332 340" fill="none" stroke="#07102e" stroke-width="18" stroke-linecap="round"/>')),
  sh_reveillon:uri(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Ícone Lagarto Reels de Ano Novo: claquete amarela com cauda de lagarto, chapéu de festa e fogos"><rect width="512" height="512" rx="112" fill="#000"/><g stroke="#ffd60a" stroke-width="8" stroke-linecap="round"><path d="M104 84.6V56" transform="rotate(0 104 108)"/><path d="M104 84.6V56" transform="rotate(45 104 108)"/><path d="M104 84.6V56" transform="rotate(90 104 108)"/><path d="M104 84.6V56" transform="rotate(135 104 108)"/><path d="M104 84.6V56" transform="rotate(180 104 108)"/><path d="M104 84.6V56" transform="rotate(225 104 108)"/><path d="M104 84.6V56" transform="rotate(270 104 108)"/><path d="M104 84.6V56" transform="rotate(315 104 108)"/></g><g stroke="#ff9f1c" stroke-width="8" stroke-linecap="round"><path d="M412 85.0V52" transform="rotate(0 412 112)"/><path d="M412 85.0V52" transform="rotate(45 412 112)"/><path d="M412 85.0V52" transform="rotate(90 412 112)"/><path d="M412 85.0V52" transform="rotate(135 412 112)"/><path d="M412 85.0V52" transform="rotate(180 412 112)"/><path d="M412 85.0V52" transform="rotate(225 412 112)"/><path d="M412 85.0V52" transform="rotate(270 412 112)"/><path d="M412 85.0V52" transform="rotate(315 412 112)"/></g><rect x="70" y="250" width="12" height="22" rx="3" fill="#ffd60a" transform="rotate(30 70 250)"/><rect x="438" y="262" width="12" height="22" rx="3" fill="#fff0a0" transform="rotate(-35 438 262)"/><rect x="92" y="388" width="12" height="22" rx="3" fill="#ff9f1c" transform="rotate(-40 92 388)"/><rect x="420" y="400" width="12" height="22" rx="3" fill="#ffd60a" transform="rotate(25 420 400)"/><rect x="196" y="66" width="12" height="22" rx="3" fill="#fff0a0" transform="rotate(45 196 66)"/><rect x="408" y="208" width="12" height="22" rx="3" fill="#ff9f1c" transform="rotate(60 408 208)"/><path d="M234 232L240 195L275 164L269 138L320 92L310 138L314 164L276 196L280 232Z" fill="#ffc61a"/><path d="M320 92L292 117L312 130Z" fill="#fff0a0"/><rect x="150" y="230" width="212" height="60" rx="12" fill="#ffc61a"/><ellipse cx="338" cy="240" rx="0" ry="0"/><path d="M196 230L232 290M254 230L290 290M312 230L348 290" stroke="#000" stroke-width="11"/><rect x="150" y="300" width="212" height="142" rx="40" fill="#ffc61a"/><rect x="150" y="300" width="212" height="50" fill="#ffc61a"/><path d="M232 336L292 371L232 406Z" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round"/><path d="M362 402Q318 408 322 442Q362 442 362 402Z" fill="#fff0a0"/><circle cx="330" cy="248" r="0"/><g transform="rotate(-22 178 230)"><path d="M178 122L218 234H138Z" fill="#ffe45c"/><path d="M164 161L197 176M151 197L209 217" stroke="#ff9f1c" stroke-width="12"/><circle cx="178" cy="122" r="18" fill="#fff"/></g></svg>`)};
+/* fundo animado do evento de Ano Novo (só aspas duplas: vai dentro de url('...')) */
+FUNDOS.sh_ceu=(()=>{const f=(x,y,c,d,k)=>{let r='';for(let i=0;i<14;i++)r+=`<g transform="rotate(${i*360/14})"><path d="M0-20V-46" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cy="-56" r="3" fill="#fff"/></g>`;
+ return `<path class="s" style="animation-delay:${d}s" d="M${x} ${y+110}V${y+12}" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-dasharray="30 200"/><g transform="translate(${x} ${y}) scale(${k})"><g class="b" style="animation-delay:${d}s">${r}</g></g>`};
+ const est=[[30,60],[120,30],[230,90],[370,40],[60,230],[340,250],[200,200],[150,340],[300,370],[20,330]].map(([x,y],i)=>`<circle class="e" style="animation-delay:-${i*.37}s" cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join('');
+ return uri(S('0 0 400 400','<style>.b{opacity:0;animation:b 3s ease-out infinite}.s{opacity:0;animation:s 3s linear infinite}.e{animation:e 1.8s ease-in-out infinite alternate}@keyframes b{0%,24%{transform:scale(.05);opacity:0}28%{opacity:1}65%{opacity:.9}95%,100%{transform:scale(1.15);opacity:0}}@keyframes s{0%{stroke-dashoffset:30;opacity:1}25%{stroke-dashoffset:-90;opacity:1}28%,100%{stroke-dashoffset:-90;opacity:0}}@keyframes e{to{opacity:.15}}</style><rect width="400" height="400" fill="#0b0d33"/>'+est+f(90,160,'#ff4fa3',0,1)+f(305,130,'#19e6ff',.8,1.15)+f(205,250,'#ffd60a',1.6,1)+f(60,300,'#7dff8a',2.2,.7)+f(345,300,'#c261ff',1.2,.75),'preserveAspectRatio="xMidYMid slice"'))})();
 /* temas */
-[['oceano','sh_oceano','Oceano Ciano','#04102e','#0e2257','#22e0f5','#3a5a9a','#e6fbff'],['lava','sh_lava','Lava','#0c0605','#22110c','#ff6a13','#7a3a20','#fff1e8'],['coco','sh_coco','Água de Coco','#10301f','#1b4a32','#e8d8ad','#4f8a68','#fbf6e6']].forEach(([id,ev,n,bg,card,ac,mut,tx])=>{
+[['oceano','sh_oceano','Oceano Ciano','#04102e','#0e2257','#22e0f5','#3a5a9a','#e6fbff'],['lava','sh_lava','Lava','#0c0605','#22110c','#ff6a13','#7a3a20','#fff1e8'],['coco','sh_coco','Água de Coco','#10301f','#1b4a32','#e8d8ad','#4f8a68','#fbf6e6'],['virada','sh_virada','Virada Dourada','#0d0b06','#1f1a0c','#e0a800','#6b5718','#fff7dc']].forEach(([id,ev,n,bg,card,ac,mut,tx])=>{
  APPT.push({id,ev,n,bg,card,ac,mut,tx});document.head.insertAdjacentHTML('beforeend',`<style>:root[data-theme="${id}"]{--bg:${bg};--fg:${tx};--mut:#a9b4bd;--bd:${mut};--card:${card};--ac:${ac}}</style>`)});
 /* molduras e título */
 const anel=(c,w)=>`<circle cx="60" cy="60" r="47" fill="none" stroke="${c}" stroke-width="${w}"/>`;
@@ -3520,7 +3543,7 @@ FRM.list.push(
  {id:'sh_gelo',n:'Gelo',an:1,ev:'sh_gelo',h:()=>S('0 0 120 120',anel('#9fe8ff',6)+gira(Array(8).fill('<path class="qtw" d="M60 4l5 10l-5 10l-5-10z" fill="#fff" stroke="#5ac8f0"/>'))) },
  {id:'sh_abraco',n:'Lagarto Abraço',an:1,ev:'sh_abraco',h:()=>S('0 0 120 120','<g class="qsp"><path d="M60 13A47 47 0 1 1 20 35" fill="none" stroke="#4fd66a" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="13" r="10" fill="#4fd66a"/><circle cx="57" cy="9" r="2.5"/><circle cx="57" cy="17" r="2.5"/><path d="M95 29l10-7M103 80l11 5M62 107l1 12M17 80l-11 6" stroke="#4fd66a" stroke-width="5" stroke-linecap="round"/></g>')},
  {id:'sh_verao',n:'Verão',an:1,ev:'sh_verao',h:()=>S('0 0 120 120',anel('#1fb6e8',8)+'<g class="qsp"><circle cx="60" cy="60" r="47" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 14"/>'+liz(60,13,'#4fd66a',.45)+'</g>')});
-const tt0=ttAll;window.ttAll=()=>tt0().concat({id:'sh_ferias',t:'Lagarto de Férias',c:'#ff9f1c',ev:'sh_ferias'});
+const tt0=ttAll;window.ttAll=()=>tt0().concat({id:'sh_ferias',t:'Lagarto de Férias',c:'#ff9f1c',ev:'sh_ferias'},{id:'sh_rei',t:'🎆 Rei dos Fogos',c:'#c2378f',ev:'sh_rei'});
 /* posse e equipados */
 let D={conv:0,itens:[],bg:'',ico:''},BG={},ocupado=false,carregou='';
 const meus=()=>{try{return JSON.parse(localStorage.getItem('lc_'+me))||[]}catch(e){return[]}};
@@ -3531,10 +3554,34 @@ window.czHead=u=>{const h=head0(u),f=FUNDOS[BG[u]];return f?{c:'pcz dk '+h.c.spl
 function icone(){try{if(window.LRTela&&LRTela.icone)LRTela.icone(D.ico==='sh_oculos'?'Oculos':D.ico==='sh_reveillon'?'Reveillon':'Padrao')}catch(e){}const u=ICOS[D.ico];if(!u)return;document.querySelectorAll('img.lg,.splash img,link[rel=icon]').forEach(e=>{if(e.tagName==='LINK')e.href=u;else e.src=u})}
 async function ler(){const r=chk(await sb.from('docs').select('data').eq('col','moedas').eq('id',me).maybeSingle());D=Object.assign({conv:0,itens:[],bg:'',ico:''},(r.data&&r.data.data)||{});BG[me]=D.bg;try{localStorage.setItem('lc_'+me,JSON.stringify(D.itens))}catch(e){}}
 async function gravar(n){chk(await sb.from('docs').upsert({col:'moedas',id:me,data:n}));D=n;BG[me]=n.bg;try{localStorage.setItem('lc_'+me,JSON.stringify(n.itens))}catch(e){}}
-async function iniciar(){if(!me||carregou===me||Date.now()<INI||typeof sb==='undefined'||!sb)return;carregou=me;
+async function iniciar(){if(!me||carregou===me||typeof sb==='undefined'||!sb)return;carregou=me;
  try{await ler();const r=chk(await sb.from('docs').select('id,data').eq('col','moedas'));(r.data||[]).forEach(x=>BG[x.id]=(x.data||{}).bg);icone();render()}catch(e){console.warn('moedas',e);carregou=''}}
-const mostra=()=>{const m=document.getElementById('mitlc');if(m&&Date.now()>=INI)m.style.display='';iniciar()};
+const mostra=()=>{const m=document.getElementById('mitlc');if(m)m.style.display='';iniciar()};
 mostra();setInterval(mostra,4000);
+/* resgate grátis e missão de Ano Novo */
+const ANO_DIAS=[[25],[50,1],[50],[100],[25,1],[50,1],[100],[25,1],[50],[50,1],[100,1]]; /* [valor] = coins, [valor,1] = pontos do Levels */
+const anoNome=c=>c[1]?'pontos do Lagarto Levels':'Lagarto Coins';
+// /* 26/12 a 05/01 */
+const anoDia=()=>Math.round((new Date().setHours(0,0,0,0)-INI)/864e5);
+const anoMeus=()=>new Set(POSTS.filter(p=>p.uid===me&&p.ts>=INI).map(p=>p.id));
+const ANO_M=[
+ {k:'sh_champ',n:'Brinde',t:'Publique 3 posts ou reels',m:3,f:()=>anoMeus().size},
+ {k:'sh_fogos',n:'Fogos de Ano Novo',t:'Receba 5 curtidas de outras pessoas nos seus posts do evento',m:5,f:()=>{const i=anoMeus();return new Set(LK.filter(x=>x.uid!==me&&i.has(x.pid)).map(x=>x.pid+'|'+x.uid)).size}},
+ {k:'sh_ouro',n:'Ouro 2027',t:'Comente em 5 posts diferentes de outras pessoas feitos no evento',m:5,f:()=>{const i=new Set(POSTS.filter(p=>p.uid!==me&&p.ts>=INI).map(p=>p.id));return new Set(CM.filter(x=>x.uid===me&&i.has(x.pid)).map(x=>x.pid)).size}},
+ {k:'sh_meianoite',n:'Meia-Noite',t:'Publique 6 posts ou reels',m:6,f:()=>anoMeus().size},
+ {k:'sh_aurora',n:'Aurora',t:'Receba 10 curtidas de outras pessoas nos seus posts do evento',m:10,f:()=>{const i=anoMeus();return new Set(LK.filter(x=>x.uid!==me&&i.has(x.pid)).map(x=>x.pid+'|'+x.uid)).size}},
+ {k:'sh_rei',tp:'Título',n:'Rei dos Fogos',t:'Comente em 10 posts diferentes de outras pessoas feitos no evento',m:10,f:()=>{const i=new Set(POSTS.filter(p=>p.uid!==me&&p.ts>=INI).map(p=>p.id));return new Set(CM.filter(x=>x.uid===me&&i.has(x.pid)).map(x=>x.pid)).size}},
+ {k:'sh_ceu',tp:'Fundo',n:'Céu de Fogos',t:'Receba 5 comentários de outras pessoas nos seus posts do evento (use na Lagarto Shop)',m:5,f:()=>{const i=anoMeus();return new Set(CM.filter(x=>x.uid!==me&&i.has(x.pid)).map(x=>x.pid+'|'+x.uid)).size}},
+ {k:'sh_virada',tp:'Tema',n:'Virada Dourada',t:'Resgate o presente diário em 5 dias (use em Configurações > Aparência)',m:5,f:()=>D.anoN||0}];
+function anoCaixa(){const el=document.getElementById('anox');if(!el)return;
+ const c=ANO_DIAS[anoDia()];
+ el.innerHTML=(c?`<div style="margin:8px 0"><b>🎁 Presente de hoje</b><p class="mut" style="margin:4px 0">${c[0]} ${anoNome(c)}</p>${D.anoUlt===hoje()?'<span class="mut">Resgatado ✔ Volte amanhã</span>':'<button class="btn" data-ano="g">Resgatar</button>'}</div>`:'')+ANO_M.map(q=>{const n=Math.min(q.m,q.f());return `<div style="margin:8px 0"><b>🎯 ${q.tp||'Moldura'} ${q.n}</b><p class="mut" style="margin:4px 0">${q.t} (${n}/${q.m})</p>${D.itens.includes(q.k)?'<span class="mut">Liberado ✔</span>':n>=q.m?`<button class="btn" data-ano="${q.k}">Liberar prêmio</button>`:''}</div>`}).join('')}
+window.anoExtra=()=>{if(me&&Date.now()>=INI)ler().then(anoCaixa).catch(e=>{console.warn('ano',e);toast('Não foi possível carregar o presente.')})};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ano]');if(!b||ocupado||!me||Date.now()<INI)return;ocupado=true;
+ try{await ler();
+  if(b.dataset.ano==='g'){const c=ANO_DIAS[anoDia()];if(c&&D.anoUlt!==hoje()){if(c[1]&&!LVL[me]){rkPush();toast('Carregando seus pontos, tente de novo.')}else{await gravar({...D,anoUlt:hoje(),anoN:(D.anoN||0)+1,conv:D.conv+(c[1]?0:c[0])});if(c[1]){const a=rkArr('rk2shop_'+me);a.push('ano:'+hoje()+':'+c[0]);lset('rk2shop_'+me,JSON.stringify(a));rkPush()}toast('+'+c[0]+' '+anoNome(c)+'!')}}}
+  else{const q=ANO_M.find(m=>m.k===b.dataset.ano);if(q&&q.f()>=q.m&&!D.itens.includes(q.k)){await gravar({...D,itens:[...D.itens,q.k]});toast((q.tp||'Moldura')+' '+q.n+': prêmio liberado! 🎉')}}
+  anoOpen()}catch(x){console.error(x);toast('Não foi possível concluir. Tente de novo.')}ocupado=false});
 /* ganhos só de posts feitos a partir de 26/12 */
 function ganhos(){const dia={},ids=new Set();let post=0;
  POSTS.filter(p=>p.uid===me&&p.ts>=INI).sort((a,b)=>a.ts-b.ts).forEach(p=>{ids.add(p.id);const k=new Date(p.ts).toDateString();dia[k]=(dia[k]||0)+1;if(dia[k]<=3)post+=10});
@@ -3547,17 +3594,17 @@ function previa(x){const f=x.t==='fundo'?FUNDOS[x.id]:x.t==='ícone'?ICOS[x.id]:
  if(x.t==='moldura')return `<span style="width:64px;height:64px">${FRM.get(x.id)}</span>`;
  const th=APPT.find(a=>a.id===x.th);return `<span style="width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;background:${th?th.card:'#ff9f1c'};color:${th?th.ac:'#000'}">${th?'●':'🏷️'}</span>`}
 function tela(){const pode=Math.floor(gXp()/TAXA);
- const linhas=ITENS.filter(x=>aberto(x)||D.itens.includes(x.id)).map(x=>{const tem=D.itens.includes(x.id),eq=D.bg===x.id||D.ico===x.id,usa=x.t==='fundo'||x.t==='ícone';
+ const linhas=ITENS.filter(x=>D.itens.includes(x.id)||(!x.premio&&aberto(x))).map(x=>{const tem=D.itens.includes(x.id),eq=D.bg===x.id||D.ico===x.id,usa=x.t==='fundo'||x.t==='ícone';
   return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0">${previa(x)}<span style="flex:1"><b>${x.n}</b><div class="mut" style="font-size:12px">${x.t}${x.lim?' · limitado':''}</div></span>${!tem?`<button class="btn" data-lcb="${x.id}">${x.p}</button>`:usa?`<button class="btn g" data-lcu="${x.id}">${eq?'Tirar':'Usar'}</button>`:'<span class="mut">Você tem</span>'}</div>`}).join('');
  modal(`<div style="text-align:center">${ic(90)}<h3 style="margin:6px 0">${saldo()} Lagarto Coins</h3></div>
  <p class="mut">Post ou reel: 10 (até 3 por dia) · curtida: 2 · comentário: 3</p>
- ${pode?`<button class="btn" data-lcx="1">Trocar ${pode*TAXA} XP de Natal por ${pode} coins</button>`:''}
+ ${Date.now()<TROCA?'<p class="mut">A troca de XP de Natal por coins abre no dia 27/12 (2 XP = 1 coin).</p>':pode?`<button class="btn" data-lcx="1">Trocar ${pode*TAXA} XP de Natal por ${pode} coins</button>`:''}
  <h3>Lagarto Shop</h3>${linhas}
  <p class="mut" style="font-size:12px">Temas: Configurações > Aparência. Molduras e título: Editar perfil. Ícone: na tela inicial só muda no APK 1.5 ou mais novo; no navegador muda só dentro do app.</p>`)}
 async function acao(fn){if(ocupado)return;ocupado=true;try{await ler();await fn();tela()}catch(e){console.error(e);toast('Não foi possível concluir. Tente de novo.')}ocupado=false}
-document.addEventListener('click',e=>{if(!me||Date.now()<INI)return;const q=a=>e.target.closest(a);let t;
+document.addEventListener('click',e=>{if(!me)return;const q=a=>e.target.closest(a);let t;
  if(q('[data-a="moedas"]')){if(EVL!==me){evLoad();toast('Carregando seu XP, tente de novo.');return}acao(()=>{})}
- else if(q('[data-lcx]')){if(confirm('Trocar seu XP de Natal por coins? Não dá para desfazer.'))acao(async()=>{const n=Math.floor(gXp()/TAXA);if(!n)return;await gravar({...D,conv:D.conv+n});gXpSet(gXp()-n*TAXA);toast('+'+n+' coins!')})}
+ else if(q('[data-lcx]')){if(Date.now()<TROCA)return;if(confirm('Trocar seu XP de Natal por coins? Não dá para desfazer.'))acao(async()=>{const n=Math.floor(gXp()/TAXA);if(!n)return;await gravar({...D,conv:D.conv+n});gXpSet(gXp()-n*TAXA);toast('+'+n+' coins!')})}
  else if(t=q('[data-lcb]')){const x=ITENS.find(i=>i.id===t.dataset.lcb);if(confirm('Comprar '+x.n+' por '+x.p+' coins?'))acao(async()=>{if(D.itens.includes(x.id)||!aberto(x))return;if(saldo()<x.p){toast('Coins insuficientes');return}await gravar({...D,itens:[...D.itens,x.id]});toast('Comprado!')})}
  else if(t=q('[data-lcu]')){const id=t.dataset.lcu;acao(async()=>{const k=FUNDOS[id]?'bg':'ico';await gravar({...D,[k]:D[k]===id?'':id});if(k==='ico'){icone();if(!D.ico)location.reload()}render()})}});
 })();
