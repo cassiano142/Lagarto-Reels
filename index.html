@@ -1184,7 +1184,7 @@ function lrTroca(c,t){const old=c.ms.getVideoTracks()[0];c.ms.removeTrack(old);c
 function lrTela(){const c=LIVE;if(!c||!c.mine)return;
   if(!window.LRTela){if(!/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.mediaDevices?.getDisplayMedia){lrPC(c);return}
     if(!/Android/i.test(navigator.userAgent))alert('Transmitir a tela só funciona no app Lagarto Reels para Android.');
-    else if(confirm('Para transmitir a tela você precisa da versão APK do Lagarto Reels. Baixar agora? (isso não encerra a live, mas depois abra o app e comece a live por lá)'))window.open('Lagarto_Reels.apk','_blank');return}
+    else if(confirm('Para transmitir a tela você precisa da versão APK do Lagarto Reels. Baixar agora? (isso não encerra a live, mas depois abra o app e comece a live por lá)'))window.open(window.LRTela?'https://github.com/cassiano142/Lagarto-Reels/raw/HEAD/Lagarto_Reels.apk':'Lagarto_Reels.apk','_blank');return}
   if(c.scr){window.LRTela?.parar();lrFim();return}
   c.querSom=confirm('Ativar o som do jogo na live?\n\nRecomendado uso de Headset ou Fones de ouvido para melhor experiência.\n\nOK = com som do jogo | Cancelar = só o microfone');LRTela.iniciar()}
 window.lrFrame=b=>{const c=LIVE;if(!c||!c.mine){LRTela.parar();return}const i=new Image();i.onload=()=>{if(LIVE!==c)return;
@@ -1989,7 +1989,7 @@ document.addEventListener('click',e=>{
   else if(a==='newpost')newPost();
   else if(a==='publish')publish();
   else if(a==='editprof'){if(db&&me)editProf(!P[me])}
-  else if(a==='saveprof')saveProf();else if(a==='frm'){if(/^sq\d/.test(id)&&sqBest()<+id.slice(2)){toast('🔒 Precisa de '+id.slice(2)+' dias seguidos. Agora: '+rkStreak());return}if(id==='apk'&&!window.LRTela){if(confirm('Essa moldura é exclusiva de quem usa o APK do Lagarto Reels. Baixar o APK agora?'))window.open('Lagarto_Reels.apk','_blank');return}pfr=id==='0'?'':id;document.querySelectorAll('.fpk .ft').forEach(b=>b.classList.toggle('on',(b.dataset.id==='0'?'':b.dataset.id)===pfr.replace('v1_','')));
+  else if(a==='saveprof')saveProf();else if(a==='frm'){if(/^sq\d/.test(id)&&sqBest()<+id.slice(2)){toast('🔒 Precisa de '+id.slice(2)+' dias seguidos. Agora: '+rkStreak());return}if(id==='apk'&&!window.LRTela){if(confirm('Essa moldura é exclusiva de quem usa o APK do Lagarto Reels. Baixar o APK agora?'))window.open(window.LRTela?'https://github.com/cassiano142/Lagarto-Reels/raw/HEAD/Lagarto_Reels.apk':'Lagarto_Reels.apk','_blank');return}pfr=id==='0'?'':id;document.querySelectorAll('.fpk .ft').forEach(b=>b.classList.toggle('on',(b.dataset.id==='0'?'':b.dataset.id)===pfr.replace('v1_','')));
     const bt=document.querySelector('.fpk .ft[data-id="'+pfr.replace('v1_','')+'"]');if(bt&&!frOk(FRM.list.find(f=>f.id===bt.dataset.id))&&!pfr.startsWith('v1_')){pfr='v1_'+pfr}frVer(pfr)}
   else if(a==='settings')settings();
   else if(a==='scat')settings(id);
@@ -3571,8 +3571,8 @@ const d=document.createElement('div');
 d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9999;background:#14338c;color:#fff;border:2px solid #22e0f5;border-radius:16px;padding:14px;font:14px system-ui,sans-serif';
 d.innerHTML='<b>Tem uma versão nova do app!</b><div style="margin:6px 0 10px">Baixe e instale o APK novo. Se não instalar por cima, desinstale o antigo primeiro.</div><button style="background:#22e0f5;color:#04102e;border:0;border-radius:10px;padding:9px 16px;font-weight:700">Baixar</button> <button style="background:none;color:#fff;border:0;padding:9px 12px">Depois</button>';
 const [baixar,depois]=d.querySelectorAll('button');
-/* o :443 faz o APK antigo abrir o link no navegador, que consegue baixar */
-baixar.onclick=()=>{location.href='https://cassiano142.github.io:443/Lagarto-Reels/Lagarto_Reels.apk?v='+APK_ATUAL};
+/* link fora do site: o APK abre no navegador, que consegue baixar */
+baixar.onclick=()=>{location.href='https://github.com/cassiano142/Lagarto-Reels/raw/HEAD/Lagarto_Reels.apk?v='+APK_ATUAL};
 depois.onclick=()=>d.remove();
 document.body.appendChild(d);
 })();
