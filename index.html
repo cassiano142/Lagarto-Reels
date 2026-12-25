@@ -3562,5 +3562,20 @@ document.addEventListener('click',e=>{if(!me||Date.now()<INI)return;const q=a=>e
  else if(t=q('[data-lcu]')){const id=t.dataset.lcu;acao(async()=>{const k=FUNDOS[id]?'bg':'ico';await gravar({...D,[k]:D[k]===id?'':id});if(k==='ico'){icone();if(!D.ico)location.reload()}render()})}});
 })();
 </script>
+<script>
+/* aviso de APK novo: a cada APK novo, aumente APK_ATUAL (igual ao versionCode) */
+(function(){
+const APK_ATUAL=8;
+if(!window.LRTela||(LRTela.versao?LRTela.versao():0)>=APK_ATUAL)return;
+const d=document.createElement('div');
+d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9999;background:#14338c;color:#fff;border:2px solid #22e0f5;border-radius:16px;padding:14px;font:14px system-ui,sans-serif';
+d.innerHTML='<b>Tem uma versão nova do app!</b><div style="margin:6px 0 10px">Baixe e instale o APK novo. Se não instalar por cima, desinstale o antigo primeiro.</div><button style="background:#22e0f5;color:#04102e;border:0;border-radius:10px;padding:9px 16px;font-weight:700">Baixar</button> <button style="background:none;color:#fff;border:0;padding:9px 12px">Depois</button>';
+const [baixar,depois]=d.querySelectorAll('button');
+/* o :443 faz o APK antigo abrir o link no navegador, que consegue baixar */
+baixar.onclick=()=>{location.href='https://cassiano142.github.io:443/Lagarto-Reels/Lagarto_Reels.apk?v='+APK_ATUAL};
+depois.onclick=()=>d.remove();
+document.body.appendChild(d);
+})();
+</script>
 </body>
 </html>
