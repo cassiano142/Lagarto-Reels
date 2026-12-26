@@ -3512,10 +3512,10 @@ const ITENS=[
  {id:'sh_mar',n:'Fundo do Mar',t:'fundo',p:250},{id:'sh_pantano',n:'Pântano do Lagarto',t:'fundo',p:300},
  {id:'sh_oceano',n:'Oceano Ciano',t:'tema',p:400,th:'oceano'},{id:'sh_lava',n:'Lava',t:'tema',p:400,th:'lava'},
  {id:'sh_gelo',n:'Moldura Gelo',t:'moldura',p:600},{id:'sh_abraco',n:'Lagarto Abraço',t:'moldura',p:800},
- {id:'sh_oculos',n:'Lagarto de Óculos',t:'ícone',p:500},
+ {id:'sh_oculos',n:'Lagarto de Óculos',t:'ícone',p:250},
  {id:'sh_praia',n:'Praia ao Pôr do Sol',t:'fundo',p:350,lim:1},{id:'sh_coco',n:'Água de Coco',t:'tema',p:450,th:'coco',lim:1},
  {id:'sh_verao',n:'Moldura Verão',t:'moldura',p:700,lim:1},{id:'sh_ferias',n:'Lagarto de Férias',t:'título',p:150,lim:1},
- {id:'sh_reveillon',n:'Lagarto Réveillon',t:'ícone',p:500,lim:2},
+ {id:'sh_reveillon',n:'Lagarto Réveillon',t:'ícone',p:250,lim:2},
  {id:'sh_ceu',n:'Céu de Fogos',t:'fundo',p:0,premio:1}];
 const uri=x=>'data:image/svg+xml,'+encodeURIComponent(x);
 const S=(vb,c,e='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" ${e}>${c}</svg>`;
@@ -3551,7 +3551,7 @@ const has0=evHas,show0=frShow,head0=czHead;
 window.evHas=k=>String(k).startsWith('sh_')?meus().includes(k):has0(k);
 window.frShow=f=>String(f.id).startsWith('sh_')?true:show0(f);
 window.czHead=u=>{const h=head0(u),f=FUNDOS[BG[u]];return f?{c:'pcz dk '+h.c.split(' ').pop(),s:`background:url('${f}') center/cover`}:h};
-function icone(){try{if(window.LRTela&&LRTela.icone)LRTela.icone(D.ico==='sh_oculos'?'Oculos':D.ico==='sh_reveillon'?'Reveillon':'Padrao')}catch(e){}const u=ICOS[D.ico];if(!u)return;document.querySelectorAll('img.lg,.splash img,link[rel=icon]').forEach(e=>{if(e.tagName==='LINK')e.href=u;else e.src=u})}
+function icone(){try{if(window.LRTela&&LRTela.icone)LRTela.icone(D.ico==='sh_oculos'?'Oculos':D.ico==='sh_reveillon'?'Reveillon':'Padrao')}catch(e){}const u=ICOS[D.ico];if(!u||!(window.LRTela&&window.LRTela.icone))return;document.querySelectorAll('img.lg,.splash img,link[rel=icon]').forEach(e=>{if(e.tagName==='LINK')e.href=u;else e.src=u})}
 async function ler(){const r=chk(await sb.from('docs').select('data').eq('col','moedas').eq('id',me).maybeSingle());D=Object.assign({conv:0,itens:[],bg:'',ico:''},(r.data&&r.data.data)||{});BG[me]=D.bg;lido=me;try{localStorage.setItem('lc_'+me,JSON.stringify(D.itens))}catch(e){}}
 async function gravar(n){chk(await sb.from('docs').upsert({col:'moedas',id:me,data:n}));D=n;BG[me]=n.bg;try{localStorage.setItem('lc_'+me,JSON.stringify(n.itens))}catch(e){}}
 async function iniciar(){if(!me||carregou===me||typeof sb==='undefined'||!sb)return;carregou=me;
@@ -3573,23 +3573,28 @@ const ANO_M=[
  {k:'sh_rei',tp:'Título',n:'Rei dos Fogos',t:'Comente em 10 posts diferentes de outras pessoas feitos no evento',m:10,f:()=>{const i=new Set(POSTS.filter(p=>p.uid!==me&&p.ts>=INI).map(p=>p.id));return new Set(CM.filter(x=>x.uid===me&&i.has(x.pid)).map(x=>x.pid)).size}},
  {k:'sh_ceu',tp:'Fundo',n:'Céu de Fogos',t:'Receba 5 comentários de outras pessoas nos seus posts do evento (use na Lagarto Shop)',m:5,f:()=>{const i=anoMeus();return new Set(CM.filter(x=>x.uid!==me&&i.has(x.pid)).map(x=>x.pid+'|'+x.uid)).size}},
  {k:'sh_virada',tp:'Tema',n:'Virada Dourada',t:'Resgate o presente diário em 5 dias (use em Configurações > Aparência)',m:5,f:()=>D.anoN||0}];
+/* uma missão nova por dia a partir de 26/12; as já abertas continuam disponíveis */
+const misDia=i=>new Date(2026,11,26+i), misAberta=i=>Date.now()>=misDia(i).getTime();
 function anoCaixa(){const el=document.getElementById('anox');if(!el)return;
  const c=ANO_DIAS[anoDia()];
- el.innerHTML=(c?`<div style="margin:8px 0"><b>🎁 Presente de hoje</b><p class="mut" style="margin:4px 0">${c[0]} ${anoNome(c)}</p>${D.anoUlt===hoje()?'<span class="mut">Resgatado ✔ Volte amanhã</span>':'<button class="btn" data-ano="g">Resgatar</button>'}</div>`:'')+ANO_M.map(q=>{const n=Math.min(q.m,q.f());return `<div style="margin:8px 0"><b>🎯 ${q.tp||'Moldura'} ${q.n}</b><p class="mut" style="margin:4px 0">${q.t} (${n}/${q.m})</p>${D.itens.includes(q.k)?'<span class="mut">Liberado ✔</span>':n>=q.m?`<button class="btn" data-ano="${q.k}">Liberar prêmio</button>`:''}</div>`}).join('')}
+ el.innerHTML=(c?`<div style="margin:8px 0"><b>🎁 Presente de hoje</b><p class="mut" style="margin:4px 0">${c[0]} ${anoNome(c)}</p>${D.anoUlt===hoje()?'<span class="mut">Resgatado ✔ Volte amanhã</span>':'<button class="btn" data-ano="g">Resgatar</button>'}</div>`:'')+ANO_M.filter((q,i)=>misAberta(i)).map(q=>{const n=Math.min(q.m,q.f());return `<div style="margin:8px 0"><b>🎯 ${q.tp||'Moldura'} ${q.n}</b><p class="mut" style="margin:4px 0">${q.t} (${n}/${q.m})</p>${D.itens.includes(q.k)?'<span class="mut">Liberado ✔</span>':n>=q.m?`<button class="btn" data-ano="${q.k}">Liberar prêmio</button>`:''}</div>`}).join('')+(()=>{const i=ANO_M.findIndex((q,i)=>!misAberta(i));if(i<0)return '';const d=misDia(i);return `<p class="mut" style="margin:8px 0">🔒 Próxima missão abre dia ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</p>`})()}
 window.anoExtra=()=>{if(me&&Date.now()>=INI)ler().then(anoCaixa).catch(e=>{console.warn('ano',e);toast('Não foi possível carregar o presente.')})};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ano]');if(!b||ocupado||!me||Date.now()<INI)return;ocupado=true;
  try{await ler();
   if(b.dataset.ano==='g'){const c=ANO_DIAS[anoDia()];if(c&&D.anoUlt!==hoje()){if(c[1]&&!LVL[me]){rkPush();toast('Carregando seus pontos, tente de novo.')}else{await gravar({...D,anoUlt:hoje(),anoN:(D.anoN||0)+1,conv:D.conv+(c[1]?0:c[0])});if(c[1]){const a=rkArr('rk2shop_'+me);a.push('ano:'+hoje()+':'+c[0]);lset('rk2shop_'+me,JSON.stringify(a));rkPush()}toast('+'+c[0]+' '+anoNome(c)+'!')}}}
-  else{const q=ANO_M.find(m=>m.k===b.dataset.ano);if(q&&q.f()>=q.m&&!D.itens.includes(q.k)){await gravar({...D,itens:[...D.itens,q.k]});toast((q.tp||'Moldura')+' '+q.n+': prêmio liberado! 🎉')}}
+  else{const q=ANO_M.find(m=>m.k===b.dataset.ano);if(q&&misAberta(ANO_M.indexOf(q))&&q.f()>=q.m&&!D.itens.includes(q.k)){await gravar({...D,itens:[...D.itens,q.k]});toast((q.tp||'Moldura')+' '+q.n+': prêmio liberado! 🎉')}}
   anoOpen()}catch(x){console.error(x);toast('Não foi possível concluir. Tente de novo.')}ocupado=false});
-/* ganhos só de posts feitos a partir de 26/12 */
+/* coins: posts feitos desde 25/12 (abertura da loja) + 5 a cada 1000 pontos acima de Champions */
+const GANHO=new Date(2026,11,25).getTime();
+function coinsLevels(){try{return Math.floor(Math.max(0,rkCalc().xp-RKX[12])/1000)*5}catch(e){return 0}}
 function ganhos(){const dia={},ids=new Set();let post=0;
- POSTS.filter(p=>p.uid===me&&p.ts>=INI).sort((a,b)=>a.ts-b.ts).forEach(p=>{ids.add(p.id);const k=new Date(p.ts).toDateString();dia[k]=(dia[k]||0)+1;if(dia[k]<=3)post+=10});
+ POSTS.filter(p=>p.uid===me&&p.ts>=GANHO).sort((a,b)=>a.ts-b.ts).forEach(p=>{ids.add(p.id);const k=new Date(p.ts).toDateString();dia[k]=(dia[k]||0)+1;if(dia[k]<=5)post+=10});
  const uniq=l=>new Set(l.filter(x=>x.uid!==me&&ids.has(x.pid)).map(x=>x.pid+'|'+x.uid)).size;
- return post+uniq(LK)*2+uniq(CM)*3}
+ return post+uniq(LK)*2+uniq(CM)*3+coinsLevels()}
 const saldo=()=>Math.max(0,D.conv+ganhos()-ITENS.filter(x=>D.itens.includes(x.id)).reduce((a,x)=>a+x.p,0));
+const temApk=()=>!!(window.LRTela&&window.LRTela.icone);
 const sacola=n=>`<svg width="${n}" height="${n}" viewBox="0 0 48 48" style="vertical-align:middle" aria-hidden="true"><path d="M16 17v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#0f7a3d" stroke-width="4" stroke-linecap="round"/><path d="M9 15h30l3 27a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3Z" fill="#2fd06a" stroke="#0f5c30" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="24" cy="31" rx="5" ry="8" fill="#0f5c30"/><circle cx="24" cy="22" r="4" fill="#0f5c30"/><path d="M19 26l-5-3M29 26l5-3M19 36l-5 3M29 36l5 3M24 39q0 4 6 2" fill="none" stroke="#0f5c30" stroke-width="2.5" stroke-linecap="round"/></svg>`;
-const ic=n=>`<svg width="${n}" height="${n}" viewBox="0 0 200 200" style="vertical-align:middle"><path d="M118 10H82A72 90 0 0 0 82 190H118Z" fill="#1746b0" stroke="#07102e" stroke-width="9" stroke-linejoin="round"/><g stroke="#07102e" stroke-width="6" stroke-linecap="round"><path d="M16 62l22 6M11 92l23 3M12 122l23-3M20 150l22-8M42 172l19-13M42 30l19 12"/></g><ellipse cx="118" cy="100" rx="72" ry="90" fill="#22e0f5" stroke="#07102e" stroke-width="9"/><path d="M180 70C200 130 165 190 118 186C90 184 68 165 56 140C80 185 180 185 180 70Z" fill="#0fa8cc"/><ellipse cx="118" cy="100" rx="52" ry="68" fill="#14338c" stroke="#07102e" stroke-width="7"/><path d="M94 50Q94 44 100 44H122Q128 44 128 50V118H150Q156 118 156 124V148Q156 154 150 154H100Q94 154 94 148Z" fill="#07102e" stroke="#07102e" stroke-width="12" stroke-linejoin="round" transform="translate(-9 6)"/><path d="M94 50Q94 44 100 44H122Q128 44 128 50V118H150Q156 118 156 124V148Q156 154 150 154H100Q94 154 94 148Z" fill="#7df3ff" stroke="#07102e" stroke-width="7" stroke-linejoin="round"/><path d="M103 56V110" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M62 70Q72 34 100 20" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="58" cy="88" r="5" fill="#fff"/><path d="M178 4Q178 26 200 26Q178 26 178 48Q178 26 156 26Q178 26 178 4Z" fill="#fff" stroke="#07102e" stroke-width="3" stroke-linejoin="round"/><path d="M188 158Q188 172 202 172Q188 172 188 186Q188 172 174 172Q188 172 188 158Z" fill="#fff" stroke="#07102e" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const ic=sacola; /* ícone dos Lagarto Coins = sacola da Lagarto Shop */
 function previa(x){const f=x.t==='fundo'?FUNDOS[x.id]:x.t==='ícone'?ICOS[x.id]:'';
  if(f)return `<img src="${f}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px">`;
  if(x.t==='moldura')return `<span style="width:64px;height:64px">${FRM.get(x.id)}</span>`;
@@ -3608,15 +3613,16 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 function chip(){const c=document.getElementById('lschip');if(!c)return;if(!me||lido!==me){c.style.display='none';return}c.style.display='';const h=sacola(18)+saldo();if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}}
 function tela(){const pode=Math.floor(gXp()/TAXA);
  const cards=ITENS.filter(x=>D.itens.includes(x.id)||(!x.premio&&aberto(x))).map(x=>{const tem=D.itens.includes(x.id),eq=D.bg===x.id||D.ico===x.id,usa=x.t==='fundo'||x.t==='ícone';
-  return `<div class="ls-c">${x.lim?'<span class="ls-l">Limitado</span>':''}<span class="ls-p">${previa(x)}</span><b>${x.n}</b><small class="mut">${x.t}</small>${!tem?`<button class="btn" data-lcb="${x.id}">${ic(18)} ${x.p}</button>`:usa?`<button class="btn g" data-lcu="${x.id}">${eq?'Tirar':'Usar'}</button>`:'<span class="mut">✔ Você tem</span>'}</div>`}).join('');
- modal(`<div class="ls-top">${sacola(56)}<div><h3>Lagarto Shop</h3><b>${ic(22)} ${saldo()} Lagarto Coins</b></div></div>
- <p class="mut" style="font-size:13px">Ganhe coins: post ou reel 10 (até 3 por dia), curtida 2, comentário 3.</p>
+  return `<div class="ls-c">${x.lim?'<span class="ls-l">Limitado</span>':''}<span class="ls-p">${previa(x)}</span><b>${x.n}</b><small class="mut">${x.t}</small>${x.t==='ícone'&&!temApk()?'<button class="btn g" data-lsapk="1">📱 Só no APK</button>':!tem?`<button class="btn" data-lcb="${x.id}">${ic(18)} ${x.p}</button>`:usa?`<button class="btn g" data-lcu="${x.id}">${eq?'Tirar':'Usar'}</button>`:'<span class="mut">✔ Você tem</span>'}</div>`}).join('');
+ modal(`<div class="ls-top">${sacola(56)}<div><h3>Lagarto Shop</h3><b>${saldo()} Lagarto Coins</b></div></div>
+ <p class="mut" style="font-size:13px">Ganhe coins: post ou reel 10 (até 5 por dia), curtida recebida 2, comentário recebido 3. Depois de Champions, 5 a cada 1000 pontos.</p>
  ${Date.now()<TROCA?'<p class="mut">A troca de XP de Natal por coins abre no dia 27/12 (2 XP = 1 coin).</p>':pode?`<button class="btn" data-lcx="1">Trocar ${pode*TAXA} XP de Natal por ${pode} coins</button>`:''}
  <div class="ls-g">${cards}</div>
- <p class="mut" style="font-size:12px">Temas: Configurações > Aparência. Molduras e título: Editar perfil. Ícone: na tela inicial só muda no APK 1.5 ou mais novo; no navegador muda só dentro do app.</p>`);chip()}
+ <p class="mut" style="font-size:12px">Temas: Configurações > Aparência. Molduras e título: Editar perfil. Ícones: exclusivos do APK 1.5 ou mais novo.</p>`);chip()}
 async function acao(fn){if(ocupado)return;ocupado=true;try{await ler();await fn();tela()}catch(e){console.error(e);toast('Não foi possível concluir. Tente de novo.')}ocupado=false}
 document.addEventListener('click',e=>{if(!me)return;const q=a=>e.target.closest(a);let t;
  if(q('[data-a="moedas"]')){if(EVL!==me){evLoad();toast('Carregando seu XP, tente de novo.');return}acao(()=>{})}
+ else if(q('[data-lsapk]')){if(confirm('Os ícones são exclusivos do APK 1.5 ou mais novo. Baixar o APK agora?'))window.open(window.LRTela?'https://github.com/cassiano142/Lagarto-Reels/raw/HEAD/Lagarto_Reels.apk':'Lagarto_Reels.apk','_blank')}
  else if(q('[data-lcx]')){if(Date.now()<TROCA)return;if(confirm('Trocar seu XP de Natal por coins? Não dá para desfazer.'))acao(async()=>{const n=Math.floor(gXp()/TAXA);if(!n)return;await gravar({...D,conv:D.conv+n});gXpSet(gXp()-n*TAXA);toast('+'+n+' coins!')})}
  else if(t=q('[data-lcb]')){const x=ITENS.find(i=>i.id===t.dataset.lcb);if(confirm('Comprar '+x.n+' por '+x.p+' coins?'))acao(async()=>{if(D.itens.includes(x.id)||!aberto(x))return;if(saldo()<x.p){toast('Coins insuficientes');return}await gravar({...D,itens:[...D.itens,x.id]});toast('Comprado!')})}
  else if(t=q('[data-lcu]')){const id=t.dataset.lcu;acao(async()=>{const k=FUNDOS[id]?'bg':'ico';await gravar({...D,[k]:D[k]===id?'':id});if(k==='ico'){icone();if(!D.ico)location.reload()}render()})}});
