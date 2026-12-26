@@ -3611,11 +3611,15 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ls-l{position:absolute;top:6px;right:6px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:#e0a800;color:#1b1200}
 </style>`);
 function chip(){const c=document.getElementById('lschip');if(!c)return;if(!me||lido!==me){c.style.display='none';return}c.style.display='';const h=sacola(18)+saldo();if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}}
+/* presente de lançamento: 50 coins, só no dia 26/12, uma vez por conta */
+const bonusAberto=()=>new Date().toDateString()===new Date(2026,11,26).toDateString();
+const bonusHtml=()=>D.bonus26?'':bonusAberto()?'<button class="btn" data-lsbonus="1">🎁 Resgatar 50 Lagarto Coins</button>':Date.now()<new Date(2026,11,26).getTime()?'<p class="mut">🎁 Amanhã, 26/12: presente de 50 Lagarto Coins aqui.</p>':'';
 function tela(){const pode=Math.floor(gXp()/TAXA);
  const cards=ITENS.filter(x=>D.itens.includes(x.id)||(!x.premio&&aberto(x))).map(x=>{const tem=D.itens.includes(x.id),eq=D.bg===x.id||D.ico===x.id,usa=x.t==='fundo'||x.t==='ícone';
   return `<div class="ls-c">${x.lim?'<span class="ls-l">Limitado</span>':''}<span class="ls-p">${previa(x)}</span><b>${x.n}</b><small class="mut">${x.t}</small>${x.t==='ícone'&&!temApk()?'<button class="btn g" data-lsapk="1">📱 Só no APK</button>':!tem?`<button class="btn" data-lcb="${x.id}">${ic(18)} ${x.p}</button>`:usa?`<button class="btn g" data-lcu="${x.id}">${eq?'Tirar':'Usar'}</button>`:'<span class="mut">✔ Você tem</span>'}</div>`}).join('');
  modal(`<div class="ls-top">${sacola(56)}<div><h3>Lagarto Shop</h3><b>${saldo()} Lagarto Coins</b></div></div>
  <p class="mut" style="font-size:13px">Ganhe coins: post ou reel 10 (até 5 por dia), curtida recebida 2, comentário recebido 3. Depois de Champions, 5 a cada 1000 pontos.</p>
+ ${bonusHtml()}
  ${Date.now()<TROCA?'<p class="mut">A troca de XP de Natal por coins abre no dia 27/12 (2 XP = 1 coin).</p>':pode?`<button class="btn" data-lcx="1">Trocar ${pode*TAXA} XP de Natal por ${pode} coins</button>`:''}
  <div class="ls-g">${cards}</div>
  <p class="mut" style="font-size:12px">Temas: Configurações > Aparência. Molduras e título: Editar perfil. Ícones: exclusivos do APK 1.5 ou mais novo.</p>`);chip()}
@@ -3623,6 +3627,7 @@ async function acao(fn){if(ocupado)return;ocupado=true;try{await ler();await fn(
 document.addEventListener('click',e=>{if(!me)return;const q=a=>e.target.closest(a);let t;
  if(q('[data-a="moedas"]')){if(EVL!==me){evLoad();toast('Carregando seu XP, tente de novo.');return}acao(()=>{})}
  else if(q('[data-lsapk]')){if(confirm('Os ícones são exclusivos do APK 1.5 ou mais novo. Baixar o APK agora?'))window.open(window.LRTela?'https://github.com/cassiano142/Lagarto-Reels/raw/HEAD/Lagarto_Reels.apk':'Lagarto_Reels.apk','_blank')}
+ else if(q('[data-lsbonus]')){acao(async()=>{if(D.bonus26||!bonusAberto())return;await gravar({...D,conv:D.conv+50,bonus26:1});toast('+50 Lagarto Coins! 🎉')})}
  else if(q('[data-lcx]')){if(Date.now()<TROCA)return;if(confirm('Trocar seu XP de Natal por coins? Não dá para desfazer.'))acao(async()=>{const n=Math.floor(gXp()/TAXA);if(!n)return;await gravar({...D,conv:D.conv+n});gXpSet(gXp()-n*TAXA);toast('+'+n+' coins!')})}
  else if(t=q('[data-lcb]')){const x=ITENS.find(i=>i.id===t.dataset.lcb);if(confirm('Comprar '+x.n+' por '+x.p+' coins?'))acao(async()=>{if(D.itens.includes(x.id)||!aberto(x))return;if(saldo()<x.p){toast('Coins insuficientes');return}await gravar({...D,itens:[...D.itens,x.id]});toast('Comprado!')})}
  else if(t=q('[data-lcu]')){const id=t.dataset.lcu;acao(async()=>{const k=FUNDOS[id]?'bg':'ico';await gravar({...D,[k]:D[k]===id?'':id});if(k==='ico'){icone();if(!D.ico)location.reload()}render()})}});
