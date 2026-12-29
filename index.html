@@ -3517,7 +3517,7 @@ const ITENS=[
  {id:'sh_verao',n:'Moldura Verão',t:'moldura',p:700,lim:1},{id:'sh_ferias',n:'Lagarto de Férias',t:'título',p:150,lim:1},
  {id:'sh_reveillon',n:'Lagarto Réveillon',t:'ícone',p:250,lim:2},
  {id:'sh_ceu',n:'Céu de Fogos',t:'fundo',p:0,premio:1},
- {id:'sh_gorro',n:'Gorro Dourado',t:'moldura',p:400,de:new Date(2026,11,26).getTime(),ate:new Date(2027,0,8).getTime()},
+ {id:'sh_gorro',n:'Gorro Dourado',t:'moldura',p:800,de:new Date(2026,11,26).getTime(),ate:new Date(2027,0,8).getTime()},
  {id:'sh_pisca',n:'Pisca-pisca',t:'moldura',p:500,de:new Date(2026,11,26).getTime(),ate:new Date(2027,0,4).getTime()},
  {id:'sh_easter',n:'Cebolinha e Patata',t:'moldura',p:800,de:new Date(2027,0,2).getTime(),ate:new Date(2027,0,8).getTime()}];
 const uri=x=>'data:image/svg+xml,'+encodeURIComponent(x);
@@ -3617,9 +3617,13 @@ function chip(){const c=document.getElementById('lschip');if(!c)return;if(!me||l
 /* presente de lançamento: 50 coins, só no dia 26/12, uma vez por conta */
 const bonusAberto=()=>new Date().toDateString()===new Date(2026,11,26).toDateString();
 const bonusHtml=()=>D.bonus26?'':bonusAberto()?'<button class="btn" data-lsbonus="1">🎁 Resgatar 50 Lagarto Coins</button>':Date.now()<new Date(2026,11,26).getTime()?'<p class="mut">🎁 Amanhã, 26/12: presente de 50 Lagarto Coins aqui.</p>':'';
+/* quanto tempo o item limitado ainda fica à venda */
+function prazo(x){if(!x.lim&&!x.de)return'';const n=Date.now(),volta=new Date(2028,0,6).getTime(),f=x.de?x.ate:n<FIM?FIM:(x.lim===2&&n>=new Date(2027,11,26).getTime()&&n<volta)?volta:0;
+ if(!aberto(x))return'';if(!f)return'⏳ Só hoje';const h=Math.ceil((f-n)/36e5);
+ return `⏳ ${h>24?'faltam '+Math.ceil(h/24)+' dias':h>1?'faltam '+h+' horas':'última hora'}`}
 function tela(){const pode=Math.floor(gXp()/TAXA);
  const cards=ITENS.filter(x=>D.itens.includes(x.id)||(!x.premio&&aberto(x))).map(x=>{const tem=D.itens.includes(x.id),eq=D.bg===x.id||D.ico===x.id,usa=x.t==='fundo'||x.t==='ícone';
-  return `<div class="ls-c">${x.lim||x.de?'<span class="ls-l">Limitado</span>':''}<span class="ls-p">${previa(x)}</span><b>${x.n}</b><small class="mut">${x.t}</small>${x.t==='ícone'&&!temApk()?'<button class="btn g" data-lsapk="1">📱 Só no APK</button>':!tem?`<button class="btn" data-lcb="${x.id}">${ic(18)} ${x.p}</button>`:usa?`<button class="btn g" data-lcu="${x.id}">${eq?'Tirar':'Usar'}</button>`:'<span class="mut">✔ Você tem</span>'}</div>`}).join('');
+  return `<div class="ls-c">${x.lim||x.de?'<span class="ls-l">Limitado</span>':''}<span class="ls-p">${previa(x)}</span><b>${x.n}</b><small class="mut">${x.t}</small>${!tem&&prazo(x)?`<small style="color:#e0a800;font-weight:700">${prazo(x)}</small>`:''}${x.t==='ícone'&&!temApk()?'<button class="btn g" data-lsapk="1">📱 Só no APK</button>':!tem?`<button class="btn" data-lcb="${x.id}">${ic(18)} ${x.p}</button>`:usa?`<button class="btn g" data-lcu="${x.id}">${eq?'Tirar':'Usar'}</button>`:'<span class="mut">✔ Você tem</span>'}</div>`}).join('');
  modal(`<div class="ls-top">${sacola(56)}<div><h3>Lagarto Shop</h3><b>${saldo()} Lagarto Coins</b></div></div>
  <p class="mut" style="font-size:13px">Ganhe coins: post ou reel 10 (até 5 por dia), curtida recebida 2, comentário recebido 3. Depois de Champions, 5 a cada 1000 pontos.</p>
  ${bonusHtml()}
