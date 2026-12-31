@@ -3676,11 +3676,11 @@ setInterval(()=>{const ev=!!document.querySelector('#abu,#anox');let b=document.
  if(prox<ac.currentTime)prox=ac.currentTime+.05;
  while(prox<ac.currentTime+.5){const m=MEL[n%MEL.length];if(m)nota(m,prox,.35,.07,'triangle');if(n%3===0)nota(BX[Math.floor(n/6)%4],prox,.7,.06,'sine');prox+=.22;n++}},200);
 /* mesmo cartão da missão concluída do Lagarto Levels */
-window.avisarPremio=(id,tx)=>{try{const k='lr_av_'+id;if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}
+window.avisarPremio=(id,tx,icone='🎁',titulo='Prêmio disponível!')=>{try{const k='lr_av_'+id;if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}
  let box=document.getElementById('rkn');if(!box){box=document.createElement('div');box.id='rkn';document.body.appendChild(box)}box.style.zIndex=100001;
- const d=document.createElement('div');d.className='rkn1';d.innerHTML='<span class="e">🎁</span><span><b>Prêmio disponível!</b><small></small></span>';d.querySelector('small').textContent=tx;
- d.onclick=()=>{d.remove();if(!document.getElementById('abu')){const c=document.getElementById('lschip');if(c)c.click()}};box.appendChild(d);
- setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),320)},4500)};
+ const d=document.createElement('div');d.className='rkn1';d.innerHTML='<span class="e"></span><span><b></b><small></small></span>';d.querySelector('.e').textContent=icone;d.querySelector('b').textContent=titulo;const sm=d.querySelector('small'),msg=icone==='📢';sm.textContent=tx;if(msg)sm.style.cssText='white-space:normal;overflow-wrap:anywhere';
+ d.onclick=()=>{d.remove();if(!msg&&!document.getElementById('abu')){const c=document.getElementById('lschip');if(c)c.click()}};box.appendChild(d);
+ setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),320)},msg?9000:4500)};
 })();
 /* ===== Painel do Admin: molduras, presentes e descontos salvos no Supabase ===== */
 (()=>{let CFG=[],dono=false,quem=null,ultimo=0,svgNovo='';
@@ -3723,7 +3723,7 @@ setInterval(()=>aoVivo().catch(console.error),10000);
 /* mensagens e 2x */
 async function especiais(l){const agora=Date.now();
  for(const x of l){const c=x.data;
-  if(c.tipo==='msg'&&!c.off&&agora<c.ate){let visto=false;try{visto=!!localStorage.getItem('lr_av_'+x.id)}catch(e){}if(!visto){try{localStorage.setItem('lr_av_'+x.id,'1')}catch(e){}alert('📢 Mensagem do Admin:\n\n'+c.n)}}
+  if(c.tipo==='msg'&&!c.off&&agora<c.ate){let visto=false;try{visto=!!localStorage.getItem('lr_av_'+x.id)}catch(e){}if(!visto&&window.avisarPremio)avisarPremio(x.id,c.n,'📢','Mensagem do Admin')}
   if(c.tipo!=='x2'||agora>=c.ate)continue;
   if(window.avisarPremio)avisarPremio(x.id,c.n);
   if(c.alvo==='coins'){if(!(window.JANELAS||[]).some(w=>w.id===x.id))window.JANELAS=[...(window.JANELAS||[]),{...c,id:x.id}];continue}
