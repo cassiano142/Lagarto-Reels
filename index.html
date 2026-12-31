@@ -3124,7 +3124,7 @@ function rkBadge(){var b=document.getElementById('rkb');if(b)b.classList.toggle(
 function rkCalc(){var raw=rkStats(),base=rkBase(raw),s={},set={},ch=0;for(var q in raw)s[q]=q==='pf'?raw[q]:base?Math.max(0,raw[q]-(+base[q]||0)):0;
   if(!base)return{n:0,s:s,xp:0,dn:{}};try{JSON.parse(ls('rk2dn_'+me,'[]')).forEach(function(k){set[k]=1})}catch(e){}
   var first=false;try{first=localStorage.getItem('rk2dn_'+me)===null}catch(e){}
-  RKM.forEach(function(m){var k=m[0]+':'+m[1];if(!set[k]&&s[m[0]]>=m[1]){set[k]=1;ch=1;if(!first)RKFRESH.push(m)}});
+  RKM.forEach(function(m){var k=m[0]+':'+m[1];if(!set[k]&&s[m[0]]>=m[1]){set[k]=1;ch=1;if(!first){RKFRESH.push(m);window.bonusMissao&&bonusMissao(k,m[3])}}});
   if(ch){try{localStorage.setItem('rk2dn_'+me,JSON.stringify(Object.keys(set)))}catch(e){}rkPush()}
   wkCalc(s);var xp=rkShopXp()+rkArr('rk2wk_'+me).length*100,n=0;RKM.forEach(function(m){if(set[m[0]+':'+m[1]])xp+=m[3]});RKX.forEach(function(t,i){if(xp>=t)n=i+1});
   var mx=+ls('rk2max_'+me,0);if(n>mx){mx=n;try{localStorage.setItem('rk2max_'+me,String(n))}catch(e){}}if(rkSujo()){mx=n;try{localStorage.setItem('rk2max_'+me,String(n))}catch(e){}}return{n:mx,s:s,xp:xp,dn:set}}
@@ -3593,7 +3593,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ano]
   anoOpen()}catch(x){console.error(x);toast('Não foi possível concluir. Tente de novo.')}ocupado=false});
 /* coins: posts feitos desde 25/12 (abertura da loja) + 5 a cada 1000 pontos acima de Champions */
 const GANHO=new Date(2026,11,25).getTime();
-function coins2x(){const j=window.JANELAS||[],dentro=t=>j.some(w=>t>=w.ini&&t<w.ate),i=new Set(POSTS.filter(p=>p.uid===me&&dentro(p.ts)).map(p=>p.id)),u=l=>new Set(l.filter(x=>x.uid!==me&&i.has(x.pid)).map(x=>x.pid+'|'+x.uid)).size;return Math.min(i.size,5)*10+u(LK)*2+u(CM)*3}
+function coins2x(){return (window.JANELAS||[]).reduce((t,w)=>{const i=new Set(POSTS.filter(p=>p.uid===me&&p.ts>=w.ini&&p.ts<w.ate).map(p=>p.id)),u=l=>new Set(l.filter(x=>x.uid!==me&&i.has(x.pid)).map(x=>x.pid+'|'+x.uid)).size;return t+(Math.min(i.size,5)*10+u(LK)*2+u(CM)*3)*((w.mult||2)-1)},0)}
 function coinsLevels(){try{return Math.floor(Math.max(0,rkCalc().xp-RKX[12])/1000)*5}catch(e){return 0}}
 function ganhos(){const dia={},ids=new Set();let post=0;
  POSTS.filter(p=>p.uid===me&&p.ts>=GANHO).sort((a,b)=>a.ts-b.ts).forEach(p=>{ids.add(p.id);const k=new Date(p.ts).toDateString();dia[k]=(dia[k]||0)+1;if(dia[k]<=5)post+=10});
@@ -3722,8 +3722,15 @@ async function aoVivo(){if(!me||lido!==me&&!await ler().then(()=>1,()=>0)||docum
   catch(err){console.error(err);vistos.delete(x.id);toast('Não deu para resgatar.')}};
  document.body.appendChild(o)}
 setInterval(()=>aoVivo().catch(console.error),10000);
+const ativos=alvo=>(window.EVS||[]).filter(c=>c.alvo===alvo&&Date.now()<c.ate);
+window.bonusMissao=(k,xp)=>{const e=ativos('pts'),r=LVL[me];if(!e.length||!r||(r.m2||[]).includes(k))return;const extra=xp*(Math.max(...e.map(c=>c.mult||2))-1),id='ano:mm_'+k.replace(/:/g,'-')+':',a=rkArr('rk2shop_'+me);if(a.concat(r.sh||[]).some(x=>x.startsWith(id)))return;a.push(id+extra);lset('rk2shop_'+me,JSON.stringify(a));rkPush();toast('⚡ +'+extra+' pontos de bônus!')};
+/* faixa e arco colorido na aba do Lagarto Levels */
+document.head.insertAdjacentHTML('beforeend','<style>#evarco{position:fixed;inset:0;z-index:100000;pointer-events:none;padding:6px;background:conic-gradient(#ff2d75,#ffd60a,#2bff88,#19d3ff,#a35bff,#ff2d75);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:evh 3s linear infinite}@keyframes evh{to{filter:hue-rotate(360deg)}}#evfaixa{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:100000;pointer-events:none;padding:7px 16px;border-radius:99px;background:#111;color:#ffd60a;border:2px solid #ffd60a;font:800 14px system-ui;white-space:nowrap}</style>');
+setInterval(()=>{const tx=document.getElementById('rkpager')?[['pts','pontos'],['coins','coins']].map(([a,n])=>{const e=ativos(a);return e.length?Math.max(...e.map(c=>c.mult||2))+'x '+n:''}).filter(Boolean).join(' e '):'';
+ let f=document.getElementById('evfaixa'),o=document.getElementById('evarco');if(!tx){if(f)f.remove();if(o)o.remove();return}
+ if(!f){document.body.insertAdjacentHTML('beforeend','<div id="evarco"></div><div id="evfaixa"></div>');f=document.getElementById('evfaixa')}f.textContent='⚡ '+tx+' agora !!!'},1000);
 /* mensagens e 2x */
-async function especiais(l){const agora=Date.now();
+async function especiais(l){const agora=Date.now();window.EVS=l.filter(x=>x.data.tipo==='x2').map(x=>x.data);
  for(const x of l){const c=x.data;
   if(c.tipo==='msg'&&!c.off&&agora<c.ate){let visto=false;try{visto=!!localStorage.getItem('lr_av_'+x.id)}catch(e){}if(!visto&&window.avisarPremio)avisarPremio(x.id,c.n,'📢','Mensagem do Admin')}
   if(c.tipo!=='x2'||agora>=c.ate)continue;
@@ -3740,7 +3747,7 @@ function painel(){svgNovo='';
  <details><summary><b>Novo desconto</b></summary><select id="ad_i" style="width:100%;padding:8px;margin:6px 0">${ITENS.filter(x=>!x.premio).map(x=>`<option value="${x.id}">${x.n} (${x.base??x.p})</option>`).join('')}</select>${campo('ad_p','Desconto em %','number','value="20" min="1" max="100"')}${campo('ad_d','Vale até','date')}<button class="btn" data-adm="desconto">Aplicar desconto</button></details>
  <details><summary><b>🎆 Admin Abuse (ao vivo)</b></summary><label style="display:block;font-size:13px">Para quem<select id="ab_u" style="width:100%;padding:8px;margin:6px 0"><option value="">Todo mundo</option>${Object.keys(P).filter(u=>P[u]&&P[u].name).sort((a,b)=>String(P[a].name).localeCompare(String(P[b].name))).map(u=>`<option value="${esc(u)}">${esc(P[u].name)}</option>`).join('')}</select></label>${campo('ab_n','Mensagem','text','value="ADMIN ABUSE de Ano Novo!"')}${campo('ab_c','Coins','number','value="50" min="0"')}${campo('ab_p','Pontos do Levels','number','value="100" min="0"')}<select id="ab_m" style="width:100%;padding:8px;margin:6px 0"><option value="">Sem moldura</option>${ITENS.filter(x=>x.t==='moldura').map(x=>`<option value="${x.id}">${x.n}</option>`).join('')}</select>${campo('ab_t','Fica aberto por quantos minutos','number','value="5" min="1"')}<button class="btn" data-adm="abuso">Soltar prêmio</button></details>
  <details><summary><b>💬 Mensagem para todos</b></summary>${campo('ms_t','Mensagem','text','maxlength="200"')}<button class="btn" data-adm="msg">Enviar</button></details>
- <details><summary><b>⚡ Evento 2x</b></summary><select id="x2_a" style="width:100%;padding:8px;margin:6px 0"><option value="coins">2x Lagarto Coins</option></select>${campo('x2_t','Duração em minutos','number','value="30" min="1"')}<button class="btn" data-adm="x2">Começar 2x</button></details>
+ <details><summary><b>⚡ Evento multiplicador</b></summary><select id="x2_a" style="width:100%;padding:8px;margin:6px 0"><option value="pts">Pontos do Levels</option><option value="coins">Lagarto Coins</option></select>${campo('x2_m','Multiplicador (2 a 10)','number','value="2" min="2" max="10"')}${campo('x2_t','Duração em minutos','number','value="30" min="1"')}<button class="btn" data-adm="x2">Começar evento</button></details>
  <p><b>Publicados</b></p>${CFG.filter(c=>!c.off&&(c.tipo!=='x2'||Date.now()<c.ate)).map(c=>`<p>${c.tipo}: ${esc(c.n||c.item)}${c.para?' → '+esc((P[c.para]||{}).name||'?'):''}${c.ini&&Date.now()<new Date(c.ini).getTime()?' (⏰ '+new Date(c.ini).toLocaleString('pt-BR')+')':''} <button class="btn g" data-adm="tirar" data-id="${c.id}">Tirar</button></p>`).join('')||'<p class="mut">Nada ainda.</p>'}`)}
 async function salvar(id,data){const r=await sb.from('lr_cfg').upsert({id,data});if(r.error)throw r.error;await carregar();painel();toast('Salvo!')}
 document.addEventListener('change',e=>{if(e.target.id!=='am_f')return;const f=e.target.files[0];if(!f)return;if(f.size>200000){toast('Arquivo grande demais (máx. 200 KB).');return}
@@ -3756,7 +3763,7 @@ document.addEventListener('click',async e=>{const g=e.target.closest('[data-pres
   else if(k==='desconto')await salvar(id,{tipo:'desconto',item:v('ad_i'),pct:Math.min(100,num('ad_p')),ate:v('ad_d')});
   else if(k==='abuso'){const u=v('ab_u');if(!confirm('Soltar este prêmio para '+(u?P[u].name:'todo mundo')+' agora?'))return;await salvar('ab_'+id,{tipo:'abuso',n:v('ab_n')||'Admin Abuse!',coins:num('ab_c'),pts:num('ab_p'),mold:v('ab_m'),para:u,ate:Date.now()+Math.max(1,num('ab_t'))*60000})}
   else if(k==='msg'){if(!v('ms_t'))return;if(!confirm('Enviar para todo mundo?'))return;await salvar('ab_'+id,{tipo:'msg',n:v('ms_t'),ate:Date.now()+864e5})}
-  else if(k==='x2'){const m=Math.max(1,num('x2_t'));await salvar('ab_'+id,{tipo:'x2',alvo:v('x2_a'),n:'2x '+(v('x2_a')==='pts'?'pontos do Lagarto Levels':'Lagarto Coins')+' por '+m+' minutos!',ini:Date.now(),ate:Date.now()+m*60000})}
+  else if(k==='x2'){const m=Math.max(1,num('x2_t')),k=Math.min(10,Math.max(2,num('x2_m')));await salvar('ab_'+id,{tipo:'x2',alvo:v('x2_a'),mult:k,n:k+'x '+(v('x2_a')==='pts'?'pontos do Lagarto Levels':'Lagarto Coins')+' por '+m+' minutos!',ini:Date.now(),ate:Date.now()+m*60000})}
   else if(k==='tirar'){const c=CFG.find(x=>x.id===b.dataset.id);if(c.tipo==='x2'){await salvar(c.id,{...c,ate:Date.now()});return}await salvar(c.id,{...c,off:1,ate:c.tipo==='desconto'?'2000-01-01':c.ate})}
  }catch(err){console.error(err);toast('Não deu para salvar. Confira o SQL no Supabase.')}});
 })();
