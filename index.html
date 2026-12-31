@@ -3658,6 +3658,25 @@ function abrir(){if(document.getElementById('egg'))return;let t=[];const o=docum
  document.body.appendChild(o)}
 document.addEventListener('input',e=>{const t=e.target;if(me&&Date.now()<new Date(2027,0,2).getTime()&&t&&typeof t.value==='string'&&t.value.trim().toLowerCase()==='lagarto_easter*'){t.value='';t.blur();abrir()}},true);
 })();
+/* música original do Ano Novo (feita no próprio app) e aviso de prêmios */
+(()=>{let ac=null,saida=null,prox=0,n=0,mudo=false;try{mudo=localStorage.getItem('lr_mudo')==='1'}catch(e){}
+const MEL=[72,76,79,84,79,76,77,81,84,81,79,0,74,77,81,79,77,74,76,79,84,88,84,0],BX=[48,53,50,48];
+const nota=(m,t,d,v,tipo)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(saida);o.start(t);o.stop(t+d)};
+document.addEventListener('pointerdown',()=>{try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();saida=ac.createGain();saida.connect(ac.destination)}if(ac.state==='suspended')ac.resume()}catch(e){}},true);
+setInterval(()=>{const ev=!!document.querySelector('#abu,#anox');let b=document.getElementById('mus');
+ if(ev&&!b){b=document.createElement('button');b.id='mus';b.type='button';b.style.cssText='position:fixed;right:12px;bottom:80px;z-index:100000;width:44px;height:44px;border-radius:50%;border:0;background:#222;font-size:20px';
+  b.onclick=e=>{e.stopPropagation();mudo=!mudo;b.textContent=mudo?'🔇':'🎵';try{localStorage.setItem('lr_mudo',mudo?'1':'0')}catch(x){}};b.textContent=mudo?'🔇':'🎵';document.body.appendChild(b)}
+ if(!ev&&b)b.remove();
+ if(!ac||!saida)return;const toca=ev&&!mudo&&!document.hidden;saida.gain.value=toca?1:0;if(!toca){prox=0;return}
+ if(prox<ac.currentTime)prox=ac.currentTime+.05;
+ while(prox<ac.currentTime+.5){const m=MEL[n%MEL.length];if(m)nota(m,prox,.35,.07,'triangle');if(n%3===0)nota(BX[Math.floor(n/6)%4],prox,.7,.06,'sine');prox+=.22;n++}},200);
+/* mesmo cartão da missão concluída do Lagarto Levels */
+window.avisarPremio=(id,tx)=>{try{const k='lr_av_'+id;if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}
+ let box=document.getElementById('rkn');if(!box){box=document.createElement('div');box.id='rkn';document.body.appendChild(box)}box.style.zIndex=100001;
+ const d=document.createElement('div');d.className='rkn1';d.innerHTML='<span class="e">🎁</span><span><b>Prêmio disponível!</b><small></small></span>';d.querySelector('small').textContent=tx;
+ d.onclick=()=>{d.remove();if(!document.getElementById('abu')){const c=document.getElementById('lschip');if(c)c.click()}};box.appendChild(d);
+ setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),320)},4500)};
+})();
 /* ===== Painel do Admin: molduras, presentes e descontos salvos no Supabase ===== */
 (()=>{let CFG=[],dono=false,quem=null,ultimo=0,svgNovo='';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -3670,11 +3689,30 @@ function aplicar(){
   Object.assign(x,{n:esc(c.n),p:c.p,base:c.p,premio:c.off?1:0,de:c.ini||c.ate?new Date(c.ini||0).getTime()||1:0,ate:fim(c.ate)||4e12})});
  CFG.filter(c=>c.tipo==='desconto'&&(!c.ate||Date.now()<fim(c.ate))).forEach(c=>{const x=ITENS.find(i=>i.id===c.item);if(x)x.p=Math.round(x.base*(100-c.pct)/100)})}
 async function carregar(){ultimo=Date.now();
- const r=await sb.from('lr_cfg').select('id,data');if(!r.error){CFG=(r.data||[]).map(x=>({...x.data,id:x.id}));aplicar()}
+ const r=await sb.from('lr_cfg').select('id,data');if(!r.error){CFG=(r.data||[]).map(x=>({...x.data,id:x.id}));aplicar();CFG.filter(c=>c.tipo==='presente'&&!c.off&&(c.coins||c.pts)&&(!c.ini||Date.now()>=new Date(c.ini).getTime())&&(!c.ate||Date.now()<fim(c.ate))).forEach(c=>window.avisarPremio&&avisarPremio(c.id,'Presente novo na Lagarto Shop: '+c.n))}
  const a=await sb.from('lr_admins').select('uid').eq('uid',me);dono=!a.error&&!!(a.data&&a.data.length);
  const ref=document.querySelector('.mit[data-a="settings"]');let m=document.getElementById('mitadm');
  if(dono&&!m&&ref){ref.insertAdjacentHTML('beforebegin','<div class="mit" id="mitadm" data-adm="abrir"><button class="ic" tabindex="-1">🛠️</button><span>Painel do Admin</span></div>');m=document.getElementById('mitadm')}
  if(m)m.style.display=dono?'':'none'}
+/* Admin Abuse: procura prêmios ao vivo a cada 10 s e mostra o aviso */
+const vistos=new Set();
+async function aoVivo(){if(!me||lido!==me&&!await ler().then(()=>1,()=>0)||document.getElementById('abu'))return;
+ const r=await sb.from('lr_cfg').select('id,data').like('id','ab\\_%');if(r.error)return;
+ const x=(r.data||[]).find(x=>!x.data.off&&Date.now()<x.data.ate&&!vistos.has(x.id)&&!(D.pres||[]).includes(x.id));if(!x||document.getElementById('abu'))return;
+ const c=x.data,o=document.createElement('div');o.id='abu';
+ if(c.coins||c.pts)avisarPremio(x.id,c.n+': tem prêmio de '+[c.coins&&c.coins+' moedas',c.pts&&c.pts+' pontos'].filter(Boolean).join(' e ')+'!');
+ o.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.85);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-family:system-ui';
+ o.innerHTML=`<div style="font-size:56px">🎆</div><h2 style="margin:0">${esc(c.n)}</h2><p style="margin:0">${[c.coins&&c.coins+' Lagarto Coins',c.pts&&c.pts+' pontos',c.mold&&'uma moldura'].filter(Boolean).join(' + ')}</p><button type="button" class="btn" data-ok>Pegar!</button><button type="button" data-no style="border:0;background:none;color:#aaa">Fechar</button>`;
+ o.onclick=async e=>{if(e.target.closest('[data-no]')){vistos.add(x.id);return o.remove()}if(!e.target.closest('[data-ok]'))return;
+  if(Date.now()>=c.ate){toast('Acabou o tempo!');return o.remove()}
+  if(c.pts&&!LVL[me]){rkPush();toast('Carregando seus pontos, toque de novo.');return}
+  vistos.add(x.id);o.remove();
+  try{await ler();if((D.pres||[]).includes(x.id))return;const novo=c.mold&&!D.itens.includes(c.mold);
+   await gravar({...D,conv:D.conv+c.coins,pres:[...(D.pres||[]),x.id],itens:novo?[...D.itens,c.mold]:D.itens,pago:novo?{...(D.pago||{}),[c.mold]:0}:D.pago||{}});
+   if(c.pts){const a=rkArr('rk2shop_'+me);a.push('ano:adm'+x.id+':'+c.pts);lset('rk2shop_'+me,JSON.stringify(a));rkPush()}toast('Prêmio resgatado! 🎉')}
+  catch(err){console.error(err);vistos.delete(x.id);toast('Não deu para resgatar.')}};
+ document.body.appendChild(o)}
+setInterval(()=>aoVivo().catch(console.error),10000);
 setInterval(()=>{if(me&&(quem!==me||Date.now()-ultimo>60000)){quem=me;carregar().catch(console.error)}},2000);
 window.presentesAdm=()=>CFG.filter(c=>c.tipo==='presente'&&!c.off&&(!c.ini||Date.now()>=new Date(c.ini).getTime())&&!(D.pres||[]).includes(c.id)&&(!c.ate||Date.now()<fim(c.ate))).map(c=>`<button class="btn" data-pres="${c.id}">🎁 ${esc(c.n)}: ${c.coins} coins e ${c.pts} pontos</button>`).join('');
 const campo=(id,t,tipo,extra='')=>`<label style="display:block;margin:6px 0;font-size:13px">${t}<input id="${id}" type="${tipo}" ${extra} style="display:block;width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)"></label>`;
@@ -3683,6 +3721,7 @@ function painel(){svgNovo='';
  <details><summary><b>Nova moldura</b></summary>${campo('am_n','Nome','text')}${campo('am_f','Arquivo .svg ou .png','file','accept=".svg,.png"')}<div id="am_v" style="width:120px;height:120px;margin:20px auto"></div>${campo('am_p','Preço em coins (0 = de graça)','number','value="300" min="0"')}${campo('am_i','Aparece em (vazio = agora)','datetime-local')}${campo('am_d','Na loja até (vazio = sempre)','date')}<button class="btn" data-adm="moldura">Publicar moldura</button></details>
  <details><summary><b>Novo presente</b></summary>${campo('ap_n','Nome','text')}${campo('ap_c','Coins','number','value="50" min="0"')}${campo('ap_p','Pontos do Levels','number','value="0" min="0"')}${campo('ap_i','Aparece em (vazio = agora)','datetime-local')}${campo('ap_d','Disponível até','date')}<button class="btn" data-adm="presente">Publicar presente</button></details>
  <details><summary><b>Novo desconto</b></summary><select id="ad_i" style="width:100%;padding:8px;margin:6px 0">${ITENS.filter(x=>!x.premio).map(x=>`<option value="${x.id}">${x.n} (${x.base??x.p})</option>`).join('')}</select>${campo('ad_p','Desconto em %','number','value="20" min="1" max="100"')}${campo('ad_d','Vale até','date')}<button class="btn" data-adm="desconto">Aplicar desconto</button></details>
+ <details><summary><b>🎆 Admin Abuse (ao vivo)</b></summary>${campo('ab_n','Mensagem','text','value="ADMIN ABUSE de Ano Novo!"')}${campo('ab_c','Coins','number','value="50" min="0"')}${campo('ab_p','Pontos do Levels','number','value="100" min="0"')}<select id="ab_m" style="width:100%;padding:8px;margin:6px 0"><option value="">Sem moldura</option>${ITENS.filter(x=>x.t==='moldura').map(x=>`<option value="${x.id}">${x.n}</option>`).join('')}</select>${campo('ab_t','Fica aberto por quantos minutos','number','value="5" min="1"')}<button class="btn" data-adm="abuso">Soltar para todo mundo</button></details>
  <p><b>Publicados</b></p>${CFG.filter(c=>!c.off).map(c=>`<p>${c.tipo}: ${esc(c.n||c.item)}${c.ini&&Date.now()<new Date(c.ini).getTime()?' (⏰ '+new Date(c.ini).toLocaleString('pt-BR')+')':''} <button class="btn g" data-adm="tirar" data-id="${c.id}">Tirar</button></p>`).join('')||'<p class="mut">Nada ainda.</p>'}`)}
 async function salvar(id,data){const r=await sb.from('lr_cfg').upsert({id,data});if(r.error)throw r.error;await carregar();painel();toast('Salvo!')}
 document.addEventListener('change',e=>{if(e.target.id!=='am_f')return;const f=e.target.files[0];if(!f)return;if(f.size>200000){toast('Arquivo grande demais (máx. 200 KB).');return}
@@ -3696,6 +3735,7 @@ document.addEventListener('click',async e=>{const g=e.target.closest('[data-pres
   else if(k==='moldura'){if(!v('am_n')||!svgNovo){toast('Coloque o nome e o arquivo.');return}await salvar(id,{tipo:'moldura',n:v('am_n'),img:svgNovo,p:num('am_p'),ini:v('am_i'),ate:v('am_d')})}
   else if(k==='presente'){if(!v('ap_n')){toast('Coloque um nome.');return}await salvar(id,{tipo:'presente',n:v('ap_n'),coins:num('ap_c'),pts:num('ap_p'),ini:v('ap_i'),ate:v('ap_d')})}
   else if(k==='desconto')await salvar(id,{tipo:'desconto',item:v('ad_i'),pct:Math.min(100,num('ad_p')),ate:v('ad_d')});
+  else if(k==='abuso'){if(!confirm('Soltar este prêmio para todo mundo agora?'))return;await salvar('ab_'+id,{tipo:'abuso',n:v('ab_n')||'Admin Abuse!',coins:num('ab_c'),pts:num('ab_p'),mold:v('ab_m'),ate:Date.now()+Math.max(1,num('ab_t'))*60000})}
   else if(k==='tirar'){const c=CFG.find(x=>x.id===b.dataset.id);await salvar(c.id,{...c,off:1,ate:c.tipo==='desconto'?'2000-01-01':c.ate})}
  }catch(err){console.error(err);toast('Não deu para salvar. Confira o SQL no Supabase.')}});
 })();
