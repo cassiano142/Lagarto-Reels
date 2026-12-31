@@ -3076,9 +3076,11 @@ function rkBase(s){var r=LVL[me]||{},b=null;try{b=JSON.parse(ls('rk2base_'+me,'n
   if(!b&&Date.now()-RKT0>20000&&POSTS.length&&P[me]){b=Object.assign({},s);['sm','en','fg','fc','au','sg'].forEach(function(k){delete b[k]});lset('rk2base_'+me,JSON.stringify(b));rkPush()}
   return b}
 function s1of(){var r=LVL[me]||{},p=P[me]||{};rkMig();return Math.max(+p.s1||0,+r.mx||0,+ls('rkmax_'+me,0),p.s===2?0:+p.rk||0)}
-function mxp(){var p=P[me]||{};return p.s===2?+p.xp||0:0}
+function mxp(){var p=P[me]||{};return p.s===2&&!rkSujo()?+p.xp||0:0}
 var RKSHOP=[['lv100',100,200],['lv300',300,500],['lv600',600,900]];
-function rkShopXp(){var a=rkArr('rk2shop_'+me);return RKSHOP.reduce(function(t,x){return t+(a.indexOf(x[0])>=0?x[1]:0)},0)+rkRepN()*100+a.reduce(function(t,k){return t+(/^ano:/.test(k)?+k.split(':')[2]||0:0)},0)}
+/* correção do bug do 2x: ignora os pontos que ele criou e recalcula o rank de quem foi afetado */
+function rkSujo(){return rkArr('rk2shop_'+me).some(function(k){return /^ano:x2/.test(k)})}
+function rkShopXp(){var a=rkArr('rk2shop_'+me);return RKSHOP.reduce(function(t,x){return t+(a.indexOf(x[0])>=0?x[1]:0)},0)+rkRepN()*100+a.reduce(function(t,k){return t+(/^ano:(?!x2)/.test(k)?+k.split(':')[2]||0:0)},0)}
 /* doação de XP de Natal: vai como mensagem no chat e o amigo recebe sozinho */
 function doarTela(){var am=FL.filter(function(f){return f.from===me&&fst(f.to)==='ok'&&P[f.to]});
   if(!am.length){toast('Siga alguém para poder doar.');return}
@@ -3125,7 +3127,7 @@ function rkCalc(){var raw=rkStats(),base=rkBase(raw),s={},set={},ch=0;for(var q 
   RKM.forEach(function(m){var k=m[0]+':'+m[1];if(!set[k]&&s[m[0]]>=m[1]){set[k]=1;ch=1;if(!first)RKFRESH.push(m)}});
   if(ch){try{localStorage.setItem('rk2dn_'+me,JSON.stringify(Object.keys(set)))}catch(e){}rkPush()}
   wkCalc(s);var xp=rkShopXp()+rkArr('rk2wk_'+me).length*100,n=0;RKM.forEach(function(m){if(set[m[0]+':'+m[1]])xp+=m[3]});RKX.forEach(function(t,i){if(xp>=t)n=i+1});
-  var mx=+ls('rk2max_'+me,0);if(n>mx){mx=n;try{localStorage.setItem('rk2max_'+me,String(n))}catch(e){}}return{n:mx,s:s,xp:xp,dn:set}}
+  var mx=+ls('rk2max_'+me,0);if(n>mx){mx=n;try{localStorage.setItem('rk2max_'+me,String(n))}catch(e){}}if(rkSujo()){mx=n;try{localStorage.setItem('rk2max_'+me,String(n))}catch(e){}}return{n:mx,s:s,xp:xp,dn:set}}
 function RKN(){return me?rkCalc().n:0}
 function rkOf(u){return u===me?RKN():((P[u]&&P[u].s===2&&+P[u].rk)||0)}
 function rkHid(u){return !!(P[u]&&P[u].rkh)}
@@ -3705,7 +3707,7 @@ const vistos=new Set();
 async function aoVivo(){if(!me||lido!==me&&!await ler().then(()=>1,()=>0)||document.getElementById('abu'))return;
  const r=await sb.from('lr_cfg').select('id,data').like('id','ab\\_%');if(r.error)return;
  await especiais(r.data||[]);if(document.getElementById('abu'))return;
- const x=(r.data||[]).find(x=>x.data.tipo==='abuso'&&!x.data.off&&Date.now()<x.data.ate&&!vistos.has(x.id)&&!(D.pres||[]).includes(x.id));if(!x||document.getElementById('abu'))return;
+ const x=(r.data||[]).find(x=>x.data.tipo==='abuso'&&(!x.data.para||x.data.para===me)&&!x.data.off&&Date.now()<x.data.ate&&!vistos.has(x.id)&&!(D.pres||[]).includes(x.id));if(!x||document.getElementById('abu'))return;
  const c=x.data,o=document.createElement('div');o.id='abu';
  if(c.coins||c.pts)avisarPremio(x.id,c.n+': tem prêmio de '+[c.coins&&c.coins+' moedas',c.pts&&c.pts+' pontos'].filter(Boolean).join(' e ')+'!');
  o.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.85);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-family:system-ui';
@@ -3727,12 +3729,7 @@ async function especiais(l){const agora=Date.now();
   if(c.tipo!=='x2'||agora>=c.ate)continue;
   if(window.avisarPremio)avisarPremio(x.id,c.n);
   if(c.alvo==='coins'){if(!(window.JANELAS||[]).some(w=>w.id===x.id))window.JANELAS=[...(window.JANELAS||[]),{...c,id:x.id}];continue}
-  if(!LVL[me]){rkPush();continue}
-  await ler();const xp=rkCalc().xp,m=(D.x2||{})[x.id];
-  if(!m){await gravar({...D,x2:{...(D.x2||{}),[x.id]:{base:xp,dado:0}}});continue}
-  const extra=xp-m.base-2*m.dado;if(extra<=0)continue;const total=m.dado+extra;
-  const a=rkArr('rk2shop_'+me);a.push('ano:x2'+x.id+'_'+total+':'+extra);lset('rk2shop_'+me,JSON.stringify(a));rkPush();
-  await gravar({...D,x2:{...D.x2,[x.id]:{base:m.base,dado:total}}})}}
+}}
 setInterval(()=>{if(me&&(quem!==me||Date.now()-ultimo>60000)){quem=me;carregar().catch(console.error)}},2000);
 window.presentesAdm=()=>CFG.filter(c=>c.tipo==='presente'&&!c.off&&(!c.ini||Date.now()>=new Date(c.ini).getTime())&&!(D.pres||[]).includes(c.id)&&(!c.ate||Date.now()<fim(c.ate))).map(c=>`<button class="btn" data-pres="${c.id}">🎁 ${esc(c.n)}: ${c.coins} coins e ${c.pts} pontos</button>`).join('');
 const campo=(id,t,tipo,extra='')=>`<label style="display:block;margin:6px 0;font-size:13px">${t}<input id="${id}" type="${tipo}" ${extra} style="display:block;width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)"></label>`;
@@ -3741,10 +3738,10 @@ function painel(){svgNovo='';
  <details><summary><b>Nova moldura</b></summary>${campo('am_n','Nome','text')}${campo('am_f','Arquivo .svg ou .png','file','accept=".svg,.png"')}<div id="am_v" style="width:120px;height:120px;margin:20px auto"></div>${campo('am_p','Preço em coins (0 = de graça)','number','value="300" min="0"')}${campo('am_i','Aparece em (vazio = agora)','datetime-local')}${campo('am_d','Na loja até (vazio = sempre)','date')}<button class="btn" data-adm="moldura">Publicar moldura</button></details>
  <details><summary><b>Novo presente</b></summary>${campo('ap_n','Nome','text')}${campo('ap_c','Coins','number','value="50" min="0"')}${campo('ap_p','Pontos do Levels','number','value="0" min="0"')}${campo('ap_i','Aparece em (vazio = agora)','datetime-local')}${campo('ap_d','Disponível até','date')}<button class="btn" data-adm="presente">Publicar presente</button></details>
  <details><summary><b>Novo desconto</b></summary><select id="ad_i" style="width:100%;padding:8px;margin:6px 0">${ITENS.filter(x=>!x.premio).map(x=>`<option value="${x.id}">${x.n} (${x.base??x.p})</option>`).join('')}</select>${campo('ad_p','Desconto em %','number','value="20" min="1" max="100"')}${campo('ad_d','Vale até','date')}<button class="btn" data-adm="desconto">Aplicar desconto</button></details>
- <details><summary><b>🎆 Admin Abuse (ao vivo)</b></summary>${campo('ab_n','Mensagem','text','value="ADMIN ABUSE de Ano Novo!"')}${campo('ab_c','Coins','number','value="50" min="0"')}${campo('ab_p','Pontos do Levels','number','value="100" min="0"')}<select id="ab_m" style="width:100%;padding:8px;margin:6px 0"><option value="">Sem moldura</option>${ITENS.filter(x=>x.t==='moldura').map(x=>`<option value="${x.id}">${x.n}</option>`).join('')}</select>${campo('ab_t','Fica aberto por quantos minutos','number','value="5" min="1"')}<button class="btn" data-adm="abuso">Soltar para todo mundo</button></details>
+ <details><summary><b>🎆 Admin Abuse (ao vivo)</b></summary><label style="display:block;font-size:13px">Para quem<select id="ab_u" style="width:100%;padding:8px;margin:6px 0"><option value="">Todo mundo</option>${Object.keys(P).filter(u=>P[u]&&P[u].name).sort((a,b)=>String(P[a].name).localeCompare(String(P[b].name))).map(u=>`<option value="${esc(u)}">${esc(P[u].name)}</option>`).join('')}</select></label>${campo('ab_n','Mensagem','text','value="ADMIN ABUSE de Ano Novo!"')}${campo('ab_c','Coins','number','value="50" min="0"')}${campo('ab_p','Pontos do Levels','number','value="100" min="0"')}<select id="ab_m" style="width:100%;padding:8px;margin:6px 0"><option value="">Sem moldura</option>${ITENS.filter(x=>x.t==='moldura').map(x=>`<option value="${x.id}">${x.n}</option>`).join('')}</select>${campo('ab_t','Fica aberto por quantos minutos','number','value="5" min="1"')}<button class="btn" data-adm="abuso">Soltar prêmio</button></details>
  <details><summary><b>💬 Mensagem para todos</b></summary>${campo('ms_t','Mensagem','text','maxlength="200"')}<button class="btn" data-adm="msg">Enviar</button></details>
- <details><summary><b>⚡ Evento 2x</b></summary><select id="x2_a" style="width:100%;padding:8px;margin:6px 0"><option value="pts">2x pontos do Levels</option><option value="coins">2x Lagarto Coins</option></select>${campo('x2_t','Duração em minutos','number','value="30" min="1"')}<button class="btn" data-adm="x2">Começar 2x</button></details>
- <p><b>Publicados</b></p>${CFG.filter(c=>!c.off&&(c.tipo!=='x2'||Date.now()<c.ate)).map(c=>`<p>${c.tipo}: ${esc(c.n||c.item)}${c.ini&&Date.now()<new Date(c.ini).getTime()?' (⏰ '+new Date(c.ini).toLocaleString('pt-BR')+')':''} <button class="btn g" data-adm="tirar" data-id="${c.id}">Tirar</button></p>`).join('')||'<p class="mut">Nada ainda.</p>'}`)}
+ <details><summary><b>⚡ Evento 2x</b></summary><select id="x2_a" style="width:100%;padding:8px;margin:6px 0"><option value="coins">2x Lagarto Coins</option></select>${campo('x2_t','Duração em minutos','number','value="30" min="1"')}<button class="btn" data-adm="x2">Começar 2x</button></details>
+ <p><b>Publicados</b></p>${CFG.filter(c=>!c.off&&(c.tipo!=='x2'||Date.now()<c.ate)).map(c=>`<p>${c.tipo}: ${esc(c.n||c.item)}${c.para?' → '+esc((P[c.para]||{}).name||'?'):''}${c.ini&&Date.now()<new Date(c.ini).getTime()?' (⏰ '+new Date(c.ini).toLocaleString('pt-BR')+')':''} <button class="btn g" data-adm="tirar" data-id="${c.id}">Tirar</button></p>`).join('')||'<p class="mut">Nada ainda.</p>'}`)}
 async function salvar(id,data){const r=await sb.from('lr_cfg').upsert({id,data});if(r.error)throw r.error;await carregar();painel();toast('Salvo!')}
 document.addEventListener('change',e=>{if(e.target.id!=='am_f')return;const f=e.target.files[0];if(!f)return;if(f.size>200000){toast('Arquivo grande demais (máx. 200 KB).');return}
  const r=new FileReader();r.onload=()=>{svgNovo=r.result;document.getElementById('am_v').innerHTML=img(svgNovo)};r.readAsDataURL(f)},true);
@@ -3757,7 +3754,7 @@ document.addEventListener('click',async e=>{const g=e.target.closest('[data-pres
   else if(k==='moldura'){if(!v('am_n')||!svgNovo){toast('Coloque o nome e o arquivo.');return}await salvar(id,{tipo:'moldura',n:v('am_n'),img:svgNovo,p:num('am_p'),ini:v('am_i'),ate:v('am_d')})}
   else if(k==='presente'){if(!v('ap_n')){toast('Coloque um nome.');return}await salvar(id,{tipo:'presente',n:v('ap_n'),coins:num('ap_c'),pts:num('ap_p'),ini:v('ap_i'),ate:v('ap_d')})}
   else if(k==='desconto')await salvar(id,{tipo:'desconto',item:v('ad_i'),pct:Math.min(100,num('ad_p')),ate:v('ad_d')});
-  else if(k==='abuso'){if(!confirm('Soltar este prêmio para todo mundo agora?'))return;await salvar('ab_'+id,{tipo:'abuso',n:v('ab_n')||'Admin Abuse!',coins:num('ab_c'),pts:num('ab_p'),mold:v('ab_m'),ate:Date.now()+Math.max(1,num('ab_t'))*60000})}
+  else if(k==='abuso'){const u=v('ab_u');if(!confirm('Soltar este prêmio para '+(u?P[u].name:'todo mundo')+' agora?'))return;await salvar('ab_'+id,{tipo:'abuso',n:v('ab_n')||'Admin Abuse!',coins:num('ab_c'),pts:num('ab_p'),mold:v('ab_m'),para:u,ate:Date.now()+Math.max(1,num('ab_t'))*60000})}
   else if(k==='msg'){if(!v('ms_t'))return;if(!confirm('Enviar para todo mundo?'))return;await salvar('ab_'+id,{tipo:'msg',n:v('ms_t'),ate:Date.now()+864e5})}
   else if(k==='x2'){const m=Math.max(1,num('x2_t'));await salvar('ab_'+id,{tipo:'x2',alvo:v('x2_a'),n:'2x '+(v('x2_a')==='pts'?'pontos do Lagarto Levels':'Lagarto Coins')+' por '+m+' minutos!',ini:Date.now(),ate:Date.now()+m*60000})}
   else if(k==='tirar'){const c=CFG.find(x=>x.id===b.dataset.id);if(c.tipo==='x2'){await salvar(c.id,{...c,ate:Date.now()});return}await salvar(c.id,{...c,off:1,ate:c.tipo==='desconto'?'2000-01-01':c.ate})}
