@@ -3824,6 +3824,20 @@ const c=x.data,o=document.createElement('button');o.id='abn';o.type='button';o.d
    if(c.pts){const a=rkArr('rk2shop_'+me);a.push('ano:adm'+x.id+':'+c.pts);lset('rk2shop_'+me,JSON.stringify(a));rkPush()}toast('Você pegou '+premio+'! 🎉')}
   catch(err){console.error(err);vistos.delete(x.id);toast('Não deu para resgatar.')}};
  document.body.appendChild(o)}
+/* junta o prêmio (coins/pontos) no mesmo aviso da caixa */
+function juntaAvisos(){const c=document.getElementById('cxn'),a=document.getElementById('abn');
+ if(!c)return void(a&&(a.style.display=''));
+ if(!a||c.dataset.junto)return;
+ c.dataset.junto='1';a.style.display='none';const abrir=c.onclick;
+ c.querySelector('span').innerHTML='📦 Caixa Lagarto liberada pelo adm, pegue!<br><small>+ '+a.querySelector('small').innerHTML+'</small>';
+ c.onclick=async()=>{if(c.disabled)return;c.disabled=true;
+  if(a.isConnected)await a.onclick();
+  if(a.isConnected){c.disabled=false;return}
+  abrir()}}
+new MutationObserver(m=>{const ids=m.flatMap(x=>[...x.addedNodes]).map(n=>n.id);
+ if(ids.includes('cxn')&&!document.getElementById('abn'))aoVivo().catch(console.error);
+ if(ids.includes('abn')&&!document.getElementById('cxn'))caixas().catch(console.error);
+ juntaAvisos()}).observe(document.body,{childList:true});
 setInterval(()=>aoVivo().catch(console.error),10000);
 const ativos=alvo=>(window.EVS||[]).filter(c=>c.alvo===alvo&&Date.now()<c.ate);
 window.bonusMissao=(k,xp)=>{const e=ativos('pts'),r=LVL[me];if(!e.length||!r||(r.m2||[]).includes(k))return;const extra=xp*(Math.max(...e.map(c=>c.mult||2))-1),id='ano:mm_'+k.replace(/:/g,'-')+':',a=rkArr('rk2shop_'+me);if(a.concat(r.sh||[]).some(x=>x.startsWith(id)))return;a.push(id+extra);lset('rk2shop_'+me,JSON.stringify(a));rkPush();toast('⚡ +'+extra+' pontos de bônus!')};
