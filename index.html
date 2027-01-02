@@ -3715,19 +3715,60 @@ const RAR=[['⚪ Comum',70,0,0],['🟣 Épica',22,0,20],['🟡 Lendária',7,250,
 let sorte=1,caixaId=null;
 const chances=()=>{const m=Math.min(3,sorte),p=RAR.map(r=>r[1]*m);p[0]=100-p[1]-p[2]-p[3];return p};
 const somaPts=(k,p)=>{if(!p)return;const a=rkArr('rk2shop_'+me),key='ano:'+k+':'+p;if(!a.includes(key)){a.push(key);lset('rk2shop_'+me,JSON.stringify(a));rkPush()}};
+/* ===== Abertura animada da Lagarto Caixa ===== */
+(()=>{const st=document.createElement('style');st.textContent=`
+#lcx{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;overflow:hidden;text-align:center;color:#fff;background:#14263d;transition:background .4s}
+#lcx h2{margin:0;font-size:30px;font-weight:900;min-height:36px}#lcx p{margin:0;font-weight:700;opacity:.85;min-height:22px}
+#lcx .cx{position:relative;width:230px;height:230px;border:0;background:none;padding:0;cursor:pointer;animation:lcin .7s cubic-bezier(.3,1.6,.5,1),lcidle 1.4s .7s ease-in-out infinite}
+#lcx svg{width:100%;height:100%;overflow:visible;position:relative}#lcx .tp{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+#lcx .cx.hit{animation:lchit .5s}#lcx.open .cx{animation:lcpop .6s}#lcx.open .tp{transform:translate(-14px,-70px) rotate(-18deg)}
+#lcx .ry{position:absolute;inset:-130px;border-radius:50%;opacity:0;transition:opacity .4s;background:repeating-conic-gradient(#ffffff38 0 10deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(#000 20%,transparent 68%);mask:radial-gradient(#000 20%,transparent 68%);animation:lcspin 9s linear infinite}
+#lcx.open .ry{opacity:1}#lcx .pc{position:absolute;left:50%;top:45%;pointer-events:none;width:12px;height:12px;border-radius:3px;animation:lcfly 1.1s cubic-bezier(.15,.7,.5,1) forwards}
+#lcx .go{visibility:hidden;width:100%;max-width:320px;padding:15px;border:0;border-radius:16px;background:#58cc02;box-shadow:0 5px 0 #3f9600;color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+#lcx .go:active{transform:translateY(5px);box-shadow:none}#lcx.done .go{visibility:visible;animation:lcin .5s}
+@keyframes lcin{from{transform:translateY(-60px) scale(.3);opacity:0}}@keyframes lcidle{50%{transform:translateY(-8px) scale(1.03,.97)}}
+@keyframes lchit{15%{transform:scale(1.2,.8)}35%{transform:rotate(-12deg) translateY(-18px)}55%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}}
+@keyframes lcpop{30%{transform:scale(1.3,.7)}60%{transform:scale(.9,1.15) translateY(-20px)}}@keyframes lcspin{to{transform:rotate(360deg)}}
+@keyframes lcfly{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#lcx *{animation:none!important;transition:none!important}#lcx .pc{display:none}}`;document.head.appendChild(st)})();
+const LCOR=[['#1cb0f6','#1485bd','#14263d'],['#a560e8','#7a3cb8','#2a1747'],['#ffb100','#d17f00','#3d2a06'],['#ff3b6b','#a8123c','#3b0714']];
+let lcAc=null;
+const lcSom=(f,d=.12,t=0)=>{try{lcAc=lcAc||new AudioContext();const o=lcAc.createOscillator(),g=lcAc.createGain(),w=lcAc.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,w);g.gain.exponentialRampToValueAtTime(.001,w+d);o.connect(g).connect(lcAc.destination);o.start(w);o.stop(w+d)}catch(e){}};
+/* abrir() devolve {i:raridade,coins,pts,extra} */
+function caixaAnim(abrir,sub){if(document.getElementById('lcx'))return;
+  const el=document.createElement('div');el.id='lcx';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+  el.innerHTML=`<h2>Lagarto Caixa!</h2><p class="tx">Toque 3 vezes para abrir</p><button class="cx" aria-label="Abrir caixa"><span class="ry"></span><svg viewBox="0 0 200 200"><ellipse cx="100" cy="186" rx="80" ry="10" fill="#0005"/><g style="fill:var(--c)"><rect x="30" y="92" width="140" height="90" rx="16"/></g><rect x="30" y="160" width="140" height="22" rx="11" style="fill:var(--s)"/><rect x="86" y="92" width="28" height="90" fill="#ffe27a"/><g class="tp"><rect x="18" y="58" width="164" height="44" rx="15" style="fill:var(--c);stroke:var(--s)" stroke-width="7"/><rect x="86" y="55" width="28" height="50" fill="#ffe27a"/><path d="M100 57C70 15 38 40 68 57ZM100 57C130 15 162 40 132 57Z" fill="#ffe27a" stroke="#d9a300" stroke-width="5" stroke-linejoin="round"/></g><circle cx="66" cy="132" r="9" fill="#fff"/><circle cx="134" cy="132" r="9" fill="#fff"/><circle cx="68" cy="134" r="5" fill="#123"/><circle cx="132" cy="134" r="5" fill="#123"/></svg></button><p class="sb"></p><button class="go">Continuar</button>`;
+  const $q=q=>el.querySelector(q),cx=$q('.cx');$q('.sb').textContent=sub||'';
+  const cor=i=>{el.style.setProperty('--c',LCOR[i][0]);el.style.setProperty('--s',LCOR[i][1]);el.style.background=LCOR[i][2]};cor(0);
+  const burst=n=>{for(let k=0;k<n;k++){const p=document.createElement('i'),a=Math.random()*6.28,d=90+Math.random()*190;p.className='pc';p.style.background=['#ffe27a','#58cc02','#1cb0f6','#ff86d0','#fff'][k%5];p.style.setProperty('--x',Math.cos(a)*d+'px');p.style.setProperty('--y',Math.sin(a)*d+'px');el.appendChild(p);setTimeout(()=>p.remove(),1200)}};
+  let t=0,res,ocup=false,sobe=null,nv=0;
+  cx.onclick=async()=>{if(ocup||el.classList.contains('open'))return;ocup=true;t++;
+    if(t===1)res=Promise.resolve(abrir()).catch(()=>null);
+    cx.classList.remove('hit');void cx.offsetWidth;cx.classList.add('hit');lcSom(220+t*110);navigator.vibrate&&navigator.vibrate(30*t);burst(6*t);
+    const r=await res;if(!r){el.remove();return}
+    /* cada nível da raridade sorteada sobe em um toque aleatório */
+    sobe=sobe||Array.from({length:r.i},()=>1+Math.floor(Math.random()*3));
+    const ant=nv;nv=sobe.filter(x=>x<=t).length;cor(nv);
+    if(nv>ant){burst(25);navigator.vibrate&&navigator.vibrate([50,30,80]);[660,880,1175].forEach((f,k)=>lcSom(f,.18,k*.07));$q('h2').textContent='⬆️ '+RAR[nv][0]+'!'}
+    if(t<3){$q('.tx').textContent=t===1?'Mais 2 toques!':'Só mais 1!';setTimeout(()=>ocup=false,450);return}
+    el.classList.add('open');burst(60);navigator.vibrate&&navigator.vibrate([60,40,120]);[523,659,784,1047].forEach((f,k)=>lcSom(f,.3,k*.09));
+    $q('h2').textContent=RAR[r.i][0];$q('.sb').textContent=(r.pts?'+'+r.pts+' pontos':'')+(r.extra||'');
+    const t0=performance.now(),conta=n=>{const k=Math.max(0,Math.min(1,(n-t0)/900));$q('.tx').textContent='🪙 +'+Math.round(r.coins*k)+' coins';if(k<1)requestAnimationFrame(conta);else el.classList.add('done')};requestAnimationFrame(conta)};
+  $q('.go').onclick=()=>el.remove();document.body.appendChild(el);cx.focus()}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-cxteste]'))return;caixaAnim(()=>{const i=Math.floor(Math.random()*4);return{i,coins:[35,120,250,500][i],pts:RAR[i][3],extra:''}},'Teste: não dá prêmio')});
 async function abrirCaixa(){const id=caixaId;if(!id)return;caixaId=null;ocupado=true;try{await ler();if((D.cx||[]).includes(id))return;
   const p=chances();let n=Math.random()*100,i=0;while(i<3&&n>=p[i]){n-=p[i];i++}
   const r=RAR[i];let coins=i===0?20+Math.floor(Math.random()*31):i===1?100+Math.floor(Math.random()*51):r[2];
   const it=[...(D.itens||[])];let extra='';if(r[4]){if(it.includes(r[4])){coins+=i*100;extra=' · moldura repetida virou coins'}else{it.push(r[4]);extra=' · moldura nova!'}}
   await gravar({...D,conv:D.conv+coins,itens:it,cx:[...(D.cx||[]),id].slice(-100)});somaPts('cx'+id,r[3]);
-  setTimeout(()=>modal(`<div style="text-align:center"><h3>${r[0]}</h3><p>+${coins} coins${r[3]?' · +'+r[3]+' pontos':''}${extra}</p></div>`),50)}catch(e){console.error(e);toast('Não foi possível abrir a caixa.');vistos.delete(id)}finally{ocupado=false}}
-document.addEventListener('click',e=>{if(e.target.closest('[data-cx]'))abrirCaixa()});
+  return {i,coins,pts:r[3],extra}}catch(e){console.error(e);toast('Não foi possível abrir a caixa.');vistos.delete(id)}finally{ocupado=false}}
+
 async function caixas(){if(!me||ocupado)return;const r=await sb.from('lr_cfg').select('id,data').like('id','ab\\_%');if(r.error)return;
   const on=(r.data||[]).filter(x=>!x.data.off&&Date.now()<x.data.ate);
   sorte=Math.max(1,...on.filter(x=>x.data.tipo==='x2'&&x.data.alvo==='sorte').map(x=>+x.data.mult||2));
-  const c=on.find(x=>x.data.tipo==='caixa'&&!vistos.has(x.id));if(!c||!$('#mo').hidden)return;
+  const c=on.find(x=>x.data.tipo==='caixa'&&!vistos.has(x.id));if(!c||!$('#mo').hidden||$('#lcx'))return;
   await ler();if((D.cx||[]).includes(c.id))return;vistos.add(c.id);caixaId=c.id;const p=chances();
-  modal(`<div style="text-align:center"><h3>📦 Lagarto Caixa!</h3><button data-cx style="font-size:90px;background:none;border:0">📦</button><p>Toque na caixa para abrir${sorte>1?' · 🍀 sorte '+Math.min(3,sorte)+'x':''}</p><p class="mut">${RAR.map((x,i)=>x[0]+' '+p[i]+'%').join(' · ')}</p></div>`)}
+  caixaAnim(abrirCaixa,(sorte>1?'🍀 sorte '+Math.min(3,sorte)+'x · ':'')+RAR.map((x,i)=>x[0]+' '+p[i]+'%').join(' · '))}
 /* cada divisão paga uma vez por temporada: 20 coins; rank novo: 100 coins e 25 pontos */
 async function premiosDiv(){const t=temp();if(t<3||!me||ocupado||!LVL[me])return;const c=rkCalc(),n=c.n;if(!n)return;
   const lo=RKX[n-1],hi=RKX[n],pr=hi?Math.max(0,Math.min(1,(c.xp-lo)/(hi-lo))):0,at=(n-1)*3+(pr<.34?0:pr<.67?1:2);
@@ -3798,7 +3839,7 @@ function painel(){svgNovo='';
  <details><summary><b>Novo desconto</b></summary><select id="ad_i" style="width:100%;padding:8px;margin:6px 0"><option value="*">Todos os itens da loja</option>${ITENS.filter(x=>!x.premio).map(x=>`<option value="${x.id}">${x.n} (${x.base??x.p})</option>`).join('')}</select>${campo('ad_p','Desconto em %','number','value="20" min="1" max="100"')}${campo('ad_d','Vale até','date')}<button class="btn" data-adm="desconto">Aplicar desconto</button></details>
  <details><summary><b>🎆 Admin Abuse (ao vivo)</b></summary><label style="display:block;font-size:13px">Para quem<select id="ab_u" style="width:100%;padding:8px;margin:6px 0"><option value="">Todo mundo</option>${Object.keys(P).filter(u=>P[u]&&P[u].name).sort((a,b)=>String(P[a].name).localeCompare(String(P[b].name))).map(u=>`<option value="${esc(u)}">${esc(P[u].name)}</option>`).join('')}</select></label>${campo('ab_n','Mensagem','text','value="ADMIN ABUSE de Ano Novo!"')}${campo('ab_c','Coins','number','value="50" min="0"')}${campo('ab_p','Pontos do Levels','number','value="100" min="0"')}<select id="ab_m" style="width:100%;padding:8px;margin:6px 0"><option value="">Sem moldura</option>${ITENS.filter(x=>x.t==='moldura').map(x=>`<option value="${x.id}">${x.n}</option>`).join('')}</select>${campo('ab_t','Fica aberto por quantos minutos','number','value="5" min="1"')}<button class="btn" data-adm="abuso">Soltar prêmio</button></details>
  <details><summary><b>👹 Chefão Ronin (evento samurai)</b></summary>${campo('rn_t','Fica por quantos minutos','number','value="5" min="1"')}<button class="btn" data-adm="ronin">Chamar o Ronin</button></details>
- <details><summary><b>📦 Lagarto Caixa</b></summary>${campo('cx_t','Fica disponível por quantos minutos','number','value="5" min="1"')}<button class="btn" data-adm="caixa">Soltar caixas</button></details>
+ <details><summary><b>📦 Lagarto Caixa</b></summary><button class="btn" data-cxteste>Testar animação</button>${campo('cx_t','Fica disponível por quantos minutos','number','value="5" min="1"')}<button class="btn" data-adm="caixa">Soltar caixas</button></details>
  <details><summary><b>💬 Mensagem para todos</b></summary>${campo('ms_t','Mensagem','text','maxlength="200"')}<button class="btn" data-adm="msg">Enviar</button></details>
  <details><summary><b>⚡ Evento multiplicador</b></summary><select id="x2_a" style="width:100%;padding:8px;margin:6px 0"><option value="pts">Pontos do Levels</option><option value="coins">Lagarto Coins</option><option value="sorte">Sorte nas caixas (máx. 3x)</option></select>${campo('x2_m','Multiplicador (2 a 10)','number','value="2" min="2" max="10"')}${campo('x2_t','Duração em minutos','number','value="30" min="1"')}<button class="btn" data-adm="x2">Começar evento</button></details>
  <p><b>Publicados</b></p>${CFG.filter(c=>!c.off&&((c.tipo!=='x2'&&c.tipo!=='ronin'&&c.tipo!=='caixa')||Date.now()<c.ate)).map(c=>`<p>${c.tipo}: ${esc(c.n||(c.item==='*'?'todos os itens':c.item))}${c.para?' → '+esc((P[c.para]||{}).name||'?'):''}${c.ini&&Date.now()<new Date(c.ini).getTime()?' (⏰ '+new Date(c.ini).toLocaleString('pt-BR')+')':''} <button class="btn g" data-adm="tirar" data-id="${c.id}">Tirar</button></p>`).join('')||'<p class="mut">Nada ainda.</p>'}`)}
