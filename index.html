@@ -3713,7 +3713,7 @@ const moldCx=(a,b)=>`<svg viewBox="0 0 120 120" overflow="visible"><circle cx="6
 [['sh_cx_lend','Caixa Lendária','#b8860b','#fff2a8'],['sh_cx_ultra','Caixa Ultra','#7a0019','#ff3b6b']].forEach(x=>{ITENS.push({id:x[0],n:x[1],t:'moldura',p:0,premio:1});FRM.list.push({id:x[0],n:x[1],ev:x[0],h:()=>moldCx(x[2],x[3])})});
 const RAR=[['⚪ Comum',70,0,0],['🟣 Épica',22,0,20],['🟡 Lendária',7,250,50,'sh_cx_lend'],['🔴 Ultra',1,500,100,'sh_cx_ultra']];
 let sorte=1,caixaId=null;
-const chances=()=>{const m=Math.min(3,sorte),p=RAR.map(r=>r[1]*m);p[0]=100-p[1]-p[2]-p[3];return p};
+const chances=()=>{const m=Math.min(10,sorte),p=[0,0,0,0];let resto=100;for(let i=3;i>0;i--){p[i]=Math.min(resto,RAR[i][1]*m);resto-=p[i]}p[0]=resto;return p};
 const somaPts=(k,p)=>{if(!p)return;const a=rkArr('rk2shop_'+me),key='ano:'+k+':'+p;if(!a.includes(key)){a.push(key);lset('rk2shop_'+me,JSON.stringify(a));rkPush()}};
 /* ===== Abertura animada da Lagarto Caixa ===== */
 (()=>{const st=document.createElement('style');st.textContent=`
@@ -3778,7 +3778,7 @@ async function caixas(){if(!me||ocupado)return;const r=await sb.from('lr_cfg').s
   await ler();if((D.cx||[]).includes(c.id)||$('#cxn')||$('#lcx'))return;
   const b=document.createElement('button');b.id='cxn';b.dataset.id=c.id;b.innerHTML='<span>📦 Caixa Lagarto liberada pelo adm, pegue!</span><b>Pegar</b>';
   b.onclick=()=>{b.remove();if(Date.now()>=c.data.ate){toast('Essa caixa já acabou.');return}vistos.add(c.id);caixaId=c.id;const p=chances();
-  caixaAnim(abrirCaixa,(sorte>1?'🍀 sorte '+Math.min(3,sorte)+'x · ':'')+RAR.map((x,i)=>x[0]+' '+p[i]+'%').join(' · '))};
+  caixaAnim(abrirCaixa,(sorte>1?'🍀 sorte '+Math.min(10,sorte)+'x · ':'')+RAR.map((x,i)=>x[0]+' '+p[i]+'%').join(' · '))};
   document.body.appendChild(b)}
 /* cada divisão paga uma vez por temporada: 20 coins; rank novo: 100 coins e 25 pontos */
 async function premiosDiv(){const t=temp();if(t<3||!me||ocupado||!LVL[me])return;const c=rkCalc(),n=c.n;if(!n)return;
@@ -3865,7 +3865,7 @@ function painel(){svgNovo='';
  <details><summary><b>🎆 Admin Abuse (ao vivo)</b></summary><label style="display:block;font-size:13px">Para quem<select id="ab_u" style="width:100%;padding:8px;margin:6px 0"><option value="">Todo mundo</option>${Object.keys(P).filter(u=>P[u]&&P[u].name).sort((a,b)=>String(P[a].name).localeCompare(String(P[b].name))).map(u=>`<option value="${esc(u)}">${esc(P[u].name)}</option>`).join('')}</select></label>${campo('ab_n','Mensagem','text','value="ADMIN ABUSE de Ano Novo!"')}${campo('ab_c','Coins','number','value="50" min="0"')}${campo('ab_p','Pontos do Levels','number','value="100" min="0"')}${campo('ab_cx','📦 Lagarto Caixas (máx. 10)','number','value="0" min="0" max="10"')}<select id="ab_m" style="width:100%;padding:8px;margin:6px 0"><option value="">Sem moldura</option>${ITENS.filter(x=>x.t==='moldura').map(x=>`<option value="${x.id}">${x.n}</option>`).join('')}</select>${campo('ab_t','Fica aberto por quantos minutos','number','value="5" min="1"')}<button class="btn" data-adm="abuso">Soltar prêmio</button></details>
  <details><summary><b>👹 Chefão Ronin (evento samurai)</b></summary>${campo('rn_t','Fica por quantos minutos','number','value="5" min="1"')}<button class="btn" data-adm="ronin">Chamar o Ronin</button></details>
  <details><summary><b>💬 Mensagem para todos</b></summary>${campo('ms_t','Mensagem','text','maxlength="200"')}<button class="btn" data-adm="msg">Enviar</button></details>
- <details><summary><b>⚡ Evento multiplicador</b></summary><select id="x2_a" style="width:100%;padding:8px;margin:6px 0"><option value="pts">Pontos do Levels</option><option value="coins">Lagarto Coins</option><option value="sorte">Sorte nas caixas (máx. 3x)</option></select>${campo('x2_m','Multiplicador (2 a 10)','number','value="2" min="2" max="10"')}${campo('x2_t','Duração em minutos','number','value="30" min="1"')}<button class="btn" data-adm="x2">Começar evento</button></details>
+ <details><summary><b>⚡ Evento multiplicador</b></summary><select id="x2_a" style="width:100%;padding:8px;margin:6px 0"><option value="pts">Pontos do Levels</option><option value="coins">Lagarto Coins</option><option value="sorte">Sorte nas caixas (máx. 10x)</option></select>${campo('x2_m','Multiplicador (2 a 10)','number','value="2" min="2" max="10"')}${campo('x2_t','Duração em minutos','number','value="30" min="1"')}<button class="btn" data-adm="x2">Começar evento</button></details>
  <p><b>Publicados</b></p>${CFG.filter(c=>!c.off&&((c.tipo!=='x2'&&c.tipo!=='ronin'&&c.tipo!=='caixa')||Date.now()<c.ate)).map(c=>`<p>${c.tipo}: ${esc(c.n||(c.item==='*'?'todos os itens':c.item))}${c.para?' → '+esc((P[c.para]||{}).name||'?'):''}${c.ini&&Date.now()<new Date(c.ini).getTime()?' (⏰ '+new Date(c.ini).toLocaleString('pt-BR')+')':''} <button class="btn g" data-adm="tirar" data-id="${c.id}">Tirar</button></p>`).join('')||'<p class="mut">Nada ainda.</p>'}`)}
 async function salvar(id,data){const r=await sb.from('lr_cfg').upsert({id,data});if(r.error)throw r.error;await carregar();painel();toast('Salvo!')}
 document.addEventListener('change',e=>{if(e.target.id!=='am_f')return;const f=e.target.files[0];if(!f)return;if(f.size>200000){toast('Arquivo grande demais (máx. 200 KB).');return}
